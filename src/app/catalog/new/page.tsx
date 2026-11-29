@@ -3,7 +3,7 @@ import { getDb } from "@/db/client";
 import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { createComponentAction } from "../actions";
-import { listCategories } from "@/server/catalog";
+import { categoryPath, listCategories } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -34,15 +34,34 @@ export default async function NewComponentPage({
           <SelectInput name="categoryId" defaultValue="">
             <option value="">None</option>
             {categories.map((category) => (
-              <option key={category.id} value={category.id}>{category.name}</option>
+              <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
             ))}
           </SelectInput>
         </Field>
         <Field label="Description">
           <TextArea name="description" rows={3} />
         </Field>
-        <Field label="Datasheet URL">
-          <TextInput name="datasheetUrl" type="url" placeholder="https://" />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Datasheet URL">
+            <TextInput name="datasheetUrl" type="url" placeholder="https://" />
+          </Field>
+          <Field label="Image URL">
+            <TextInput name="imageUrl" type="url" placeholder="https://" />
+          </Field>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <Field label="Supplier">
+            <TextInput name="supplierName" placeholder="Mouser, LCSC, AliExpress..." />
+          </Field>
+          <Field label="Supplier part number">
+            <TextInput name="supplierPartNumber" className="font-mono" />
+          </Field>
+          <Field label="Supplier URL">
+            <TextInput name="supplierUrl" type="url" placeholder="https://" />
+          </Field>
+        </div>
+        <Field label="Notes">
+          <TextArea name="notes" rows={2} />
         </Field>
         <input type="hidden" name="lifecycle" value="active" />
         <div className="flex gap-3">

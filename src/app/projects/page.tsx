@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { listProjects, projectCoverage } from "@/server/projects";
 import { saveProjectAction } from "./actions";
@@ -20,7 +20,9 @@ export default async function ProjectsPage({
     <div className="grid gap-5">
       <PageHeader title="Projects" lede="Bills of materials compared with the quantity currently on hand." />
       <Notice notice={notice} error={error} />
-      {projects.length === 0 ? null : (
+      {projects.length === 0 ? (
+        <EmptyState>No projects yet.</EmptyState>
+      ) : (
         <DataTable>
           <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
             <tr>

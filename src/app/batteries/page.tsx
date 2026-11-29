@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteryModels, listBatteries, listModelAttributes } from "@/server/batteries";
@@ -35,28 +35,32 @@ export default async function BatteriesPage({
       <Notice notice={notice} error={error} />
       <section>
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cells</h2>
-        <DataTable>
-          <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
-            <tr>
-              <th className="px-3 py-2">Code</th>
-              <th className="px-3 py-2">Model</th>
-              <th className="px-3 py-2">Status</th>
-              <th className="px-3 py-2">Location</th>
-            </tr>
-          </thead>
-          <tbody>
-            {cells.map((cell) => (
-              <tr key={cell.id} className="border-t border-line">
-                <td className="px-3 py-2 font-mono text-xs">
-                  <Link href={`/batteries/${cell.id}`} className="text-accent underline">{cell.code}</Link>
-                </td>
-                <td className="px-3 py-2">{cell.manufacturer} {cell.model}</td>
-                <td className="px-3 py-2">{cell.status.replace("_", " ")}</td>
-                <td className="px-3 py-2">{cell.locationName ?? "—"}</td>
+        {cells.length === 0 ? (
+          <EmptyState>No battery cells recorded yet.</EmptyState>
+        ) : (
+          <DataTable>
+            <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2">Code</th>
+                <th className="px-3 py-2">Model</th>
+                <th className="px-3 py-2">Status</th>
+                <th className="px-3 py-2">Location</th>
               </tr>
-            ))}
-          </tbody>
-        </DataTable>
+            </thead>
+            <tbody>
+              {cells.map((cell) => (
+                <tr key={cell.id} className="border-t border-line">
+                  <td className="px-3 py-2 font-mono text-xs">
+                    <Link href={`/batteries/${cell.id}`} className="text-accent underline">{cell.code}</Link>
+                  </td>
+                  <td className="px-3 py-2">{cell.manufacturer} {cell.model}</td>
+                  <td className="px-3 py-2">{cell.status.replace("_", " ")}</td>
+                  <td className="px-3 py-2">{cell.locationName ?? "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
       </section>
       <form action={saveCellAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
         <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a cell</h2>

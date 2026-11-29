@@ -3,7 +3,7 @@ import { getDb } from "@/db/client";
 import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { createAttributeAction, createCategoryAction } from "../actions";
-import { listAttributeDefinitions, listCategories } from "@/server/catalog";
+import { categoryPath, listAttributeDefinitions, listCategories } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -66,7 +66,7 @@ export default async function AttributesPage({
             <SelectInput name="categoryId" defaultValue="">
               <option value="">Any category</option>
               {categories.map((category) => (
-                <option key={category.id} value={category.id}>{category.name}</option>
+                <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
               ))}
             </SelectInput>
           </Field>
@@ -85,6 +85,14 @@ export default async function AttributesPage({
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">New category</h2>
           <input type="hidden" name="returnTo" value="/catalog/attributes" />
           <Field label="Name"><TextInput name="name" required /></Field>
+          <Field label="Parent category (optional)">
+            <SelectInput name="parentId" defaultValue="">
+              <option value="">Top-level category</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
+              ))}
+            </SelectInput>
+          </Field>
           <Field label="Description"><TextArea name="description" rows={3} /></Field>
           <SubmitButton>Save category</SubmitButton>
         </form>

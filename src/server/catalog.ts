@@ -1,4 +1,4 @@
-import { and, asc, eq, ilike, inArray, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, ilike, inArray, ne, or, sql } from "drizzle-orm";
 import {
   attributeDefinitions,
   attributeEnumOptions,
@@ -7,18 +7,37 @@ import {
   components,
 } from "@/db/schema";
 import type { AppDatabase } from "@/db/client";
-import { AppError, ConflictError } from "./errors";
+import { AppError, ConflictError, errorMessage } from "./errors";
 import { compareNumbers } from "./numeric";
 import {
   attributeDefinitionSchema,
-  catalogFilterSchema,
   componentInputSchema,
   type attributeTypeSchema,
+  type catalogSortSchema,
+  type filterOperatorSchema,
 } from "./validators";
 import type { z } from "zod";
 
-export type CatalogFilters = z.infer<typeof catalogFilterSchema>;
 type AttributeType = z.infer<typeof attributeTypeSchema>;
+type FilterOperator = z.infer<typeof filterOperatorSchema>;
+type CatalogSort = z.infer<typeof catalogSortSchema>;
+
+export type CatalogFilters = {
+  q: string;
+  categoryId: number | null;
+  attributeId: number | null;
+  operator?: FilterOperator;
+  value: string;
+  valueMax?: string;
+  attributeId2?: number | null;
+  operator2?: FilterOperator;
+  value2?: string;
+  valueMax2?: string;
+  sort?: CatalogSort;
+  page?: number;
+  pageSize?: number;
+  includeArchived: boolean;
+};
 
 async function bumpComponent(db: AppDatabase, id: number, version: number) {
   const updated = await db
@@ -33,20 +52,117 @@ export async function listCategories(db: AppDatabase) {
   return db.select().from(componentCategories).orderBy(asc(componentCategories.name));
 }
 
-export async function createCategory(db: AppDatabase, name: string, description: string) {
+export function categoryPath(
+  categories: { id: number; name: string; parentId: number | null }[],
+  id: number | null,
+): string {
+  if (!id) return "";
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const parts: string[] = [];
+  const seen = new Set<number>();
+  let current = byId.get(id);
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    parts.unshift(current.name);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return parts.join(" / ");
+}
+
+export function descendantCategoryIds(
+  categories: { id: number; parentId: number | null }[],
+  rootId: number,
+): number[] {
+  const result = [rootId];
+  const queue = [rootId];
+  const seen = new Set<number>([rootId]);
+  while (queue.length > 0) {
+    const parent = queue.shift()!;
+    for (const cat of categories) {
+      if (cat.parentId === parent && !seen.has(cat.id)) {
+        seen.add(cat.id);
+        result.push(cat.id);
+        queue.push(cat.id);
+      }
+    }
+  }
+  return result;
+}
+
+export function ancestorCategoryIds(
+  categories: { id: number; parentId: number | null }[],
+  leafId: number | null,
+): number[] {
+  if (!leafId) return [];
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const result: number[] = [];
+  const seen = new Set<number>();
+  let current = byId.get(leafId);
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    result.push(current.id);
+    current = current.parentId ? byId.get(current.parentId) : undefined;
+  }
+  return result;
+}
+
+export async function createCategory(
+  db: AppDatabase,
+  name: string,
+  description: string,
+  parentId?: number | null,
+) {
   const trimmed = name.trim();
   if (!trimmed) throw new AppError("Enter a category name.");
+  if (parentId) {
+    const [parent] = await db.select().from(componentCategories).where(eq(componentCategories.id, parentId));
+    if (!parent) throw new AppError("Choose a valid parent category.");
+  }
+  const [existing] = await db
+    .select({ id: componentCategories.id })
+    .from(componentCategories)
+    .where(sql`lower(${componentCategories.name}) = lower(${trimmed})`);
+  if (existing) throw new AppError("A category with this name already exists.");
+
   const created = await db
     .insert(componentCategories)
-    .values({ name: trimmed, description: description.trim() })
+    .values({ name: trimmed, description: description.trim(), parentId: parentId ?? null })
     .returning();
   return created[0];
 }
 
-export async function searchComponents(db: AppDatabase, filters: CatalogFilters) {
+async function applySpecFilter(
+  db: AppDatabase,
+  rows: { id: number }[],
+  attributeId: number | null | undefined,
+  operator: FilterOperator | undefined,
+  value: string | undefined,
+  valueMax: string | undefined,
+) {
+  if (!attributeId || !operator || (!value && !valueMax)) return rows;
+  const definition = await getAttributeDefinition(db, attributeId);
+  if (!definition) throw new AppError("Choose a valid specification.");
+  const matches = await matchingComponentIds(
+    db,
+    definition.id,
+    definition.dataType as AttributeType,
+    operator,
+    value ?? "",
+    valueMax ?? "",
+  );
+  return rows.filter((row) => matches.has(row.id));
+}
+
+export async function searchComponentsPaged(db: AppDatabase, filters: CatalogFilters) {
+  const allCategories = await listCategories(db);
+  const categoryNameById = new Map(allCategories.map((c) => [c.id, categoryPath(allCategories, c.id)]));
+
   const conditions = [];
   if (!filters.includeArchived) conditions.push(eq(components.lifecycle, "active"));
-  if (filters.categoryId) conditions.push(eq(components.categoryId, filters.categoryId));
+  if (filters.categoryId) {
+    const catIds = descendantCategoryIds(allCategories, filters.categoryId);
+    conditions.push(inArray(components.categoryId, catIds));
+  }
   if (filters.q) {
     const pattern = `%${filters.q}%`;
     conditions.push(
@@ -55,9 +171,20 @@ export async function searchComponents(db: AppDatabase, filters: CatalogFilters)
         ilike(components.manufacturer, pattern),
         ilike(components.manufacturerPartNumber, pattern),
         ilike(components.description, pattern),
+        ilike(components.supplierName, pattern),
+        ilike(components.supplierPartNumber, pattern),
       ),
     );
   }
+
+  const orderBy =
+    filters.sort === "name_desc"
+      ? desc(components.name)
+      : filters.sort === "manufacturer"
+        ? asc(components.manufacturer)
+        : filters.sort === "newest"
+          ? desc(components.id)
+          : asc(components.name);
 
   let rows = await db
     .select({
@@ -66,22 +193,25 @@ export async function searchComponents(db: AppDatabase, filters: CatalogFilters)
       manufacturer: components.manufacturer,
       manufacturerPartNumber: components.manufacturerPartNumber,
       lifecycle: components.lifecycle,
-      categoryName: componentCategories.name,
+      categoryId: components.categoryId,
       description: components.description,
+      supplierName: components.supplierName,
+      imageUrl: components.imageUrl,
     })
     .from(components)
-    .leftJoin(componentCategories, eq(components.categoryId, componentCategories.id))
     .where(conditions.length ? and(...conditions) : undefined)
-    .orderBy(asc(components.name));
+    .orderBy(orderBy, asc(components.id));
 
-  if (filters.attributeId && filters.operator && filters.value) {
-    const definition = await getAttributeDefinition(db, filters.attributeId);
-    if (!definition) throw new AppError("Choose a valid specification.");
-    const matches = await matchingComponentIds(db, definition.id, definition.dataType as AttributeType, filters.operator, filters.value);
-    rows = rows.filter((row) => matches.has(row.id));
-  }
+  rows = await applySpecFilter(db, rows, filters.attributeId, filters.operator, filters.value, filters.valueMax) as typeof rows;
+  rows = await applySpecFilter(db, rows, filters.attributeId2, filters.operator2, filters.value2, filters.valueMax2) as typeof rows;
 
-  const ids = rows.map((row) => row.id);
+  const total = rows.length;
+  const pageSize = filters.pageSize ?? 25;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(Math.max(1, filters.page ?? 1), totalPages);
+  const pagedRows = rows.slice((page - 1) * pageSize, page * pageSize);
+
+  const ids = pagedRows.map((row) => row.id);
   const specs = ids.length
     ? await db
         .select({
@@ -98,12 +228,24 @@ export async function searchComponents(db: AppDatabase, filters: CatalogFilters)
         .where(inArray(componentAttributeValues.componentId, ids))
     : [];
 
-  return rows.map((row) => ({
-    ...row,
-    specs: specs
-      .filter((spec) => spec.componentId === row.id)
-      .map((spec) => formatSpec(spec)),
-  }));
+  return {
+    rows: pagedRows.map((row) => ({
+      ...row,
+      categoryName: row.categoryId ? categoryNameById.get(row.categoryId) ?? null : null,
+      specs: specs
+        .filter((spec) => spec.componentId === row.id)
+        .map((spec) => formatSpec(spec)),
+    })),
+    total,
+    page,
+    pageSize,
+    totalPages,
+  };
+}
+
+export async function searchComponents(db: AppDatabase, filters: CatalogFilters) {
+  const result = await searchComponentsPaged(db, { ...filters, page: 1, pageSize: 10000 });
+  return result.rows;
 }
 
 function formatSpec(spec: {
@@ -127,8 +269,9 @@ async function matchingComponentIds(
   db: AppDatabase,
   definitionId: number,
   dataType: AttributeType,
-  operator: "eq" | "gte" | "lte" | "contains",
+  operator: FilterOperator,
   rawValue: string,
+  rawMax: string,
 ) {
   const values = await db
     .select()
@@ -138,24 +281,34 @@ async function matchingComponentIds(
   const ids = new Set<number>();
   for (const row of values) {
     if (dataType === "number") {
-      if (!row.valueNumber || !/^-?\d+(\.\d+)?$/.test(rawValue)) continue;
-      const comparison = compareNumbers(row.valueNumber, rawValue);
-      const ok = operator === "gte" ? comparison >= 0 : operator === "lte" ? comparison <= 0 : comparison === 0;
-      if (operator === "contains") throw new AppError("Numeric specifications use equal, at least, or at most.");
-      if (ok) ids.add(row.componentId);
+      if (operator === "contains") throw new AppError("Numeric specifications use equal, at least, at most, or range.");
+      if (!row.valueNumber) continue;
+      if (operator === "range") {
+        const hasMin = /^-?\d+(\.\d+)?$/.test(rawValue);
+        const hasMax = /^-?\d+(\.\d+)?$/.test(rawMax);
+        if (!hasMin && !hasMax) continue;
+        const okMin = !hasMin || compareNumbers(row.valueNumber, rawValue) >= 0;
+        const okMax = !hasMax || compareNumbers(row.valueNumber, rawMax) <= 0;
+        if (okMin && okMax) ids.add(row.componentId);
+      } else {
+        if (!/^-?\d+(\.\d+)?$/.test(rawValue)) continue;
+        const comparison = compareNumbers(row.valueNumber, rawValue);
+        const ok = operator === "gte" ? comparison >= 0 : operator === "lte" ? comparison <= 0 : comparison === 0;
+        if (ok) ids.add(row.componentId);
+      }
     } else if (dataType === "boolean") {
       const expected = rawValue === "true" || rawValue === "yes";
       if (operator !== "eq") throw new AppError("Boolean specifications only support equals.");
       if (row.valueBoolean === expected) ids.add(row.componentId);
     } else {
       const text = row.valueText ?? "";
+      if (operator === "gte" || operator === "lte" || operator === "range") {
+        throw new AppError("Text specifications use equals or contains.");
+      }
       const ok =
         operator === "contains"
           ? text.toLowerCase().includes(rawValue.toLowerCase())
           : text.toLowerCase() === rawValue.toLowerCase();
-      if (operator === "gte" || operator === "lte") {
-        throw new AppError("Text specifications use equals or contains.");
-      }
       if (ok) ids.add(row.componentId);
     }
   }
@@ -165,9 +318,7 @@ async function matchingComponentIds(
 export async function getComponent(db: AppDatabase, id: number) {
   const [component] = await db.select().from(components).where(eq(components.id, id));
   if (!component) return null;
-  const [category] = component.categoryId
-    ? await db.select().from(componentCategories).where(eq(componentCategories.id, component.categoryId))
-    : [];
+  const allCategories = await listCategories(db);
   const values = await db
     .select({
       id: componentAttributeValues.id,
@@ -184,11 +335,62 @@ export async function getComponent(db: AppDatabase, id: number) {
     .innerJoin(attributeDefinitions, eq(attributeDefinitions.id, componentAttributeValues.attributeDefinitionId))
     .where(eq(componentAttributeValues.componentId, id))
     .orderBy(asc(attributeDefinitions.label));
-  return { ...component, categoryName: category?.name ?? null, values };
+  return {
+    ...component,
+    categoryName: component.categoryId ? categoryPath(allCategories, component.categoryId) || null : null,
+    ancestorCategoryIds: ancestorCategoryIds(allCategories, component.categoryId),
+    values,
+  };
+}
+
+export async function getComponentsForCompare(db: AppDatabase, ids: number[]) {
+  const uniqueIds = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 10);
+  if (uniqueIds.length === 0) return { items: [], attributes: [] };
+  const items = await Promise.all(uniqueIds.map((id) => getComponent(db, id)));
+  const found = items.filter((item): item is NonNullable<typeof item> => item !== null);
+  const attrMap = new Map<number, { id: number; label: string; unit: string | null; dataType: string }>();
+  for (const item of found) {
+    for (const val of item.values) {
+      if (!attrMap.has(val.definitionId)) {
+        attrMap.set(val.definitionId, {
+          id: val.definitionId,
+          label: val.label,
+          unit: val.unit,
+          dataType: val.dataType,
+        });
+      }
+    }
+  }
+  const attributes = [...attrMap.values()].sort((a, b) => a.label.localeCompare(b.label));
+  return { items: found, attributes };
+}
+
+async function assertNoDuplicateMpn(
+  db: AppDatabase,
+  manufacturer: string,
+  mpn: string,
+  excludeId?: number,
+) {
+  if (!mpn.trim()) return;
+  const conditions = [
+    sql`lower(${components.manufacturer}) = lower(${manufacturer.trim()})`,
+    sql`lower(${components.manufacturerPartNumber}) = lower(${mpn.trim()})`,
+  ];
+  if (excludeId !== undefined) conditions.push(ne(components.id, excludeId));
+  const [dup] = await db
+    .select({ id: components.id, name: components.name })
+    .from(components)
+    .where(and(...conditions));
+  if (dup) {
+    throw new AppError(
+      `A component with manufacturer "${manufacturer || "—"}" and part number "${mpn}" already exists (${dup.name}).`,
+    );
+  }
 }
 
 export async function createComponent(db: AppDatabase, input: unknown) {
   const parsed = componentInputSchema.parse(input);
+  await assertNoDuplicateMpn(db, parsed.manufacturer, parsed.manufacturerPartNumber);
   const created = await db
     .insert(components)
     .values({
@@ -198,6 +400,11 @@ export async function createComponent(db: AppDatabase, input: unknown) {
       name: parsed.name,
       description: parsed.description,
       datasheetUrl: parsed.datasheetUrl,
+      imageUrl: parsed.imageUrl,
+      notes: parsed.notes,
+      supplierName: parsed.supplierName,
+      supplierUrl: parsed.supplierUrl,
+      supplierPartNumber: parsed.supplierPartNumber,
       lifecycle: parsed.lifecycle,
     })
     .returning();
@@ -207,6 +414,7 @@ export async function createComponent(db: AppDatabase, input: unknown) {
 export async function updateComponent(db: AppDatabase, id: number, input: unknown) {
   const parsed = componentInputSchema.parse(input);
   if (!parsed.version) throw new AppError("Reload the page and try again.");
+  await assertNoDuplicateMpn(db, parsed.manufacturer, parsed.manufacturerPartNumber, id);
   const updated = await db
     .update(components)
     .set({
@@ -216,6 +424,11 @@ export async function updateComponent(db: AppDatabase, id: number, input: unknow
       name: parsed.name,
       description: parsed.description,
       datasheetUrl: parsed.datasheetUrl,
+      imageUrl: parsed.imageUrl,
+      notes: parsed.notes,
+      supplierName: parsed.supplierName,
+      supplierUrl: parsed.supplierUrl,
+      supplierPartNumber: parsed.supplierPartNumber,
       lifecycle: parsed.lifecycle,
       version: parsed.version + 1,
       updatedAt: new Date(),
@@ -224,6 +437,23 @@ export async function updateComponent(db: AppDatabase, id: number, input: unknow
     .returning();
   if (updated.length === 0) throw new ConflictError();
   return updated[0];
+}
+
+export async function deleteComponent(db: AppDatabase, id: number) {
+  try {
+    await db.transaction(async (tx) => {
+      await tx.delete(componentAttributeValues).where(eq(componentAttributeValues.componentId, id));
+      const deleted = await tx.delete(components).where(eq(components.id, id)).returning({ id: components.id });
+      if (deleted.length === 0) throw new AppError("Component not found.");
+    });
+  } catch (error) {
+    if (error instanceof AppError) throw error;
+    const message = errorMessage(error);
+    if (/referenced|foreign key|violates|23503|restrict/i.test(message)) {
+      throw new AppError("This component is referenced by stock, physical items, or a BOM and cannot be deleted. Archive it instead.");
+    }
+    throw error;
+  }
 }
 
 export async function listAttributeDefinitions(db: AppDatabase, subject?: "component" | "battery_model") {

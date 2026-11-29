@@ -2,13 +2,12 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createEphemeralDatabase } from "@/db/client";
 import { applyMigrations } from "@/db/migrate";
-import { batteryTests, stockLots } from "@/db/schema";
+import { attributeDefinitions, batteryTests, componentCategories, components, stockLots } from "@/db/schema";
 import { saveBattery, saveBatteryModel, recordBatteryTest, voidBatteryTest } from "@/server/batteries";
-import { searchComponents, createCategory, createComponent, createAttributeDefinition, saveComponentAttributes } from "@/server/catalog";
+import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, listStock } from "@/server/inventory";
 import { addNumbers } from "@/server/numeric";
 import { buildSnapshot, importRecords, previewRecords, snapshotToJson } from "@/server/transfer";
-import { components } from "@/db/schema";
 import { ConflictError, errorMessage } from "@/server/errors";
 
 async function database() {
@@ -27,7 +26,10 @@ describe("numeric quantities", () => {
 describe("stock ledger", () => {
   it("receives, consumes, and refuses a negative balance or a stale version", async () => {
     const db = await database();
-    const category = await createCategory(db, "Resistors", "");
+    const [category] = await db
+      .select()
+      .from(componentCategories)
+      .where(eq(componentCategories.name, "Resistors"));
     const component = await createComponent(db, {
       categoryId: String(category?.id ?? ""),
       manufacturer: "Yageo",
@@ -147,16 +149,14 @@ describe("battery tests", () => {
 describe("specification search", () => {
   it("filters components by a numeric attribute", async () => {
     const db = await database();
-    const category = await createCategory(db, "Resistors", "");
-    const resistance = await createAttributeDefinition(db, {
-      code: "resistance",
-      label: "Resistance",
-      dataType: "number",
-      unit: "Ω",
-      categoryId: String(category?.id ?? ""),
-      subject: "component",
-      options: "",
-    });
+    const [category] = await db
+      .select()
+      .from(componentCategories)
+      .where(eq(componentCategories.name, "Resistors"));
+    const [resistance] = await db
+      .select()
+      .from(attributeDefinitions)
+      .where(eq(attributeDefinitions.code, "resistance"));
     const low = await createComponent(db, {
       categoryId: String(category?.id ?? ""),
       manufacturer: "Yageo",
@@ -199,5 +199,126 @@ describe("import preview", () => {
     expect(report.created).toBeGreaterThan(0);
     const rows = await db.select().from(components);
     expect(rows).toHaveLength(0);
+  });
+});
+
+describe("catalog enhancements", () => {
+  it("supports subcategories, ranges, sorting, pagination, duplicate check, delete, and compare", async () => {
+    const db = await database();
+    const [resistors] = await db
+      .select()
+      .from(componentCategories)
+      .where(eq(componentCategories.name, "Resistors"));
+    const [resistance] = await db
+      .select()
+      .from(attributeDefinitions)
+      .where(eq(attributeDefinitions.code, "resistance"));
+    const [resPower] = await db
+      .select()
+      .from(attributeDefinitions)
+      .where(eq(attributeDefinitions.code, "res_power"));
+    if (!resistors || !resistance || !resPower) throw new Error("setup failed");
+
+    const smdRes = await createCategory(db, "SMD Resistors", "Surface-mount resistors", resistors.id);
+    if (!smdRes) throw new Error("subcategory failed");
+
+    const r1 = await createComponent(db, {
+      categoryId: String(smdRes.id),
+      manufacturer: "Yageo",
+      manufacturerPartNumber: "RC0603-1K",
+      name: "1 kΩ 0.1 W",
+      description: "",
+      datasheetUrl: "",
+      imageUrl: "https://example.com/r1.png",
+      notes: "Test note",
+      supplierName: "LCSC",
+      supplierUrl: "https://lcsc.com/",
+      supplierPartNumber: "C1234",
+      lifecycle: "active",
+    });
+    const r2 = await createComponent(db, {
+      categoryId: String(smdRes.id),
+      manufacturer: "Vishay",
+      manufacturerPartNumber: "CRCW-4K7",
+      name: "4.7 kΩ 0.25 W",
+      description: "",
+      datasheetUrl: "",
+      lifecycle: "active",
+    });
+    const r3 = await createComponent(db, {
+      categoryId: String(resistors.id),
+      manufacturer: "Yageo",
+      manufacturerPartNumber: "MFR-100K",
+      name: "100 kΩ 0.6 W",
+      description: "",
+      datasheetUrl: "",
+      lifecycle: "active",
+    });
+    if (!r1 || !r2 || !r3) throw new Error("create failed");
+
+    await saveComponentAttributes(db, r1.id, r1.version, [
+      { definitionId: resistance.id, value: "1000" },
+      { definitionId: resPower.id, value: "0.1" },
+    ]);
+    await saveComponentAttributes(db, r2.id, r2.version, [
+      { definitionId: resistance.id, value: "4700" },
+      { definitionId: resPower.id, value: "0.25" },
+    ]);
+    await saveComponentAttributes(db, r3.id, r3.version, [
+      { definitionId: resistance.id, value: "100000" },
+      { definitionId: resPower.id, value: "0.6" },
+    ]);
+
+    // Duplicate detection
+    await expect(
+      createComponent(db, {
+        categoryId: String(smdRes.id),
+        manufacturer: "yageo",
+        manufacturerPartNumber: "rc0603-1k",
+        name: "Duplicate",
+        description: "",
+        datasheetUrl: "",
+        lifecycle: "active",
+      }),
+    ).rejects.toThrow(/already exists/i);
+
+    // Parent category search includes subcategory + range filter + sorting + pagination
+    const paged = await searchComponentsPaged(db, {
+      q: "",
+      categoryId: resistors.id,
+      attributeId: resistance.id,
+      operator: "range",
+      value: "500",
+      valueMax: "10000",
+      sort: "name_desc",
+      page: 1,
+      pageSize: 1,
+      includeArchived: false,
+    });
+    expect(paged.total).toBe(2);
+    expect(paged.totalPages).toBe(2);
+    expect(paged.rows.map((r) => r.manufacturerPartNumber)).toEqual(["CRCW-4K7"]);
+
+    // Compare
+    const cmp = await getComponentsForCompare(db, [r1.id, r2.id]);
+    expect(cmp.items).toHaveLength(2);
+    expect(cmp.attributes.some((a) => a.id === resistance.id)).toBe(true);
+
+    // Delete unreferenced component
+    await deleteComponent(db, r3.id);
+    const afterDelete = await getComponentsForCompare(db, [r3.id]);
+    expect(afterDelete.items).toHaveLength(0);
+
+    // Delete referenced component fails cleanly
+    const loc = await createLocation(db, { name: "Bin 1", description: "", parentId: "" });
+    if (!loc) throw new Error("loc failed");
+    await applyStockMovement(db, {
+      kind: "receive",
+      componentId: String(r1.id),
+      toLocationId: String(loc.id),
+      quantity: "5",
+      note: "",
+    });
+    await expect(deleteComponent(db, r1.id)).rejects.toThrow(/referenced/i);
   });
 });

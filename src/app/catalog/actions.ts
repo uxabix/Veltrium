@@ -7,6 +7,7 @@ import {
   createAttributeDefinition,
   createCategory,
   createComponent,
+  deleteComponent,
   saveComponentAttributes,
   updateComponent,
 } from "@/server/catalog";
@@ -18,8 +19,15 @@ function back(path: string, error: unknown): never {
 
 export async function createCategoryAction(formData: FormData) {
   const returnTo = String(formData.get("returnTo") || "/catalog");
+  const rawParentId = String(formData.get("parentId") || "").trim();
+  const parentId = rawParentId ? Number(rawParentId) : null;
   try {
-    await createCategory(await getDb(), String(formData.get("name") || ""), String(formData.get("description") || ""));
+    await createCategory(
+      await getDb(),
+      String(formData.get("name") || ""),
+      String(formData.get("description") || ""),
+      parentId,
+    );
     redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}notice=Category+saved`);
   } catch (error) {
     back(returnTo, error);
@@ -58,5 +66,18 @@ export async function createAttributeAction(formData: FormData) {
     redirect("/catalog/attributes?notice=Specification+saved");
   } catch (error) {
     back("/catalog/attributes", error);
+  }
+}
+
+export async function deleteComponentAction(formData: FormData) {
+  const id = Number(formData.get("id"));
+  try {
+    if (formData.get("confirm") !== "yes") {
+      throw new Error("Tick Confirm before deleting a component.");
+    }
+    await deleteComponent(await getDb(), id);
+    redirect("/catalog?notice=Component+deleted");
+  } catch (error) {
+    back(`/catalog/${id}`, error);
   }
 }

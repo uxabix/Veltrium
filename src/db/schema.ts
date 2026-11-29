@@ -22,6 +22,7 @@ const timestamps = {
 
 export const componentCategories = pgTable("component_categories", {
   id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  parentId: bigint("parent_id", { mode: "number" }),
   name: text("name").notNull(),
   description: text("description").notNull().default(""),
   ...timestamps,
@@ -37,6 +38,11 @@ export const components = pgTable(
     name: text("name").notNull(),
     description: text("description").notNull().default(""),
     datasheetUrl: text("datasheet_url"),
+    imageUrl: text("image_url"),
+    notes: text("notes").notNull().default(""),
+    supplierName: text("supplier_name").notNull().default(""),
+    supplierUrl: text("supplier_url"),
+    supplierPartNumber: text("supplier_part_number").notNull().default(""),
     lifecycle: text("lifecycle").notNull().default("active"),
     ownerSubject: text("owner_subject"),
     ...timestamps,
