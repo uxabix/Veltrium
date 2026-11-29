@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CategorySpecificationFields } from "@/components/category-specifications";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput, levelClass } from "@/components/ui";
@@ -26,15 +27,11 @@ export default async function ComponentPage({
     listAttributeDefinitions(db, "component"),
     listStockForComponent(db, id),
   ]);
-  const categorySet = new Set(component.ancestorCategoryIds);
-  const applicable = definitions.filter(
-    (definition) => !definition.categoryId || categorySet.has(definition.categoryId),
-  );
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid max-w-5xl gap-5">
       <PageHeader
         title={component.name}
         lede={component.manufacturerPartNumber ? `${component.manufacturer} ${component.manufacturerPartNumber}` : component.manufacturer || "Unspecified manufacturer"}
@@ -105,14 +102,30 @@ export default async function ComponentPage({
             <Field label="Manufacturer"><TextInput name="manufacturer" defaultValue={component.manufacturer} /></Field>
             <Field label="Manufacturer part number"><TextInput name="manufacturerPartNumber" defaultValue={component.manufacturerPartNumber} className="font-mono" /></Field>
           </div>
-          <Field label="Category">
-            <SelectInput name="categoryId" defaultValue={component.categoryId ? String(component.categoryId) : ""}>
-              <option value="">None</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
-              ))}
-            </SelectInput>
-          </Field>
+          <CategorySpecificationFields
+            categories={categories.map((category) => ({
+              id: category.id,
+              parentId: category.parentId,
+              name: category.name,
+              path: categoryPath(categories, category.id),
+            }))}
+            definitions={definitions.map((definition) => ({
+              id: definition.id,
+              code: definition.code,
+              label: definition.label,
+              unit: definition.unit,
+              dataType: definition.dataType,
+              categoryId: definition.categoryId,
+              options: definition.options.map((option) => ({ id: option.id, value: option.value })),
+            }))}
+            initialCategoryId={component.categoryId ? String(component.categoryId) : ""}
+            initialValues={Object.fromEntries(
+              component.values.map((value) => [
+                value.definitionId,
+                value.valueNumber ?? value.valueText ?? (value.valueBoolean === true ? "true" : value.valueBoolean === false ? "false" : ""),
+              ]),
+            )}
+          />
           <Field label="Description"><TextArea name="description" rows={3} defaultValue={component.description} /></Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Datasheet URL"><TextInput name="datasheetUrl" type="url" defaultValue={component.datasheetUrl ?? ""} placeholder="https://" /></Field>
@@ -131,49 +144,6 @@ export default async function ComponentPage({
             </SelectInput>
           </Field>
           <p className="text-xs text-muted">Archived models stay available to existing stock, tests, and bills of materials. They drop out of the default catalog list.</p>
-        </section>
-        <section className="border border-line bg-panel p-4">
-          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Specifications</h2>
-          {applicable.length === 0 ? (
-            <p className="text-sm text-muted">No specifications are defined yet. <Link className="text-accent underline" href="/catalog/attributes">Add one</Link>.</p>
-          ) : (
-            <div className="grid gap-3 sm:grid-cols-2">
-              <p className="sm:col-span-2 text-xs text-muted">Leave a field blank to clear that specification. Recorded values are replaced only when you save this form.</p>
-              {applicable.map((definition) => {
-                const current = component.values.find((value) => value.definitionId === definition.id);
-                const currentText =
-                  definition.dataType === "number"
-                    ? current?.valueNumber ?? ""
-                    : definition.dataType === "boolean"
-                      ? current?.valueBoolean === true
-                        ? "true"
-                        : current?.valueBoolean === false
-                          ? "false"
-                          : ""
-                      : current?.valueText ?? "";
-                return (
-                  <Field key={definition.id} label={`${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`}>
-                    {definition.dataType === "enum" ? (
-                      <SelectInput name={`attr_${definition.id}`} defaultValue={currentText}>
-                        <option value="">Not set</option>
-                        {definition.options.map((option) => (
-                          <option key={option.id} value={option.value}>{option.value}</option>
-                        ))}
-                      </SelectInput>
-                    ) : definition.dataType === "boolean" ? (
-                      <SelectInput name={`attr_${definition.id}`} defaultValue={currentText}>
-                        <option value="">Not set</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                      </SelectInput>
-                    ) : (
-                      <TextInput name={`attr_${definition.id}`} defaultValue={currentText} inputMode={definition.dataType === "number" ? "decimal" : "text"} className="font-mono" />
-                    )}
-                  </Field>
-                );
-              })}
-            </div>
-          )}
         </section>
         <div>
           <SubmitButton>Save component</SubmitButton>

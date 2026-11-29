@@ -123,14 +123,20 @@ const snapshotSchema = z.object({
       z.object({
         name: z.string(),
         summary: z.string().optional().default(""),
+        notes: z.string().optional().default(""),
         status: z.enum(["planning", "active", "completed", "archived"]).default("planning"),
+        startedOn: z.string().nullable().optional(),
+        dueOn: z.string().nullable().optional(),
         lines: z
           .array(
             z.object({
               manufacturerPartNumber: z.string(),
               quantityRequired: z.string(),
               referenceDesignators: z.string().optional().default(""),
+              partValue: z.string().optional().default(""),
+              footprint: z.string().optional().default(""),
               notes: z.string().optional().default(""),
+              optional: z.boolean().optional().default(false),
             }),
           )
           .default([]),
@@ -252,14 +258,20 @@ export async function buildSnapshot(db: AppDatabase): Promise<Snapshot> {
     projects: projectRows.map((project) => ({
       name: project.name,
       summary: project.summary,
+      notes: project.notes,
       status: project.status as Snapshot["projects"][number]["status"],
+      startedOn: project.startedOn,
+      dueOn: project.dueOn,
       lines: lineRows
         .filter((line) => line.projectId === project.id)
         .map((line) => ({
           manufacturerPartNumber: componentById.get(line.componentId)?.manufacturerPartNumber ?? "",
           quantityRequired: line.quantityRequired,
           referenceDesignators: line.referenceDesignators,
+          partValue: line.partValue,
+          footprint: line.footprint,
           notes: line.notes,
+          optional: line.optional,
         })),
     })),
   };
@@ -745,7 +757,10 @@ async function upsertProject(db: AppDatabase, project: Snapshot["projects"][numb
   const saved = await saveProject(db, existing?.id ?? null, {
     name: project.name,
     summary: project.summary,
+    notes: project.notes,
     status: project.status,
+    startedOn: project.startedOn ?? "",
+    dueOn: project.dueOn ?? "",
     version: existing ? String(existing.version) : undefined,
   });
   if (!saved) throw new AppError(`Could not save project ${project.name}.`);
@@ -764,7 +779,10 @@ async function upsertProject(db: AppDatabase, project: Snapshot["projects"][numb
       componentId: String(component.id),
       quantityRequired: line.quantityRequired,
       referenceDesignators: line.referenceDesignators,
+      partValue: line.partValue,
+      footprint: line.footprint,
       notes: line.notes,
+      optional: line.optional ? "yes" : "",
       version: current ? String(current.version) : undefined,
     });
   }

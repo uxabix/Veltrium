@@ -154,10 +154,19 @@ export const batteryTestSchema = z.object({
   notes: optionalText,
 });
 
+const optionalDate = z.string().trim().optional().transform((value) => value || null);
+const checkbox = z
+  .string()
+  .optional()
+  .transform((value) => value === "yes" || value === "true" || value === "on");
+
 export const projectSchema = z.object({
   name: requiredText,
   summary: optionalText,
+  notes: optionalText,
   status: projectStatusSchema.default("planning"),
+  startedOn: optionalDate,
+  dueOn: optionalDate,
   version: z.coerce.number().int().positive().optional(),
 });
 
@@ -166,8 +175,20 @@ export const bomLineSchema = z.object({
   componentId: z.coerce.number().int().positive(),
   quantityRequired: positiveNumber.refine((value) => Number(value) > 0, "Quantity must be greater than zero."),
   referenceDesignators: optionalText,
+  partValue: optionalText,
+  footprint: optionalText,
   notes: optionalText,
+  optional: checkbox,
   version: z.coerce.number().int().positive().optional(),
+});
+
+export const projectMaterialSchema = z.object({
+  projectId: z.coerce.number().int().positive(),
+  componentId: z.coerce.number().int().positive(),
+  bomLineId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  quantity: positiveNumber.refine((value) => Number(value) > 0, "Quantity must be greater than zero."),
+  locationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  note: optionalText,
 });
 
 export const catalogFilterSchema = z.object({

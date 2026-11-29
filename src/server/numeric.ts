@@ -41,3 +41,11 @@ export function isNegative(value: string): boolean {
 export function isZero(value: string): boolean {
   return compareNumbers(value, "0") === 0;
 }
+
+export function floorDivide(numerator: string, denominator: string): number {
+  const divisor = toScaled(denominator);
+  if (divisor <= 0n) return 0;
+  const quotient = toScaled(numerator) / divisor;
+  if (quotient > BigInt(Number.MAX_SAFE_INTEGER)) return Number.MAX_SAFE_INTEGER;
+  return Number(quotient);
+}

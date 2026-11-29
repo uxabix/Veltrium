@@ -231,9 +231,20 @@ export const projects = pgTable("projects", {
   id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
   name: text("name").notNull(),
   summary: text("summary").notNull().default(""),
+  notes: text("notes").notNull().default(""),
   status: text("status").notNull().default("planning"),
+  startedOn: date("started_on"),
+  dueOn: date("due_on"),
   ownerSubject: text("owner_subject"),
   ...timestamps,
+});
+
+export const projectImages = pgTable("project_images", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  projectId: bigint("project_id", { mode: "number" }).notNull(),
+  url: text("url").notNull(),
+  caption: text("caption").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
 export const bomLines = pgTable(
@@ -244,8 +255,33 @@ export const bomLines = pgTable(
     componentId: bigint("component_id", { mode: "number" }).notNull(),
     quantityRequired: numeric("quantity_required").notNull(),
     referenceDesignators: text("reference_designators").notNull().default(""),
+    partValue: text("part_value").notNull().default(""),
+    footprint: text("footprint").notNull().default(""),
     notes: text("notes").notNull().default(""),
+    optional: boolean("optional").notNull().default(false),
     ...timestamps,
   },
   (table) => [unique("bom_lines_project_component").on(table.projectId, table.componentId)],
 );
+
+export const projectReservations = pgTable("project_reservations", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  projectId: bigint("project_id", { mode: "number" }).notNull(),
+  componentId: bigint("component_id", { mode: "number" }).notNull(),
+  quantity: numeric("quantity").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  version: integer("version").notNull().default(1),
+});
+
+export const projectMaterialEvents = pgTable("project_material_events", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  projectId: bigint("project_id", { mode: "number" }).notNull(),
+  componentId: bigint("component_id", { mode: "number" }).notNull(),
+  bomLineId: bigint("bom_line_id", { mode: "number" }),
+  kind: text("kind").notNull(),
+  quantity: numeric("quantity").notNull(),
+  locationId: bigint("location_id", { mode: "number" }),
+  stockMovementId: bigint("stock_movement_id", { mode: "number" }),
+  note: text("note").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});

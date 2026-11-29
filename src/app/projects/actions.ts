@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { AppError } from "@/server/errors";
-import { removeBomLine, saveBomLine, saveProject } from "@/server/projects";
+import { addProjectImage, allocateToProject, consumeForProject, releaseFromProject, removeBomLine, removeProjectImage, saveBomLine, saveProject } from "@/server/projects";
 
 function fail(path: string, error: unknown): never {
   if (isNextRedirect(error)) throw error;
@@ -39,6 +39,57 @@ export async function removeBomAction(formData: FormData) {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing a BOM line.");
     await removeBomLine(await getDb(), Number(formData.get("id")));
     redirect(`/projects/${projectId}?notice=BOM+line+removed`);
+  } catch (error) {
+    fail(`/projects/${projectId}`, error);
+  }
+}
+
+export async function allocateAction(formData: FormData) {
+  const projectId = String(formData.get("projectId") || "");
+  try {
+    await allocateToProject(await getDb(), Object.fromEntries(formData));
+    redirect(`/projects/${projectId}?notice=Quantity+reserved`);
+  } catch (error) {
+    fail(`/projects/${projectId}`, error);
+  }
+}
+
+export async function releaseAction(formData: FormData) {
+  const projectId = String(formData.get("projectId") || "");
+  try {
+    await releaseFromProject(await getDb(), Object.fromEntries(formData));
+    redirect(`/projects/${projectId}?notice=Reservation+released`);
+  } catch (error) {
+    fail(`/projects/${projectId}`, error);
+  }
+}
+
+export async function consumeAction(formData: FormData) {
+  const projectId = String(formData.get("projectId") || "");
+  try {
+    await consumeForProject(await getDb(), Object.fromEntries(formData));
+    redirect(`/projects/${projectId}?notice=Parts+consumed+and+removed+from+stock`);
+  } catch (error) {
+    fail(`/projects/${projectId}`, error);
+  }
+}
+
+export async function addImageAction(formData: FormData) {
+  const projectId = Number(formData.get("projectId"));
+  try {
+    await addProjectImage(await getDb(), projectId, String(formData.get("url") || ""), String(formData.get("caption") || ""));
+    redirect(`/projects/${projectId}?notice=Image+added`);
+  } catch (error) {
+    fail(`/projects/${projectId}`, error);
+  }
+}
+
+export async function removeImageAction(formData: FormData) {
+  const projectId = String(formData.get("projectId") || "");
+  try {
+    if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing an image.");
+    await removeProjectImage(await getDb(), Number(projectId), Number(formData.get("imageId")));
+    redirect(`/projects/${projectId}?notice=Image+removed`);
   } catch (error) {
     fail(`/projects/${projectId}`, error);
   }

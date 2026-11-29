@@ -34,8 +34,11 @@ The lot quantity changes in the same transaction as the movement.
 
 ## Projects
 
-- `projects` — status `planning`, `active`, `completed`, or `archived`
-- `bom_lines` — one row per project and component, with a required quantity greater than zero
+- `projects` — name, description (`summary`), notes, status (`planning`, `active`, `completed`, `archived`), start date, and due date
+- `project_images` — https image URLs. Image files are not stored on the server.
+- `bom_lines` — one row per project and component. Quantity required, reference designators, schematic value, footprint, and an optional flag. Value and footprint are the fields a future KiCad BOM import would fill. Optional lines do not limit how many assemblies can be built.
+- `project_reservations` — quantity currently reserved for a project. Reservation does not remove parts from a location.
+- `project_material_events` — append-only allocate, release, and consume log. A consume row points at the stock movement that reduced on-hand quantity. Consuming also releases any matching reservation so the same parts are not counted twice.
 
 ## Migrations
 

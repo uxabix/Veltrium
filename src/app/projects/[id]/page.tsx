@@ -5,7 +5,7 @@ import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput 
 import { SubmitButton } from "@/components/submit-button";
 import { searchComponents } from "@/server/catalog";
 import { getProject, shortageAmount } from "@/server/projects";
-import { removeBomAction, saveBomAction, saveProjectAction } from "../actions";
+import { addImageAction, allocateAction, consumeAction, releaseAction, removeBomAction, removeImageAction, saveBomAction, saveProjectAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +27,11 @@ export default async function ProjectPage({
 
   return (
     <div className="grid gap-5">
-      <PageHeader title={project.name} actions={<Link href="/projects" className="text-sm text-accent underline">All projects</Link>} />
+      <PageHeader
+        title={project.name}
+        lede={project.assemblies === null ? "Add a required BOM line to calculate how many assemblies you can build." : `Free stock can build ${project.assemblies} complete ${project.assemblies === 1 ? "assembly" : "assemblies"}. Optional parts are not required.`}
+        actions={<Link href="/projects" className="text-sm text-accent underline">All projects</Link>}
+      />
       <Notice notice={notice} error={error} />
       <form action={saveProjectAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-2">
         <input type="hidden" name="id" value={project.id} />
@@ -41,18 +45,50 @@ export default async function ProjectPage({
             <option value="archived">Archived</option>
           </SelectInput>
         </Field>
-        <Field label="Summary"><TextArea name="summary" defaultValue={project.summary} rows={2} /></Field>
+        <Field label="Started"><TextInput name="startedOn" type="date" defaultValue={project.startedOn ?? ""} /></Field>
+        <Field label="Due"><TextInput name="dueOn" type="date" defaultValue={project.dueOn ?? ""} /></Field>
+        <Field label="Description"><TextArea name="summary" defaultValue={project.summary} rows={2} /></Field>
+        <Field label="Notes"><TextArea name="notes" defaultValue={project.notes} rows={2} /></Field>
         <div className="flex items-end"><SubmitButton tone="quiet">Save project</SubmitButton></div>
       </form>
+
+      <section className="border border-line bg-panel p-4">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Images</h2>
+        {project.images.length === 0 ? <p className="mb-3 text-sm text-muted">No images yet. Use an https URL. Files are not stored on the server.</p> : (
+          <ul className="mb-3 flex flex-wrap gap-3">
+            {project.images.map((image) => (
+              <li key={image.id} className="w-36 border border-line p-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={image.url} alt={image.caption || project.name} className="h-24 w-full bg-white object-contain" />
+                <p className="mt-1 text-xs">{image.caption || "Untitled"}</p>
+                <form action={removeImageAction} className="mt-1 flex items-center gap-1">
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="imageId" value={image.id} />
+                  <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
+                  <SubmitButton tone="danger">Remove</SubmitButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form action={addImageAction} className="grid gap-3 md:grid-cols-3">
+          <input type="hidden" name="projectId" value={project.id} />
+          <Field label="Image URL"><TextInput name="url" type="url" required placeholder="https://" /></Field>
+          <Field label="Caption"><TextInput name="caption" /></Field>
+          <div className="flex items-end"><SubmitButton tone="quiet">Add image</SubmitButton></div>
+        </form>
+      </section>
+
       <DataTable>
         <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
           <tr>
             <th className="px-3 py-2">Part</th>
             <th className="px-3 py-2">Required</th>
             <th className="px-3 py-2">On hand</th>
+            <th className="px-3 py-2">Reserved here</th>
+            <th className="px-3 py-2">Available</th>
             <th className="px-3 py-2">Short</th>
-            <th className="px-3 py-2">Designators</th>
-            <th className="px-3 py-2"></th>
+            <th className="px-3 py-2">Stock actions</th>
           </tr>
         </thead>
         <tbody>
@@ -61,24 +97,59 @@ export default async function ProjectPage({
               <td className="px-3 py-2">
                 <Link href={`/catalog/${line.componentId}`} className="font-mono text-xs text-accent underline">{line.manufacturerPartNumber || "—"}</Link>
                 <div>{line.componentName}</div>
+                <div className="text-xs text-muted">{[line.partValue, line.footprint, line.referenceDesignators].filter(Boolean).join(" · ") || "No value, footprint, or designators"}</div>
+                {line.optional ? <div className="text-xs text-amber">Optional</div> : null}
               </td>
               <td className="px-3 py-2 font-mono">{line.quantityRequired}</td>
               <td className="px-3 py-2 font-mono">{line.onHand}</td>
-              <td className={`px-3 py-2 font-mono ${line.shortfall ? "text-danger" : "text-ok"}`}>{shortageAmount(line.quantityRequired, line.onHand)}</td>
+              <td className="px-3 py-2 font-mono">{line.reservedHere}</td>
+              <td className="px-3 py-2 font-mono">{line.available}</td>
+              <td className={`px-3 py-2 font-mono ${line.shortfall ? "text-danger" : "text-ok"}`}>
+                {line.optional && line.shortfall ? `${shortageAmount(line.quantityRequired, line.available)} optional` : shortageAmount(line.quantityRequired, line.available)}
+              </td>
               <td className="px-3 py-2">
-                <form action={saveBomAction} className="grid gap-2">
+                <form action={allocateAction} className="mb-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="componentId" value={line.componentId} />
+                  <input type="hidden" name="bomLineId" value={line.id} />
+                  <TextInput name="quantity" placeholder="Reserve" className="max-w-[6rem] font-mono" />
+                  <SubmitButton tone="quiet">Reserve</SubmitButton>
+                </form>
+                <form action={releaseAction} className="mb-2 flex flex-wrap gap-2">
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="componentId" value={line.componentId} />
+                  <input type="hidden" name="bomLineId" value={line.id} />
+                  <TextInput name="quantity" placeholder="Release" className="max-w-[6rem] font-mono" />
+                  <SubmitButton tone="quiet">Release</SubmitButton>
+                </form>
+                <form action={consumeAction} className="mb-2 grid gap-2">
+                  <input type="hidden" name="projectId" value={project.id} />
+                  <input type="hidden" name="componentId" value={line.componentId} />
+                  <input type="hidden" name="bomLineId" value={line.id} />
+                  <SelectInput name="locationId" defaultValue={line.locations[0]?.id ? String(line.locations[0].id) : ""}>
+                    <option value="">Location</option>
+                    {line.locations.map((location) => (
+                      <option key={location.id} value={location.id}>{location.path} ({location.quantity} {location.unit})</option>
+                    ))}
+                  </SelectInput>
+                  <div className="flex gap-2">
+                    <TextInput name="quantity" placeholder="Consume" className="max-w-[6rem] font-mono" />
+                    <SubmitButton>Consume</SubmitButton>
+                  </div>
+                </form>
+                <form action={saveBomAction} className="grid gap-2 border-t border-line pt-2">
                   <input type="hidden" name="id" value={line.id} />
                   <input type="hidden" name="projectId" value={project.id} />
                   <input type="hidden" name="componentId" value={line.componentId} />
                   <input type="hidden" name="version" value={line.version} />
-                  <input type="hidden" name="quantityRequired" value={line.quantityRequired} />
-                  <TextInput name="referenceDesignators" defaultValue={line.referenceDesignators} />
-                  <TextInput name="notes" defaultValue={line.notes} placeholder="Notes" />
+                  <TextInput name="quantityRequired" defaultValue={line.quantityRequired} className="font-mono" />
+                  <TextInput name="partValue" defaultValue={line.partValue} placeholder="Value" />
+                  <TextInput name="footprint" defaultValue={line.footprint} placeholder="Footprint" />
+                  <TextInput name="referenceDesignators" defaultValue={line.referenceDesignators} placeholder="R1, R2" />
+                  <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="optional" value="yes" defaultChecked={line.optional} /> Optional</label>
                   <SubmitButton tone="quiet">Update line</SubmitButton>
                 </form>
-              </td>
-              <td className="px-3 py-2">
-                <form action={removeBomAction} className="grid gap-2">
+                <form action={removeBomAction} className="mt-2 flex items-center gap-2">
                   <input type="hidden" name="id" value={line.id} />
                   <input type="hidden" name="projectId" value={project.id} />
                   <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
@@ -91,6 +162,7 @@ export default async function ProjectPage({
       </DataTable>
       <form action={saveBomAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-2">
         <h2 className="md:col-span-2 text-sm font-semibold uppercase tracking-wide text-muted">Add a BOM line</h2>
+        <p className="md:col-span-2 text-xs text-muted">Value and footprint match the KiCad BOM columns a later import can fill. Reference designators stay on the line.</p>
         <input type="hidden" name="projectId" value={project.id} />
         <Field label="Component">
           <SelectInput name="componentId" required defaultValue="">
@@ -100,11 +172,38 @@ export default async function ProjectPage({
             ))}
           </SelectInput>
         </Field>
-        <Field label="Quantity required"><TextInput name="quantityRequired" required inputMode="decimal" className="font-mono" /></Field>
+        <Field label="Quantity per assembly"><TextInput name="quantityRequired" required inputMode="decimal" className="font-mono" /></Field>
+        <Field label="Value"><TextInput name="partValue" placeholder="10k" /></Field>
+        <Field label="Footprint"><TextInput name="footprint" placeholder="Resistor_SMD:R_0805" /></Field>
         <Field label="Reference designators"><TextInput name="referenceDesignators" placeholder="R1, R2" /></Field>
-        <Field label="Notes"><TextInput name="notes" /></Field>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="optional" value="yes" /> Optional, does not limit assemblies</label>
         <SubmitButton>Add line</SubmitButton>
       </form>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Material log</h2>
+        {project.events.length === 0 ? <p className="text-sm text-muted">Nothing has been reserved or consumed yet.</p> : (
+          <DataTable>
+            <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-3 py-2">When</th>
+                <th className="px-3 py-2">Kind</th>
+                <th className="px-3 py-2">Quantity</th>
+                <th className="px-3 py-2">Note</th>
+              </tr>
+            </thead>
+            <tbody>
+              {project.events.map((event) => (
+                <tr key={event.id} className="border-t border-line">
+                  <td className="px-3 py-2 font-mono text-xs">{event.createdAt.toISOString().replace("T", " ").slice(0, 16)}</td>
+                  <td className="px-3 py-2 capitalize">{event.kind}</td>
+                  <td className="px-3 py-2 font-mono">{event.quantity}</td>
+                  <td className="px-3 py-2 text-xs">{event.note || "—"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </DataTable>
+        )}
+      </section>
     </div>
   );
 }

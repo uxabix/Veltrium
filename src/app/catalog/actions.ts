@@ -36,8 +36,13 @@ export async function createCategoryAction(formData: FormData) {
 
 export async function createComponentAction(formData: FormData) {
   try {
-    const created = await createComponent(await getDb(), Object.fromEntries(formData));
+    const db = await getDb();
+    const created = await createComponent(db, Object.fromEntries(formData));
     if (!created) throw new Error("The component could not be saved.");
+    const entries = [...formData.entries()]
+      .filter(([key, value]) => key.startsWith("attr_") && String(value).trim() !== "")
+      .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
+    if (entries.length) await saveComponentAttributes(db, created.id, created.version, entries);
     redirect(`/catalog/${created.id}?notice=Component+saved`);
   } catch (error) {
     back("/catalog/new", error);

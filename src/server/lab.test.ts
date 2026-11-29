@@ -2,11 +2,12 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createEphemeralDatabase } from "@/db/client";
 import { applyMigrations } from "@/db/migrate";
-import { attributeDefinitions, batteryTests, componentCategories, components, stockLots } from "@/db/schema";
+import { attributeDefinitions, batteryTests, componentCategories, components, projectMaterialEvents, stockLots } from "@/db/schema";
 import { computeBatteryAnalytics, getBatteriesForCompare, getBattery, recordBatteryTest, saveBattery, saveBatteryModel, setBaselineTest, voidBatteryTest } from "@/server/batteries";
 import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, listMovements, listStock, listStockForComponent, setMinimumQuantity, updateLocation } from "@/server/inventory";
-import { addNumbers } from "@/server/numeric";
+import { addNumbers, floorDivide } from "@/server/numeric";
+import { allocateToProject, assembliesBuildable, consumeForProject, getProject, saveBomLine, saveProject } from "@/server/projects";
 import { buildSnapshot, importRecords, previewRecords, snapshotToJson } from "@/server/transfer";
 import { ConflictError, errorMessage } from "@/server/errors";
 
@@ -556,5 +557,82 @@ describe("battery lab enhancements", () => {
     expect(compared).toHaveLength(2);
     expect(compared[0]?.analytics.retentionPct).toBe(90);
     expect(compared[1]?.analytics.retentionPct).toBe(100);
+  });
+});
+
+describe("project BOM stock", () => {
+  it("reserves without removing stock, consumes through the ledger, and ignores optional lines", async () => {
+    const db = await database();
+    expect(floorDivide("10", "2")).toBe(5);
+    const component = await createComponent(db, {
+      categoryId: "",
+      manufacturer: "Yageo",
+      manufacturerPartNumber: "RC0805FR-0710KL",
+      name: "10 kΩ",
+      description: "",
+      datasheetUrl: "",
+      lifecycle: "active",
+    });
+    const location = await createLocation(db, { name: "Drawer A", description: "", parentId: "" });
+    if (!component || !location) throw new Error("setup failed");
+    await applyStockMovement(db, {
+      kind: "receive",
+      componentId: String(component.id),
+      toLocationId: String(location.id),
+      quantity: "10",
+      note: "stock",
+    });
+    const project = await saveProject(db, null, { name: "Bench supply", summary: "A small supply", status: "active", startedOn: "2026-01-01" });
+    const other = await saveProject(db, null, { name: "Other", summary: "", status: "planning" });
+    if (!project || !other) throw new Error("project failed");
+    await saveBomLine(db, null, {
+      projectId: String(project.id),
+      componentId: String(component.id),
+      quantityRequired: "2",
+      referenceDesignators: "R1, R2",
+      partValue: "10k",
+      footprint: "R_0805",
+      optional: "",
+    });
+    await saveBomLine(db, null, {
+      projectId: String(other.id),
+      componentId: String(component.id),
+      quantityRequired: "2",
+      optional: "yes",
+    });
+
+    const before = await getProject(db, project.id);
+    expect(before?.assemblies).toBe(5);
+    const otherBefore = await getProject(db, other.id);
+    expect(otherBefore?.assemblies).toBe(null);
+    expect(assembliesBuildable([{ optional: true, quantityRequired: "100", available: "1" }, { optional: false, quantityRequired: "2", available: "10" }])).toBe(5);
+
+    await allocateToProject(db, { projectId: String(other.id), componentId: String(component.id), quantity: "6", note: "hold" });
+    const afterReserve = await getProject(db, project.id);
+    expect(afterReserve?.assemblies).toBe(2);
+    const stock = await listStock(db);
+    expect(stock[0]?.quantity).toBe("10");
+
+    await expect(
+      allocateToProject(db, { projectId: String(project.id), componentId: String(component.id), quantity: "5", note: "too much" }),
+    ).rejects.toThrow(/not free/i);
+
+    const line = before?.lines[0];
+    await consumeForProject(db, {
+      projectId: String(project.id),
+      componentId: String(component.id),
+      bomLineId: line ? String(line.id) : "",
+      locationId: String(location.id),
+      quantity: "2",
+      note: "built one",
+    });
+    const consumed = await listStock(db);
+    expect(consumed[0]?.quantity).toBe("8");
+    const otherAfter = await getProject(db, other.id);
+    expect(otherAfter?.lines[0]?.reservedHere).toBe("6");
+
+    await expect(db.delete(projectMaterialEvents)).rejects.toSatisfy((error: unknown) =>
+      /cannot be changed or deleted/i.test(errorMessage(error)),
+    );
   });
 });

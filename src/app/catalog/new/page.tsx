@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { CategorySpecificationFields } from "@/components/category-specifications";
 import { createComponentAction } from "../actions";
-import { categoryPath, listCategories } from "@/server/catalog";
+import { categoryPath, listAttributeDefinitions, listCategories } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -13,12 +14,16 @@ export default async function NewComponentPage({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const error = searchParams.error;
-  const categories = await listCategories(await getDb());
+  const db = await getDb();
+  const [categories, definitions] = await Promise.all([
+    listCategories(db),
+    listAttributeDefinitions(db, "component"),
+  ]);
   return (
     <div>
       <PageHeader title="Add component" lede="This creates a component model. Add stock afterwards from Inventory." />
       <Notice error={typeof error === "string" ? error : undefined} />
-      <form action={createComponentAction} className="grid max-w-2xl gap-3 border border-line bg-panel p-4">
+      <form action={createComponentAction} className="grid max-w-4xl gap-3 border border-line bg-panel p-4">
         <Field label="Name">
           <TextInput name="name" required />
         </Field>
@@ -30,14 +35,23 @@ export default async function NewComponentPage({
             <TextInput name="manufacturerPartNumber" className="font-mono" />
           </Field>
         </div>
-        <Field label="Category">
-          <SelectInput name="categoryId" defaultValue="">
-            <option value="">None</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
-            ))}
-          </SelectInput>
-        </Field>
+        <CategorySpecificationFields
+          categories={categories.map((category) => ({
+            id: category.id,
+            parentId: category.parentId,
+            name: category.name,
+            path: categoryPath(categories, category.id),
+          }))}
+          definitions={definitions.map((definition) => ({
+            id: definition.id,
+            code: definition.code,
+            label: definition.label,
+            unit: definition.unit,
+            dataType: definition.dataType,
+            categoryId: definition.categoryId,
+            options: definition.options.map((option) => ({ id: option.id, value: option.value })),
+          }))}
+        />
         <Field label="Description">
           <TextArea name="description" rows={3} />
         </Field>
