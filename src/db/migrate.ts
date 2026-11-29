@@ -71,10 +71,13 @@ export async function applyMigrations(db: AppDatabase): Promise<string[]> {
   for (const file of files) {
     if (applied.has(file)) continue;
     const script = readFileSync(path.join(MIGRATIONS_DIR, file), "utf8");
-    for (const statement of splitSqlScript(script)) {
-      await db.execute(sql.raw(statement));
-    }
-    await db.execute(sql`insert into schema_migrations (id) values (${file})`);
+    const statements = splitSqlScript(script);
+    await db.transaction(async (tx) => {
+      for (const statement of statements) {
+        await tx.execute(sql.raw(statement));
+      }
+      await tx.execute(sql`insert into schema_migrations (id) values (${file})`);
+    });
     ran.push(file);
   }
   return ran;

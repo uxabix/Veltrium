@@ -1,0 +1,152 @@
+import { and, asc, eq } from "drizzle-orm";
+import type { AppDatabase } from "@/db/client";
+import { attributeDefinitions, componentAttributeValues, packageImages, packageProfiles } from "@/db/schema";
+import { AppError } from "./errors";
+
+export type PackageKind = "component" | "battery";
+
+export async function listPackageProfiles(db: AppDatabase, kind?: PackageKind) {
+  const profiles = await db
+    .select()
+    .from(packageProfiles)
+    .where(kind ? eq(packageProfiles.kind, kind) : undefined)
+    .orderBy(asc(packageProfiles.name));
+  if (profiles.length === 0) return [];
+  const images = await db.select().from(packageImages).orderBy(asc(packageImages.id));
+  return profiles.map((profile) => ({
+    ...profile,
+    images: images.filter((image) => image.packageProfileId === profile.id),
+  }));
+}
+
+export async function ensurePackageProfile(db: AppDatabase, name: string, kind: PackageKind) {
+  const trimmed = name.trim();
+  if (!trimmed) return null;
+  const [existing] = await db
+    .select()
+    .from(packageProfiles)
+    .where(and(eq(packageProfiles.kind, kind), eq(packageProfiles.name, trimmed)));
+  if (existing) return existing;
+  const created = await db.insert(packageProfiles).values({ name: trimmed, kind }).returning();
+  return created[0] ?? null;
+}
+
+export function packageHintsFromForm(formData: FormData) {
+  return {
+    dimensions: String(formData.get("packageDimensions") || ""),
+    notes: String(formData.get("packageNotes") || ""),
+    imageUrl: String(formData.get("packageImageUrl") || ""),
+    imageCaption: String(formData.get("packageImageCaption") || ""),
+  };
+}
+
+export async function rememberComponentPackage(db: AppDatabase, componentId: number, formData: FormData) {
+  const [row] = await db
+    .select({ valueText: componentAttributeValues.valueText })
+    .from(componentAttributeValues)
+    .innerJoin(attributeDefinitions, eq(attributeDefinitions.id, componentAttributeValues.attributeDefinitionId))
+    .where(and(eq(componentAttributeValues.componentId, componentId), eq(attributeDefinitions.code, "package")));
+  if (!row?.valueText) return;
+  await savePackageHints(db, row.valueText, "component", packageHintsFromForm(formData));
+}
+
+export async function savePackageProfile(
+  db: AppDatabase,
+  input: {
+    id: number | null;
+    kind: PackageKind;
+    name: string;
+    dimensions: string;
+    notes: string;
+    imageUrl: string;
+    imageCaption: string;
+  },
+) {
+  const name = input.name.trim();
+  if (!name) throw new AppError("Enter a package name.");
+  const dimensions = input.dimensions.trim();
+  const notes = input.notes.trim();
+  const imageUrl = input.imageUrl.trim();
+  let profileId = input.id;
+
+  if (profileId) {
+    const [current] = await db.select().from(packageProfiles).where(eq(packageProfiles.id, profileId));
+    if (!current || current.kind !== input.kind) throw new AppError("That package was not found.");
+    const [clash] = await db
+      .select()
+      .from(packageProfiles)
+      .where(and(eq(packageProfiles.kind, input.kind), eq(packageProfiles.name, name)));
+    if (clash && clash.id !== profileId) throw new AppError("A package with this name already exists.");
+    await db
+      .update(packageProfiles)
+      .set({ name, dimensions, notes, updatedAt: new Date() })
+      .where(eq(packageProfiles.id, profileId));
+  } else {
+    const [clash] = await db
+      .select()
+      .from(packageProfiles)
+      .where(and(eq(packageProfiles.kind, input.kind), eq(packageProfiles.name, name)));
+    if (clash) throw new AppError("A package with this name already exists. Edit it in the list.");
+    const created = await db.insert(packageProfiles).values({ name, kind: input.kind, dimensions, notes }).returning();
+    profileId = created[0]?.id ?? null;
+  }
+
+  if (!profileId) throw new AppError("The package could not be saved.");
+  if (imageUrl) {
+    if (!/^https?:\/\//i.test(imageUrl)) throw new AppError("Package image URLs must start with http:// or https://.");
+    await db.insert(packageImages).values({
+      packageProfileId: profileId,
+      url: imageUrl,
+      caption: input.imageCaption.trim(),
+    });
+  }
+}
+
+export async function deletePackageProfile(db: AppDatabase, id: number, kind: PackageKind) {
+  const [current] = await db.select().from(packageProfiles).where(eq(packageProfiles.id, id));
+  if (!current || current.kind !== kind) throw new AppError("That package was not found.");
+  await db.transaction(async (tx) => {
+    await tx.delete(packageImages).where(eq(packageImages.packageProfileId, id));
+    await tx.delete(packageProfiles).where(eq(packageProfiles.id, id));
+  });
+}
+
+export async function removePackageImage(db: AppDatabase, imageId: number, kind: PackageKind) {
+  const [image] = await db.select().from(packageImages).where(eq(packageImages.id, imageId));
+  if (!image) throw new AppError("That image no longer exists.");
+  const [profile] = await db.select().from(packageProfiles).where(eq(packageProfiles.id, image.packageProfileId));
+  if (!profile || profile.kind !== kind) throw new AppError("That image does not belong to this list.");
+  await db.delete(packageImages).where(eq(packageImages.id, imageId));
+}
+
+export async function savePackageHints(
+  db: AppDatabase,
+  name: string,
+  kind: PackageKind,
+  hints: { dimensions?: string; notes?: string; imageUrl?: string; imageCaption?: string },
+) {
+  const dimensions = hints.dimensions?.trim() ?? "";
+  const notes = hints.notes?.trim() ?? "";
+  const imageUrl = hints.imageUrl?.trim() ?? "";
+  if (!name.trim() || (!dimensions && !notes && !imageUrl)) return;
+  const profile = await ensurePackageProfile(db, name, kind);
+  if (!profile) return;
+  if (dimensions || notes) {
+    await db
+      .update(packageProfiles)
+      .set({
+        dimensions: dimensions || profile.dimensions,
+        notes: notes || profile.notes,
+        updatedAt: new Date(),
+      })
+      .where(eq(packageProfiles.id, profile.id));
+  }
+  if (imageUrl) {
+    if (!/^https?:\/\//i.test(imageUrl)) throw new AppError("Package image URLs must start with http:// or https://.");
+    await db.insert(packageImages).values({
+      packageProfileId: profile.id,
+      url: imageUrl,
+      caption: hints.imageCaption?.trim() ?? "",
+    });
+  }
+}

@@ -9,8 +9,11 @@ import {
   batteryPhotos,
   batteryTests,
   storageLocations,
+  testInstruments,
+  batteryTestInstruments,
 } from "@/db/schema";
 import { AppError, ConflictError } from "./errors";
+import { percentRatio } from "./numeric";
 import { listAttributeDefinitions, valuePayload } from "./catalog";
 import { batteryModelSchema, batterySchema, batteryTestSchema } from "./validators";
 
@@ -161,7 +164,78 @@ export async function getBattery(db: AppDatabase, id: number) {
     .from(batteryPhotos)
     .where(eq(batteryPhotos.batteryId, id))
     .orderBy(asc(batteryPhotos.id));
-  return { ...battery, tests, photos };
+  const links = tests.length
+    ? await db
+        .select({
+          testId: batteryTestInstruments.testId,
+          name: testInstruments.name,
+        })
+        .from(batteryTestInstruments)
+        .innerJoin(testInstruments, eq(testInstruments.id, batteryTestInstruments.instrumentId))
+        .where(inArray(batteryTestInstruments.testId, tests.map((test) => test.id)))
+        .orderBy(asc(testInstruments.name))
+    : [];
+  return {
+    ...battery,
+    tests: tests.map((test) => ({
+      ...test,
+      instruments: links.filter((link) => link.testId === test.id).map((link) => link.name),
+    })),
+    photos,
+  };
+}
+
+export async function listInstruments(db: AppDatabase) {
+  return db.select().from(testInstruments).orderBy(asc(testInstruments.name));
+}
+
+export async function listInstrumentsDetailed(db: AppDatabase) {
+  const instruments = await listInstruments(db);
+  const counts = await db
+    .select({
+      instrumentId: batteryTestInstruments.instrumentId,
+      tests: sql<number>`count(*)::int`,
+    })
+    .from(batteryTestInstruments)
+    .groupBy(batteryTestInstruments.instrumentId);
+  const byId = new Map(counts.map((row) => [row.instrumentId, Number(row.tests)]));
+  return instruments.map((instrument) => ({ ...instrument, testCount: byId.get(instrument.id) ?? 0 }));
+}
+
+export async function updateInstrument(db: AppDatabase, id: number, name: string, notes: string) {
+  const trimmed = name.trim();
+  if (!trimmed) throw new AppError("Enter an instrument name.");
+  const [existing] = await db.select().from(testInstruments).where(eq(testInstruments.name, trimmed));
+  if (existing && existing.id !== id) throw new AppError("An instrument with this name already exists.");
+  const updated = await db
+    .update(testInstruments)
+    .set({ name: trimmed, notes: notes.trim() })
+    .where(eq(testInstruments.id, id))
+    .returning();
+  if (updated.length === 0) throw new AppError("That instrument no longer exists.");
+  return updated[0];
+}
+
+export async function deleteInstrument(db: AppDatabase, id: number) {
+  const [current] = await db.select().from(testInstruments).where(eq(testInstruments.id, id));
+  if (!current) throw new AppError("That instrument no longer exists.");
+  const [usage] = await db
+    .select({ tests: sql<number>`count(*)::int` })
+    .from(batteryTestInstruments)
+    .where(eq(batteryTestInstruments.instrumentId, id));
+  if (Number(usage?.tests ?? 0) > 0) {
+    throw new AppError("This instrument is recorded on battery tests, so it cannot be deleted. The test history keeps it.");
+  }
+  await db.delete(testInstruments).where(eq(testInstruments.id, id));
+}
+
+export async function createInstrument(db: AppDatabase, name: string, notes: string) {
+  const trimmed = name.trim();
+  if (!trimmed) throw new AppError("Enter an instrument name.");
+  const [existing] = await db.select().from(testInstruments).where(eq(testInstruments.name, trimmed));
+  if (existing) return existing;
+  const created = await db.insert(testInstruments).values({ name: trimmed, notes: notes.trim() }).returning();
+  return created[0];
 }
 
 export async function addBatteryPhoto(db: AppDatabase, batteryId: number, url: string, caption: string) {
@@ -259,6 +333,24 @@ export async function recordBatteryTest(db: AppDatabase, input: unknown) {
   const testedAt = new Date(parsed.testedAt);
   if (Number.isNaN(testedAt.getTime())) throw new AppError("Enter a valid test date and time.");
   assertTestNumbers(parsed);
+  const instrumentNames = await db.transaction(async (tx) => {
+    const database = tx as unknown as AppDatabase;
+    const names: string[] = [];
+    for (const instrumentId of parsed.instrumentIds) {
+      const [instrument] = await database.select().from(testInstruments).where(eq(testInstruments.id, instrumentId));
+      if (!instrument) throw new AppError("One of the selected instruments no longer exists.");
+      names.push(instrument.name);
+    }
+    if (parsed.newInstrument.trim()) {
+      const created = await createInstrument(database, parsed.newInstrument, "");
+      if (created && !names.includes(created.name)) names.push(created.name);
+    } else if (names.length === 0 && parsed.equipment.trim()) {
+      const created = await createInstrument(database, parsed.equipment, "");
+      if (created) names.push(created.name);
+    }
+    return names.sort((left, right) => left.localeCompare(right));
+  });
+  const equipment = instrumentNames.join(", ");
   const created = await db
     .insert(batteryTests)
     .values({
@@ -271,7 +363,7 @@ export async function recordBatteryTest(db: AppDatabase, input: unknown) {
       customLabel: parsed.kind === "custom" ? parsed.customLabel : null,
       customValue: parsed.kind === "custom" ? parsed.customValue : null,
       customUnit: parsed.kind === "custom" ? parsed.customUnit : null,
-      equipment: parsed.equipment,
+      equipment,
       method: parsed.method,
       conditions: parsed.conditions,
       temperatureC: parsed.temperatureC,
@@ -285,7 +377,14 @@ export async function recordBatteryTest(db: AppDatabase, input: unknown) {
       notes: parsed.notes,
     })
     .returning();
-  return created[0];
+  const test = created[0];
+  if (test && instrumentNames.length) {
+    const rows = await db.select().from(testInstruments).where(inArray(testInstruments.name, instrumentNames));
+    if (rows.length) {
+      await db.insert(batteryTestInstruments).values(rows.map((instrument) => ({ testId: test.id, instrumentId: instrument.id })));
+    }
+  }
+  return test;
 }
 
 function assertTestNumbers(parsed: {
@@ -381,11 +480,7 @@ export function computeBatteryAnalytics(
 
   let retentionPct: number | null = null;
   if (baselineTest?.capacityMah && latestCapacity?.capacityMah) {
-    const baseNum = Number(baselineTest.capacityMah);
-    const latestNum = Number(latestCapacity.capacityMah);
-    if (baseNum > 0) {
-      retentionPct = Math.round((latestNum / baseNum) * 1000) / 10;
-    }
+    retentionPct = percentRatio(latestCapacity.capacityMah, baselineTest.capacityMah);
   }
 
   const toPoint = (t: BatteryTestRow, value: number, unit: string): BatteryTrendPoint => {
@@ -536,7 +631,6 @@ export function formatTestConditions(test: {
   durationMinutes: string | null;
 }) {
   const parts: string[] = [];
-  if (test.equipment) parts.push(test.equipment);
   if (test.method) parts.push(test.method);
   if (test.dischargeCurrentA) parts.push(`${test.dischargeCurrentA} A`);
   if (test.startingVoltageV && test.cutoffVoltageV) {

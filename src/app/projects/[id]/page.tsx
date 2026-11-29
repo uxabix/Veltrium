@@ -146,6 +146,7 @@ export default async function ProjectPage({
                   <TextInput name="partValue" defaultValue={line.partValue} placeholder="Value" />
                   <TextInput name="footprint" defaultValue={line.footprint} placeholder="Footprint" />
                   <TextInput name="referenceDesignators" defaultValue={line.referenceDesignators} placeholder="R1, R2" />
+                  <TextInput name="notes" defaultValue={line.notes} placeholder="Notes" />
                   <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="optional" value="yes" defaultChecked={line.optional} /> Optional</label>
                   <SubmitButton tone="quiet">Update line</SubmitButton>
                 </form>

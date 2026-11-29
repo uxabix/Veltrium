@@ -42,6 +42,14 @@ export function isZero(value: string): boolean {
   return compareNumbers(value, "0") === 0;
 }
 
+export function percentRatio(part: string, whole: string): number | null {
+  if (!/^\d+(\.\d+)?$/.test(part) || !/^\d+(\.\d+)?$/.test(whole)) return null;
+  const divisor = toScaled(whole);
+  if (divisor <= 0n) return null;
+  const tenths = (toScaled(part) * 1000n + divisor / 2n) / divisor;
+  return Number(tenths) / 10;
+}
+
 export function floorDivide(numerator: string, denominator: string): number {
   const divisor = toScaled(denominator);
   if (divisor <= 0n) return 0;

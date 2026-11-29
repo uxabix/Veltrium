@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { specTone } from "@/lib/spec-color";
+import { ParameterField } from "@/components/parameter-field";
 import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { BatteryTrendChart } from "@/components/battery-chart";
@@ -11,6 +13,7 @@ import {
   formatTestValue,
   getBattery,
   listBatteryModels,
+  listInstruments,
   listPacks,
 } from "@/server/batteries";
 import { listLocations, locationPath } from "@/server/inventory";
@@ -30,7 +33,12 @@ export default async function BatteryPage({
   const db = await getDb();
   const battery = await getBattery(db, id);
   if (!battery) notFound();
-  const [locations, models, packs] = await Promise.all([listLocations(db), listBatteryModels(db), listPacks(db)]);
+  const [locations, models, packs, instruments] = await Promise.all([
+    listLocations(db),
+    listBatteryModels(db),
+    listPacks(db),
+    listInstruments(db),
+  ]);
   const analytics = computeBatteryAnalytics(battery.baselineTestId, battery.tests);
 
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
@@ -74,7 +82,7 @@ export default async function BatteryPage({
 
       {/* Latest Characteristics & Retention Summary */}
       <section className="grid gap-3 md:grid-cols-4">
-        <div className="border border-line bg-panel p-3">
+        <div className={`border p-3 ${specTone({ unit: "V", label: "voltage" }).card}`}>
           <p className="text-xs uppercase tracking-wide text-muted">Latest voltage</p>
           <p className="mt-1 font-mono text-lg font-semibold">
             {analytics.latestVoltage ? `${analytics.latestVoltage.voltageV} V` : "—"}
@@ -83,8 +91,8 @@ export default async function BatteryPage({
             {analytics.latestVoltage ? analytics.latestVoltage.testedAt.toISOString().slice(0, 10) : "No readings"}
           </p>
         </div>
-        <div className="border border-line bg-panel p-3">
-          <p className="text-xs uppercase tracking-wide text-muted">Latest IR</p>
+        <div className={`border p-3 ${specTone({ unit: "mΩ", label: "resistance" }).card}`}>
+          <p className="text-xs uppercase tracking-wide text-muted">Latest internal resistance</p>
           <p className="mt-1 font-mono text-lg font-semibold">
             {analytics.latestIr ? `${analytics.latestIr.internalResistanceMohm} mΩ` : "—"}
           </p>
@@ -94,7 +102,7 @@ export default async function BatteryPage({
               : "No readings"}
           </p>
         </div>
-        <div className="border border-line bg-panel p-3">
+        <div className={`border p-3 ${specTone({ unit: "mAh", label: "capacity" }).card}`}>
           <p className="text-xs uppercase tracking-wide text-muted">Latest capacity</p>
           <p className="mt-1 font-mono text-lg font-semibold">
             {analytics.latestCapacity ? `${analytics.latestCapacity.capacityMah} mAh` : "—"}
@@ -105,7 +113,7 @@ export default async function BatteryPage({
               : "No capacity tests"}
           </p>
         </div>
-        <div className="border border-line bg-panel p-3">
+        <div className={`border p-3 ${specTone({ unit: "%", label: "retention" }).card}`}>
           <p className="text-xs uppercase tracking-wide text-muted">Capacity retention</p>
           <p className="mt-1 font-mono text-lg font-semibold">
             {analytics.retentionPct !== null ? `${analytics.retentionPct}%` : "—"}
@@ -151,19 +159,19 @@ export default async function BatteryPage({
         <BatteryTrendChart
           title="Capacity trend (mAh)"
           points={analytics.capacitySeries}
-          color="#1d4ed8"
+          color="#4f46e5"
           warnMixedConditions={analytics.hasMixedCapacityConditions}
         />
         <BatteryTrendChart
           title="Internal resistance trend (mΩ)"
           points={analytics.irSeries}
-          color="#b91c1c"
+          color="#d97706"
           warnMixedConditions={analytics.hasMixedIrConditions}
         />
         <BatteryTrendChart
           title="Voltage history (V)"
           points={analytics.voltageSeries}
-          color="#047857"
+          color="#059669"
         />
       </section>
 
@@ -221,7 +229,8 @@ export default async function BatteryPage({
                 <th className="px-3 py-2">Tested</th>
                 <th className="px-3 py-2">Kind</th>
                 <th className="px-3 py-2">Result</th>
-                <th className="px-3 py-2">Conditions &amp; equipment</th>
+                <th className="px-3 py-2">Instruments</th>
+                <th className="px-3 py-2">Conditions</th>
                 <th className="px-3 py-2">Notes &amp; attachments</th>
                 <th className="px-3 py-2">Record</th>
               </tr>
@@ -238,6 +247,9 @@ export default async function BatteryPage({
                     </td>
                     <td className="px-3 py-2">{test.kind.replaceAll("_", " ")}</td>
                     <td className="px-3 py-2 font-mono">{formatTestValue(test)}</td>
+                    <td className="px-3 py-2 text-xs">
+                      {test.instruments.length > 0 ? test.instruments.join(", ") : test.equipment || "—"}
+                    </td>
                     <td className="px-3 py-2 text-xs">{cond || "—"}</td>
                     <td className="px-3 py-2 text-xs">
                       <div>{test.notes || "—"}{test.voided ? ` (Voided: ${test.voidReason})` : ""}</div>
@@ -282,19 +294,34 @@ export default async function BatteryPage({
             <option value="custom">Custom</option>
           </SelectInput>
         </Field>
-        <Field label="Temperature (°C)"><TextInput name="temperatureC" inputMode="decimal" placeholder="23.5" className="font-mono" /></Field>
+        <ParameterField unit="°C" label="temperature"><Field label="Temperature (°C)"><TextInput name="temperatureC" inputMode="decimal" placeholder="23.5" className="font-mono" /></Field></ParameterField>
 
-        <Field label="Voltage / IR test voltage (V)"><TextInput name="voltageV" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Internal resistance (mΩ)"><TextInput name="internalResistanceMohm" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Capacity (mAh)"><TextInput name="capacityMah" inputMode="decimal" className="font-mono" /></Field>
+        <ParameterField unit="V" label="voltage"><Field label="Voltage / IR test voltage (V)"><TextInput name="voltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+        <ParameterField unit="mΩ" label="resistance"><Field label="Internal resistance (mΩ)"><TextInput name="internalResistanceMohm" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+        <ParameterField unit="mAh" label="capacity"><Field label="Capacity (mAh)"><TextInput name="capacityMah" inputMode="decimal" className="font-mono" /></Field></ParameterField>
 
-        <Field label="Energy (Wh, capacity)"><TextInput name="energyWh" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Discharge current (A, capacity)"><TextInput name="dischargeCurrentA" inputMode="decimal" className="font-mono" /></Field>
+        <ParameterField unit="Wh" label="energy"><Field label="Energy (Wh, capacity)"><TextInput name="energyWh" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+        <ParameterField unit="A" label="current"><Field label="Discharge current (A, capacity)"><TextInput name="dischargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
         <Field label="Duration (min, capacity)"><TextInput name="durationMinutes" inputMode="decimal" className="font-mono" /></Field>
 
-        <Field label="Starting voltage (V, capacity)"><TextInput name="startingVoltageV" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Cutoff voltage (V, capacity)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Equipment"><TextInput name="equipment" placeholder="YR1035+, DL24, ZB2L3..." /></Field>
+        <ParameterField unit="V" label="voltage"><Field label="Starting voltage (V, capacity)"><TextInput name="startingVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+        <ParameterField unit="V" label="voltage"><Field label="Cutoff voltage (V, capacity)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+        <fieldset className="md:col-span-3 grid gap-2 border border-line p-3">
+          <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted">Instruments</legend>
+          {instruments.length === 0 ? <p className="text-sm text-muted">No saved instruments yet. Type a new name below.</p> : (
+            <div className="flex flex-wrap gap-3">
+              {instruments.map((instrument) => (
+                <label key={instrument.id} className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="instrumentId" value={instrument.id} />
+                  {instrument.name}
+                </label>
+              ))}
+            </div>
+          )}
+          <Field label="Add another instrument for this test">
+            <TextInput name="newInstrument" placeholder="Fluke 87V" />
+          </Field>
+        </fieldset>
 
         <Field label="Measurement method"><TextInput name="method" placeholder="4-wire AC 1kHz, CC discharge..." /></Field>
         <Field label="Conditions"><TextInput name="conditions" placeholder="0.5A CC @ 25C, rested 24h..." /></Field>

@@ -6,7 +6,7 @@ import { attributeDefinitions, batteryTests, componentCategories, components, pr
 import { computeBatteryAnalytics, getBatteriesForCompare, getBattery, recordBatteryTest, saveBattery, saveBatteryModel, setBaselineTest, voidBatteryTest } from "@/server/batteries";
 import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, listMovements, listStock, listStockForComponent, setMinimumQuantity, updateLocation } from "@/server/inventory";
-import { addNumbers, floorDivide } from "@/server/numeric";
+import { addNumbers, floorDivide, percentRatio } from "@/server/numeric";
 import { allocateToProject, assembliesBuildable, consumeForProject, getProject, saveBomLine, saveProject } from "@/server/projects";
 import { buildSnapshot, importRecords, previewRecords, snapshotToJson } from "@/server/transfer";
 import { ConflictError, errorMessage } from "@/server/errors";
@@ -21,6 +21,7 @@ describe("numeric quantities", () => {
   it("adds decimal quantities without binary floating point drift", () => {
     expect(addNumbers("0.1", "0.2")).toBe("0.3");
     expect(addNumbers("10", "-2.5")).toBe("7.5");
+    expect(percentRatio("3010", "3428")).toBe(87.8);
   });
 });
 

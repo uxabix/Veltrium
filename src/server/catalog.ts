@@ -164,7 +164,7 @@ export async function searchComponentsPaged(db: AppDatabase, filters: CatalogFil
     conditions.push(inArray(components.categoryId, catIds));
   }
   if (filters.q) {
-    const pattern = `%${filters.q}%`;
+    const pattern = `%${filters.q.replace(/[\\%_]/g, "\\$&")}%`;
     conditions.push(
       or(
         ilike(components.name, pattern),
@@ -232,9 +232,13 @@ export async function searchComponentsPaged(db: AppDatabase, filters: CatalogFil
     rows: pagedRows.map((row) => ({
       ...row,
       categoryName: row.categoryId ? categoryNameById.get(row.categoryId) ?? null : null,
-      specs: specs
-        .filter((spec) => spec.componentId === row.id)
-        .map((spec) => formatSpec(spec)),
+          specs: specs
+            .filter((spec) => spec.componentId === row.id)
+            .map((spec) => ({
+              text: formatSpec(spec),
+              unit: spec.unit,
+              label: spec.label,
+            })),
     })),
     total,
     page,

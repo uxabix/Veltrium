@@ -18,7 +18,7 @@ export default function ErrorPage({
     <div className="border border-danger/40 bg-panel p-5">
       <h1 className="text-lg font-semibold text-danger">Something went wrong</h1>
       <p className="mt-2 text-sm text-muted">
-        {error.message || "An unexpected error occurred while loading this page."}
+        The page could not be loaded. The details were written to the server log.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
         <button

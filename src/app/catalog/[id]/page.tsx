@@ -6,6 +6,7 @@ import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput, levelClass
 import { SubmitButton } from "@/components/submit-button";
 import { categoryPath, getComponent, listAttributeDefinitions, listCategories } from "@/server/catalog";
 import { listStockForComponent } from "@/server/inventory";
+import { listPackageProfiles } from "@/server/packages";
 import { deleteComponentAction, updateComponentAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -22,10 +23,11 @@ export default async function ComponentPage({
   const db = await getDb();
   const component = await getComponent(db, id);
   if (!component) notFound();
-  const [categories, definitions, stockInfo] = await Promise.all([
+  const [categories, definitions, stockInfo, packages] = await Promise.all([
     listCategories(db),
     listAttributeDefinitions(db, "component"),
     listStockForComponent(db, id),
+    listPackageProfiles(db, "component"),
   ]);
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
@@ -125,6 +127,12 @@ export default async function ComponentPage({
                 value.valueNumber ?? value.valueText ?? (value.valueBoolean === true ? "true" : value.valueBoolean === false ? "false" : ""),
               ]),
             )}
+            packages={packages.map((profile) => ({
+              name: profile.name,
+              dimensions: profile.dimensions,
+              notes: profile.notes,
+              images: profile.images.map((image) => ({ url: image.url, caption: image.caption })),
+            }))}
           />
           <Field label="Description"><TextArea name="description" rows={3} defaultValue={component.description} /></Field>
           <div className="grid gap-3 sm:grid-cols-2">

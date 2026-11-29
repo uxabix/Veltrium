@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { failureMessage, isNextRedirect } from "@/server/action";
+import { rememberComponentPackage } from "@/server/packages";
 import {
   createAttributeDefinition,
   createCategory,
@@ -39,10 +40,16 @@ export async function createComponentAction(formData: FormData) {
     const db = await getDb();
     const created = await createComponent(db, Object.fromEntries(formData));
     if (!created) throw new Error("The component could not be saved.");
-    const entries = [...formData.entries()]
-      .filter(([key, value]) => key.startsWith("attr_") && String(value).trim() !== "")
-      .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
-    if (entries.length) await saveComponentAttributes(db, created.id, created.version, entries);
+    try {
+      const entries = [...formData.entries()]
+        .filter(([key, value]) => key.startsWith("attr_") && String(value).trim() !== "")
+        .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
+      if (entries.length) await saveComponentAttributes(db, created.id, created.version, entries);
+      await rememberComponentPackage(db, created.id, formData);
+    } catch (error) {
+      if (isNextRedirect(error)) throw error;
+      redirect(`/catalog/${created.id}?error=${encodeURIComponent(failureMessage(error))}`);
+    }
     redirect(`/catalog/${created.id}?notice=Component+saved`);
   } catch (error) {
     back("/catalog/new", error);
@@ -59,6 +66,7 @@ export async function updateComponentAction(formData: FormData) {
       .filter(([key]) => key.startsWith("attr_"))
       .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
     if (entries.length) await saveComponentAttributes(db, id, updated.version, entries);
+    await rememberComponentPackage(db, id, formData);
     redirect(`/catalog/${id}?notice=Component+saved`);
   } catch (error) {
     back(`/catalog/${id}`, error);

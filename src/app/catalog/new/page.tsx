@@ -5,6 +5,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { CategorySpecificationFields } from "@/components/category-specifications";
 import { createComponentAction } from "../actions";
 import { categoryPath, listAttributeDefinitions, listCategories } from "@/server/catalog";
+import { listPackageProfiles } from "@/server/packages";
 
 export const dynamic = "force-dynamic";
 
@@ -15,9 +16,10 @@ export default async function NewComponentPage({
 }) {
   const error = searchParams.error;
   const db = await getDb();
-  const [categories, definitions] = await Promise.all([
+  const [categories, definitions, packages] = await Promise.all([
     listCategories(db),
     listAttributeDefinitions(db, "component"),
+    listPackageProfiles(db, "component"),
   ]);
   return (
     <div>
@@ -50,6 +52,12 @@ export default async function NewComponentPage({
             dataType: definition.dataType,
             categoryId: definition.categoryId,
             options: definition.options.map((option) => ({ id: option.id, value: option.value })),
+          }))}
+          packages={packages.map((profile) => ({
+            name: profile.name,
+            dimensions: profile.dimensions,
+            notes: profile.notes,
+            images: profile.images.map((image) => ({ url: image.url, caption: image.caption })),
           }))}
         />
         <Field label="Description">

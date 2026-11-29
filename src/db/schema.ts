@@ -199,6 +199,36 @@ export const batteryPhotos = pgTable("battery_photos", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const packageProfiles = pgTable("package_profiles", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  name: text("name").notNull(),
+  kind: text("kind").notNull(),
+  dimensions: text("dimensions").notNull().default(""),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const packageImages = pgTable("package_images", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  packageProfileId: bigint("package_profile_id", { mode: "number" }).notNull(),
+  url: text("url").notNull(),
+  caption: text("caption").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const testInstruments = pgTable("test_instruments", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  name: text("name").notNull(),
+  notes: text("notes").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
+export const batteryTestInstruments = pgTable("battery_test_instruments", {
+  testId: bigint("test_id", { mode: "number" }).notNull(),
+  instrumentId: bigint("instrument_id", { mode: "number" }).notNull(),
+});
+
 export const batteryTests = pgTable("battery_tests", {
   id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
   batteryId: bigint("battery_id", { mode: "number" }).notNull(),

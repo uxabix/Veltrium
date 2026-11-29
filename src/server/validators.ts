@@ -141,6 +141,8 @@ export const batteryTestSchema = z.object({
   customValue: optionalDecimal,
   customUnit: z.string().trim().optional().transform((value) => value || null),
   equipment: optionalText,
+  instrumentIds: z.array(z.coerce.number().int().positive()).optional().default([]),
+  newInstrument: optionalText,
   method: optionalText,
   conditions: optionalText,
   temperatureC: optionalDecimal,

@@ -5,7 +5,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
 import { listLocations, locationPath } from "@/server/inventory";
+import { listPackageProfiles } from "@/server/packages";
 import { modelAttributesAction, saveCellAction, saveModelAction } from "./actions";
+import { PackageSuggest } from "@/components/package-suggest";
+import { ParameterField } from "@/components/parameter-field";
+import { specTone } from "@/lib/spec-color";
 
 export const dynamic = "force-dynamic";
 
@@ -15,15 +19,22 @@ export default async function BatteriesPage({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const db = await getDb();
-  const [models, cells, locations, definitions, packs] = await Promise.all([
+  const [models, cells, locations, definitions, packs, batteryPackages] = await Promise.all([
     listBatteryModels(db),
     listBatteriesWithLatest(db),
     listLocations(db),
     listAttributeDefinitions(db, "battery_model"),
     listPacks(db),
+    listPackageProfiles(db, "battery"),
   ]);
   const attributeRows = await Promise.all(models.map(async (model) => [model.id, await listModelAttributes(db, model.id)] as const));
   const attributes = new Map(attributeRows);
+  const packageChoices = batteryPackages.map((profile) => ({
+    name: profile.name,
+    dimensions: profile.dimensions,
+    notes: profile.notes,
+    images: profile.images.map((image) => ({ url: image.url, caption: image.caption })),
+  }));
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
 
@@ -32,6 +43,7 @@ export default async function BatteriesPage({
       <PageHeader
         title="Battery lab"
         lede="Manufacturer models, individual cells, test conditions, trends, and baseline capacity retention."
+        actions={<Link href="/instruments" className="text-sm text-accent underline">Browse instruments</Link>}
       />
       <Notice notice={notice} error={error} />
 
@@ -188,13 +200,13 @@ export default async function BatteriesPage({
               <Field label="Manufacturer"><TextInput name="manufacturer" defaultValue={model.manufacturer} /></Field>
               <Field label="Model"><TextInput name="model" defaultValue={model.model} required /></Field>
               <Field label="Chemistry"><TextInput name="chemistry" defaultValue={model.chemistry} /></Field>
-              <Field label="Form factor"><TextInput name="formFactor" defaultValue={model.formFactor} /></Field>
-              <Field label="Nominal V"><TextInput name="nominalVoltageV" defaultValue={model.nominalVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
-              <Field label="Max charge V"><TextInput name="maxChargeVoltageV" defaultValue={model.maxChargeVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
-              <Field label="Cutoff V"><TextInput name="cutoffVoltageV" defaultValue={model.cutoffVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
-              <Field label="Nominal mAh"><TextInput name="nominalCapacityMah" defaultValue={model.nominalCapacityMah ?? ""} inputMode="decimal" className="font-mono" /></Field>
-              <Field label="Max charge A"><TextInput name="maxChargeCurrentA" defaultValue={model.maxChargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field>
-              <Field label="Max discharge A"><TextInput name="maxDischargeCurrentA" defaultValue={model.maxDischargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <div className="md:col-span-4"><PackageSuggest name="formFactor" defaultValue={model.formFactor} packages={packageChoices} label="Form factor" /></div>
+              <ParameterField unit="V" label="voltage"><Field label="Nominal V"><TextInput name="nominalVoltageV" defaultValue={model.nominalVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
+              <ParameterField unit="V" label="voltage"><Field label="Max charge V"><TextInput name="maxChargeVoltageV" defaultValue={model.maxChargeVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
+              <ParameterField unit="V" label="voltage"><Field label="Cutoff V"><TextInput name="cutoffVoltageV" defaultValue={model.cutoffVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
+              <ParameterField unit="mAh" label="capacity"><Field label="Nominal mAh"><TextInput name="nominalCapacityMah" defaultValue={model.nominalCapacityMah ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
+              <ParameterField unit="A" label="current"><Field label="Max charge A"><TextInput name="maxChargeCurrentA" defaultValue={model.maxChargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
+              <ParameterField unit="A" label="current"><Field label="Max discharge A"><TextInput name="maxDischargeCurrentA" defaultValue={model.maxDischargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
               <Field label="Lifecycle">
                 <SelectInput name="lifecycle" defaultValue={model.lifecycle}>
                   <option value="active">Active</option>
@@ -213,7 +225,8 @@ export default async function BatteriesPage({
                   const current = attributes.get(model.id)?.find((value) => value.definitionId === definition.id);
                   const text = definition.dataType === "number" ? current?.valueNumber ?? "" : definition.dataType === "boolean" ? (current?.valueBoolean ? "true" : current?.valueBoolean === false ? "false" : "") : current?.valueText ?? "";
                   return (
-                    <Field key={definition.id} label={`${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`}>
+                    <div key={definition.id} className={`rounded-sm px-2 py-1 ${specTone(definition).field}`}>
+                    <Field label={`${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`}>
                       {definition.dataType === "boolean" ? (
                         <SelectInput name={`attr_${definition.id}`} defaultValue={text}>
                           <option value="">Not set</option>
@@ -224,6 +237,7 @@ export default async function BatteriesPage({
                         <TextInput name={`attr_${definition.id}`} defaultValue={text} className="font-mono" />
                       )}
                     </Field>
+                    </div>
                   );
                 })}
                 <div className="flex items-end"><SubmitButton tone="quiet">Save extra specs</SubmitButton></div>
@@ -237,13 +251,13 @@ export default async function BatteriesPage({
           <Field label="Manufacturer"><TextInput name="manufacturer" /></Field>
           <Field label="Model"><TextInput name="model" required /></Field>
           <Field label="Chemistry"><TextInput name="chemistry" placeholder="NMC, LiFePO4, NiMH" /></Field>
-          <Field label="Form factor"><TextInput name="formFactor" placeholder="18650, 21700, pouch" /></Field>
-          <Field label="Nominal voltage (V)"><TextInput name="nominalVoltageV" inputMode="decimal" className="font-mono" /></Field>
-          <Field label="Max charging voltage (V)"><TextInput name="maxChargeVoltageV" inputMode="decimal" className="font-mono" /></Field>
-          <Field label="Cutoff voltage (V)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field>
-          <Field label="Nominal capacity (mAh)"><TextInput name="nominalCapacityMah" inputMode="decimal" className="font-mono" /></Field>
-          <Field label="Max charge current (A)"><TextInput name="maxChargeCurrentA" inputMode="decimal" className="font-mono" /></Field>
-          <Field label="Max discharge current (A)"><TextInput name="maxDischargeCurrentA" inputMode="decimal" className="font-mono" /></Field>
+          <div className="md:col-span-3"><PackageSuggest name="formFactor" packages={packageChoices} label="Form factor" /></div>
+          <ParameterField unit="V" label="voltage"><Field label="Nominal voltage (V)"><TextInput name="nominalVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="V" label="voltage"><Field label="Max charging voltage (V)"><TextInput name="maxChargeVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="V" label="voltage"><Field label="Cutoff voltage (V)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="mAh" label="capacity"><Field label="Nominal capacity (mAh)"><TextInput name="nominalCapacityMah" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="A" label="current"><Field label="Max charge current (A)"><TextInput name="maxChargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="A" label="current"><Field label="Max discharge current (A)"><TextInput name="maxDischargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
           <Field label="Notes"><TextArea name="notes" rows={2} /></Field>
           <input type="hidden" name="lifecycle" value="active" />
           <div className="flex items-end"><SubmitButton>Save model</SubmitButton></div>

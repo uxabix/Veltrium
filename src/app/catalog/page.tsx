@@ -3,6 +3,7 @@ import { getDb } from "@/db/client";
 import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { categoryPath, listAttributeDefinitions, listCategories, searchComponentsPaged } from "@/server/catalog";
+import { specTone } from "@/lib/spec-color";
 import { catalogFilterSchema } from "@/server/validators";
 
 export const dynamic = "force-dynamic";
@@ -63,9 +64,10 @@ export default async function CatalogPage({
         title="Component catalog"
         lede="Component models and the specifications you filter on. Quantities live in Inventory."
         actions={
-          <Link href="/catalog/new" className="rounded bg-accent px-3 py-1.5 text-sm text-white">
-            Add component
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/packages" className="rounded border border-line px-3 py-1.5 text-sm">Packages</Link>
+            <Link href="/catalog/new" className="rounded bg-accent px-3 py-1.5 text-sm text-white">Add component</Link>
+          </div>
         }
       />
       <Notice notice={read("notice")} error={read("error")} />
@@ -199,7 +201,19 @@ export default async function CatalogPage({
                     {row.supplierName ? <div className="text-xs text-muted">{row.supplierName}</div> : null}
                   </td>
                   <td className="px-3 py-2">{row.categoryName ?? "—"}</td>
-                  <td className="px-3 py-2 font-mono text-xs">{row.specs.join(" · ") || "—"}</td>
+                  <td className="px-3 py-2">
+                    {row.specs.length === 0 ? (
+                      <span className="text-xs text-muted">—</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1">
+                        {row.specs.map((spec) => (
+                          <span key={spec.text} className={`rounded px-1.5 py-0.5 font-mono text-xs ${specTone(spec).chip}`}>
+                            {spec.text}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
                   <td className="px-3 py-2 capitalize">{row.lifecycle}</td>
                 </tr>
               ))}

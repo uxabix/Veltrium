@@ -5,15 +5,19 @@ import { getDb } from "@/db/client";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import {
   addBatteryPhoto,
+  createInstrument,
   recordBatteryTest,
   removeBatteryPhoto,
   saveBattery,
   saveBatteryModel,
   saveBatteryModelAttributes,
   setBaselineTest,
+  deleteInstrument,
+  updateInstrument,
   voidBatteryTest,
 } from "@/server/batteries";
 import { AppError } from "@/server/errors";
+import { packageHintsFromForm, savePackageHints } from "@/server/packages";
 
 function fail(path: string, error: unknown): never {
   if (isNextRedirect(error)) throw error;
@@ -24,6 +28,9 @@ export async function saveModelAction(formData: FormData) {
   const idValue = String(formData.get("id") || "");
   try {
     const saved = await saveBatteryModel(await getDb(), idValue ? Number(idValue) : null, Object.fromEntries(formData));
+    if (saved?.formFactor) {
+      await savePackageHints(await getDb(), saved.formFactor, "battery", packageHintsFromForm(formData));
+    }
     redirect(`/batteries?notice=Battery+model+saved#model-${saved?.id ?? ""}`);
   } catch (error) {
     fail("/batteries", error);
@@ -45,10 +52,52 @@ export async function saveCellAction(formData: FormData) {
 export async function recordTestAction(formData: FormData) {
   const batteryId = String(formData.get("batteryId") || "");
   try {
-    await recordBatteryTest(await getDb(), Object.fromEntries(formData));
+    const fields = Object.fromEntries(formData);
+    await recordBatteryTest(await getDb(), {
+      ...fields,
+      instrumentIds: formData.getAll("instrumentId").map((value) => String(value)),
+    });
     redirect(`/batteries/${batteryId}?notice=Test+recorded`);
   } catch (error) {
     fail(`/batteries/${batteryId}`, error);
+  }
+}
+
+export async function createInstrumentAction(formData: FormData) {
+  const returnTo = String(formData.get("returnTo") || "/batteries");
+  try {
+    await createInstrument(await getDb(), String(formData.get("name") || ""), String(formData.get("notes") || ""));
+    redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}notice=Instrument+saved`);
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}error=${encodeURIComponent(failureMessage(error))}`);
+  }
+}
+
+export async function updateInstrumentAction(formData: FormData) {
+  try {
+    await updateInstrument(
+      await getDb(),
+      Number(formData.get("id")),
+      String(formData.get("name") || ""),
+      String(formData.get("notes") || ""),
+    );
+    redirect("/instruments?notice=Instrument+saved");
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`/instruments?edit=${encodeURIComponent(String(formData.get("id") || ""))}&error=${encodeURIComponent(failureMessage(error))}`);
+  }
+}
+
+export async function deleteInstrumentAction(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  try {
+    if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before deleting an instrument.");
+    await deleteInstrument(await getDb(), Number(id));
+    redirect("/instruments?notice=Instrument+deleted");
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`/instruments?edit=${encodeURIComponent(id)}&error=${encodeURIComponent(failureMessage(error))}`);
   }
 }
 

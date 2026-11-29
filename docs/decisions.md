@@ -31,3 +31,11 @@ Datasheets and photos are URLs. Nothing is written to the application disk excep
 ## English only
 
 Interface copy, validation messages, seed examples, schema names, and these documents are English.
+
+## Migrations
+
+Each migration file runs in one database transaction. A failure rolls that file back and leaves it unrecorded, so the next start can try it again. Do not edit a migration that has already been applied.
+
+## Capacity retention
+
+Retention is the latest non-voided capacity divided by the selected baseline, rounded to one decimal percent with decimal arithmetic. Tests taken at a different current, cutoff, or method stay in the history and are marked as not equivalent. Choosing a baseline does not change stored measurements.

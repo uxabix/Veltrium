@@ -2,25 +2,31 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { countComponents } from "@/server/catalog";
 import { countLocations, listStock } from "@/server/inventory";
-import { listBatteries } from "@/server/batteries";
+import { listBatteries, listInstruments } from "@/server/batteries";
 import { listProjects } from "@/server/projects";
+import { listPackageProfiles } from "@/server/packages";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const db = await getDb();
-  const [componentCount, locationCount, stock, cells, projects] = await Promise.all([
+  const [componentCount, locationCount, stock, cells, projects, packages, instruments] = await Promise.all([
     countComponents(db),
     countLocations(db),
     listStock(db),
     listBatteries(db),
     listProjects(db),
+    listPackageProfiles(db),
+    listInstruments(db),
   ]);
   const low = stock.filter((lot) => lot.stockLevel !== "ok").length;
   const cards = [
     ["Catalog", "/catalog", `${componentCount} component models`],
+    ["Packages", "/packages", `${packages.filter((item) => item.kind === "component").length} component footprints`],
+    ["Battery packages", "/battery-packages", `${packages.filter((item) => item.kind === "battery").length} cell formats`],
     ["Inventory", "/inventory", `${locationCount} locations, ${low} lots at or below minimum`],
     ["Battery lab", "/batteries", `${cells.length} tracked cells`],
+    ["Instruments", "/instruments", `${instruments.length} meters and loads`],
     ["Projects", "/projects", `${projects.length} projects`],
     ["Settings", "/settings", "Export, import, and backups"],
   ];
