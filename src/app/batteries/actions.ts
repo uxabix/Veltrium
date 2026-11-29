@@ -3,7 +3,17 @@
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
 import { failureMessage, isNextRedirect } from "@/server/action";
-import { recordBatteryTest, saveBattery, saveBatteryModel, saveBatteryModelAttributes, voidBatteryTest } from "@/server/batteries";
+import {
+  addBatteryPhoto,
+  recordBatteryTest,
+  removeBatteryPhoto,
+  saveBattery,
+  saveBatteryModel,
+  saveBatteryModelAttributes,
+  setBaselineTest,
+  voidBatteryTest,
+} from "@/server/batteries";
+import { AppError } from "@/server/errors";
 
 function fail(path: string, error: unknown): never {
   if (isNextRedirect(error)) throw error;
@@ -62,5 +72,43 @@ export async function modelAttributesAction(formData: FormData) {
     redirect(`/batteries?notice=Model+specifications+saved#model-${id}`);
   } catch (error) {
     fail("/batteries", error);
+  }
+}
+
+export async function addPhotoAction(formData: FormData) {
+  const batteryId = String(formData.get("batteryId") || "");
+  try {
+    await addBatteryPhoto(
+      await getDb(),
+      Number(batteryId),
+      String(formData.get("url") || ""),
+      String(formData.get("caption") || ""),
+    );
+    redirect(`/batteries/${batteryId}?notice=Photo+added`);
+  } catch (error) {
+    fail(`/batteries/${batteryId}`, error);
+  }
+}
+
+export async function removePhotoAction(formData: FormData) {
+  const batteryId = String(formData.get("batteryId") || "");
+  try {
+    if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing a photo.");
+    await removeBatteryPhoto(await getDb(), Number(batteryId), Number(formData.get("photoId")));
+    redirect(`/batteries/${batteryId}?notice=Photo+removed`);
+  } catch (error) {
+    fail(`/batteries/${batteryId}`, error);
+  }
+}
+
+export async function setBaselineAction(formData: FormData) {
+  const batteryId = Number(formData.get("batteryId"));
+  const rawTestId = String(formData.get("baselineTestId") || "").trim();
+  const testId = rawTestId ? Number(rawTestId) : null;
+  try {
+    await setBaselineTest(await getDb(), batteryId, testId);
+    redirect(`/batteries/${batteryId}?notice=Baseline+test+updated`);
+  } catch (error) {
+    fail(`/batteries/${batteryId}`, error);
   }
 }

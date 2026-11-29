@@ -26,9 +26,11 @@ The lot quantity changes in the same transaction as the movement.
 
 ## Battery lab
 
-- `battery_models` — manufacturer, model, chemistry, form factor, nominal voltage, nominal capacity
-- `batteries` — one cell, with a unique code, status (`stored`, `in_service`, `retired`), location, and acquired date
-- `battery_tests` — append-only voltage, internal resistance, capacity, or custom measurement. The recorded numbers, notes, and timestamp cannot change. A test can be marked voided with a reason. Deletes are rejected. Deleting a cell that has tests is rejected by the foreign key.
+- `battery_models` — manufacturer, model, chemistry, form factor, nominal voltage and capacity, maximum charge voltage, cutoff voltage, and charge/discharge current limits. Extra specifications use the attribute tables with subject `battery_model`.
+- `battery_packs` — named groups. A cell optionally points at one pack.
+- `batteries` — one physical cell, unique code, model, status, location, purchase date, source, pack, and the capacity test chosen as the retention baseline.
+- `battery_photos` — https photo URLs and captions. The application does not store image files.
+- `battery_tests` — append-only voltage, internal resistance, capacity, or custom measurement, including equipment, method, conditions, temperature, and the extra capacity or resistance fields. CSV text and an attachment URL can be stored with the test. Recorded values cannot change. A test can be voided. Deletes are rejected.
 
 ## Projects
 

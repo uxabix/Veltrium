@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createEphemeralDatabase } from "@/db/client";
 import { applyMigrations } from "@/db/migrate";
 import { attributeDefinitions, batteryTests, componentCategories, components, stockLots } from "@/db/schema";
-import { saveBattery, saveBatteryModel, recordBatteryTest, voidBatteryTest } from "@/server/batteries";
+import { computeBatteryAnalytics, getBatteriesForCompare, getBattery, recordBatteryTest, saveBattery, saveBatteryModel, setBaselineTest, voidBatteryTest } from "@/server/batteries";
 import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, listMovements, listStock, listStockForComponent, setMinimumQuantity, updateLocation } from "@/server/inventory";
 import { addNumbers } from "@/server/numeric";
@@ -416,5 +416,145 @@ describe("inventory enhancements", () => {
     expect(moveRecord?.fromLocationPath).toBe("Lab Room / Cabinet 1");
     expect(moveRecord?.toLocationPath).toBe("Lab Room / Cabinet 1 / Drawer 2");
     expect(moveRecord?.unit).toBe("m");
+  });
+});
+
+describe("battery lab enhancements", () => {
+  it("supports full test metrics, IR voltage, trigger protection, baseline retention, condition warnings, and comparison", async () => {
+    const db = await database();
+    const model = await saveBatteryModel(db, null, {
+      manufacturer: "Molicel",
+      model: "INR18650-P28A",
+      chemistry: "NMC",
+      formFactor: "18650",
+      nominalVoltageV: "3.6",
+      nominalCapacityMah: "2800",
+      maxChargeVoltageV: "4.2",
+      cutoffVoltageV: "2.5",
+      maxChargeCurrentA: "6.0",
+      maxDischargeCurrentA: "35.0",
+      notes: "",
+      lifecycle: "active",
+    });
+    if (!model) throw new Error("model failed");
+
+    const cell1 = await saveBattery(db, null, {
+      batteryModelId: String(model.id),
+      code: "P28A-01",
+      status: "in_service",
+      acquiredOn: "2026-01-10",
+      source: "NKON",
+      photoUrl: "https://example.com/cell1.jpg",
+      packGroup: "Pack-A",
+      notes: "Cell 1",
+    });
+    const cell2 = await saveBattery(db, null, {
+      batteryModelId: String(model.id),
+      code: "P28A-02",
+      status: "stored",
+      acquiredOn: "2026-01-10",
+      source: "NKON",
+      packGroup: "Pack-A",
+      notes: "Cell 2",
+    });
+    if (!cell1 || !cell2) throw new Error("cells failed");
+
+    const baseCap = await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-01-15T10:00:00.000Z",
+      kind: "capacity",
+      capacityMah: "2800",
+      energyWh: "10.08",
+      dischargeCurrentA: "1.0",
+      startingVoltageV: "4.20",
+      cutoffVoltageV: "2.50",
+      durationMinutes: "168",
+      temperatureC: "24",
+      equipment: "DL24",
+      method: "CC discharge",
+      conditions: "1A CC",
+      attachmentCsv: "t,v\n0,4.2\n100,2.5",
+      notes: "baseline",
+    });
+    if (!baseCap) throw new Error("baseCap failed");
+
+    // Trigger protects new columns against updates
+    await expect(
+      db.update(batteryTests).set({ equipment: "Tampered" }).where(eq(batteryTests.id, baseCap.id)),
+    ).rejects.toSatisfy((error: unknown) => /cannot be changed/i.test(errorMessage(error)));
+
+    // Record IR test WITH measured voltage
+    const ir = await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-01-16T10:00:00.000Z",
+      kind: "internal_resistance",
+      internalResistanceMohm: "12.4",
+      voltageV: "3.85",
+      temperatureC: "23",
+      equipment: "YR1035+",
+      method: "4-wire AC 1kHz",
+      conditions: "Rested 24h",
+      notes: "",
+    });
+    expect(ir?.voltageV).toBe("3.85");
+
+    // Second capacity test at HIGHER current (different conditions!)
+    const cap2 = await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-02-20T10:00:00.000Z",
+      kind: "capacity",
+      capacityMah: "2520",
+      energyWh: "8.82",
+      dischargeCurrentA: "5.0",
+      startingVoltageV: "4.20",
+      cutoffVoltageV: "2.50",
+      durationMinutes: "30",
+      temperatureC: "25",
+      equipment: "DL24",
+      method: "CC discharge",
+      conditions: "5A CC",
+      notes: "high-rate test",
+    });
+    if (!cap2) throw new Error("cap2 failed");
+
+    // Third capacity test at 1A that gets voided — analytics must ignore it
+    const badCap = await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-03-01T10:00:00.000Z",
+      kind: "capacity",
+      capacityMah: "1200",
+      dischargeCurrentA: "1.0",
+      cutoffVoltageV: "2.50",
+      notes: "loose clip",
+    });
+    if (!badCap) throw new Error("badCap failed");
+    await voidBatteryTest(db, badCap.id, "Alligator clip slipped");
+
+    await setBaselineTest(db, cell1.id, baseCap.id);
+    const full1 = await getBattery(db, cell1.id);
+    if (!full1) throw new Error("getBattery failed");
+
+    const analytics = computeBatteryAnalytics(full1.baselineTestId, full1.tests);
+    expect(analytics.latestCapacity?.id).toBe(cap2.id);
+    expect(analytics.retentionPct).toBe(90);
+    expect(analytics.conditionsMatch).toBe(false);
+    expect(analytics.hasMixedCapacityConditions).toBe(true);
+    expect(analytics.latestIr?.voltageV).toBe("3.85");
+    expect(analytics.capacitySeries).toHaveLength(2);
+
+    // Compare cell1 and cell2
+    await recordBatteryTest(db, {
+      batteryId: String(cell2.id),
+      testedAt: "2026-01-15T12:00:00.000Z",
+      kind: "capacity",
+      capacityMah: "2790",
+      dischargeCurrentA: "1.0",
+      cutoffVoltageV: "2.50",
+      notes: "",
+    });
+    const compared = await getBatteriesForCompare(db, [cell1.id, cell2.id]);
+    expect(compared).toHaveLength(2);
+    expect(compared[0]?.analytics.retentionPct).toBe(90);
+    expect(compared[1]?.analytics.retentionPct).toBe(100);
   });
 });

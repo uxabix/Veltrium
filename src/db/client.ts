@@ -52,6 +52,8 @@ export async function getDb(): Promise<AppDatabase> {
       const { seedIfEmpty } = await import("./seed");
       await applyMigrations(database);
       await seedIfEmpty(database);
+      const { ensureExampleBatteries } = await import("./seed");
+      await ensureExampleBatteries(database);
       globalDb.partsStorage = { ...globalDb.partsStorage, database };
       return database;
     })().catch((error) => {

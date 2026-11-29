@@ -145,6 +145,10 @@ export const batteryModels = pgTable("battery_models", {
   formFactor: text("form_factor").notNull().default(""),
   nominalVoltageV: numeric("nominal_voltage_v"),
   nominalCapacityMah: numeric("nominal_capacity_mah"),
+  maxChargeVoltageV: numeric("max_charge_voltage_v"),
+  cutoffVoltageV: numeric("cutoff_voltage_v"),
+  maxChargeCurrentA: numeric("max_charge_current_a"),
+  maxDischargeCurrentA: numeric("max_discharge_current_a"),
   notes: text("notes").notNull().default(""),
   lifecycle: text("lifecycle").notNull().default("active"),
   ...timestamps,
@@ -163,16 +167,36 @@ export const batteryModelAttributeValues = pgTable(
   (table) => [unique("battery_model_attribute_values_model_definition").on(table.batteryModelId, table.attributeDefinitionId)],
 );
 
+export const batteryPacks = pgTable("battery_packs", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  name: text("name").notNull(),
+  notes: text("notes").notNull().default(""),
+  ...timestamps,
+});
+
 export const batteries = pgTable("batteries", {
   id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
   batteryModelId: bigint("battery_model_id", { mode: "number" }).notNull(),
   locationId: bigint("location_id", { mode: "number" }),
+  packId: bigint("pack_id", { mode: "number" }),
   code: text("code").notNull(),
   status: text("status").notNull().default("stored"),
   acquiredOn: date("acquired_on"),
+  source: text("source").notNull().default(""),
+  photoUrl: text("photo_url"),
+  packGroup: text("pack_group").notNull().default(""),
+  baselineTestId: bigint("baseline_test_id", { mode: "number" }),
   notes: text("notes").notNull().default(""),
   ownerSubject: text("owner_subject"),
   ...timestamps,
+});
+
+export const batteryPhotos = pgTable("battery_photos", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  batteryId: bigint("battery_id", { mode: "number" }).notNull(),
+  url: text("url").notNull(),
+  caption: text("caption").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
 export const batteryTests = pgTable("battery_tests", {
@@ -186,6 +210,17 @@ export const batteryTests = pgTable("battery_tests", {
   customLabel: text("custom_label"),
   customValue: numeric("custom_value"),
   customUnit: text("custom_unit"),
+  equipment: text("equipment").notNull().default(""),
+  method: text("method").notNull().default(""),
+  conditions: text("conditions").notNull().default(""),
+  temperatureC: numeric("temperature_c"),
+  energyWh: numeric("energy_wh"),
+  dischargeCurrentA: numeric("discharge_current_a"),
+  startingVoltageV: numeric("starting_voltage_v"),
+  cutoffVoltageV: numeric("cutoff_voltage_v"),
+  durationMinutes: numeric("duration_minutes"),
+  attachmentUrl: text("attachment_url"),
+  attachmentCsv: text("attachment_csv").notNull().default(""),
   notes: text("notes").notNull().default(""),
   voided: boolean("voided").notNull().default(false),
   voidReason: text("void_reason"),

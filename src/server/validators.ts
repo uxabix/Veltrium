@@ -92,13 +92,24 @@ export const physicalItemSchema = z.object({
   version: z.coerce.number().int().positive().optional(),
 });
 
+const optionalDecimal = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : null))
+  .refine((value) => value === null || /^-?\d+(\.\d+)?$/.test(value), "Enter a plain decimal number.");
+
 export const batteryModelSchema = z.object({
   manufacturer: optionalText,
   model: requiredText,
   chemistry: optionalText,
   formFactor: optionalText,
-  nominalVoltageV: z.string().trim().optional().transform((value) => value || null),
-  nominalCapacityMah: z.string().trim().optional().transform((value) => value || null),
+  nominalVoltageV: optionalDecimal,
+  nominalCapacityMah: optionalDecimal,
+  maxChargeVoltageV: optionalDecimal,
+  cutoffVoltageV: optionalDecimal,
+  maxChargeCurrentA: optionalDecimal,
+  maxDischargeCurrentA: optionalDecimal,
   notes: optionalText,
   lifecycle: lifecycleSchema.default("active"),
   version: z.coerce.number().int().positive().optional(),
@@ -110,6 +121,11 @@ export const batterySchema = z.object({
   code: requiredText,
   status: batteryStatusSchema.default("stored"),
   acquiredOn: z.string().trim().optional().transform((value) => value || null),
+  source: optionalText,
+  photoUrl: optionalUrl,
+  packGroup: optionalText,
+  packId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  newPackName: optionalText,
   notes: optionalText,
   version: z.coerce.number().int().positive().optional(),
 });
@@ -118,12 +134,23 @@ export const batteryTestSchema = z.object({
   batteryId: z.coerce.number().int().positive(),
   testedAt: z.string().trim().min(1, "Enter the date and time of the test."),
   kind: testKindSchema,
-  voltageV: z.string().trim().optional().transform((value) => value || null),
-  internalResistanceMohm: z.string().trim().optional().transform((value) => value || null),
-  capacityMah: z.string().trim().optional().transform((value) => value || null),
+  voltageV: optionalDecimal,
+  internalResistanceMohm: optionalDecimal,
+  capacityMah: optionalDecimal,
   customLabel: z.string().trim().optional().transform((value) => value || null),
-  customValue: z.string().trim().optional().transform((value) => value || null),
+  customValue: optionalDecimal,
   customUnit: z.string().trim().optional().transform((value) => value || null),
+  equipment: optionalText,
+  method: optionalText,
+  conditions: optionalText,
+  temperatureC: optionalDecimal,
+  energyWh: optionalDecimal,
+  dischargeCurrentA: optionalDecimal,
+  startingVoltageV: optionalDecimal,
+  cutoffVoltageV: optionalDecimal,
+  durationMinutes: optionalDecimal,
+  attachmentUrl: optionalUrl,
+  attachmentCsv: optionalText,
   notes: optionalText,
 });
 

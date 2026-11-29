@@ -3,7 +3,7 @@ import { getDb } from "@/db/client";
 import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
-import { listBatteryModels, listBatteries, listModelAttributes } from "@/server/batteries";
+import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
 import { listLocations, locationPath } from "@/server/inventory";
 import { modelAttributesAction, saveCellAction, saveModelAction } from "./actions";
 
@@ -15,11 +15,12 @@ export default async function BatteriesPage({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const db = await getDb();
-  const [models, cells, locations, definitions] = await Promise.all([
+  const [models, cells, locations, definitions, packs] = await Promise.all([
     listBatteryModels(db),
-    listBatteries(db),
+    listBatteriesWithLatest(db),
     listLocations(db),
     listAttributeDefinitions(db, "battery_model"),
+    listPacks(db),
   ]);
   const attributeRows = await Promise.all(models.map(async (model) => [model.id, await listModelAttributes(db, model.id)] as const));
   const attributes = new Map(attributeRows);
@@ -30,38 +31,106 @@ export default async function BatteriesPage({
     <div className="grid gap-6">
       <PageHeader
         title="Battery lab"
-        lede="Manufacturer models and the individual cells you test. Measurement history is kept even when a reading is later voided."
+        lede="Manufacturer models, individual cells, test conditions, trends, and baseline capacity retention."
       />
       <Notice notice={notice} error={error} />
+
       <section>
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cells</h2>
         {cells.length === 0 ? (
           <EmptyState>No battery cells recorded yet.</EmptyState>
         ) : (
-          <DataTable>
-            <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
-              <tr>
-                <th className="px-3 py-2">Code</th>
-                <th className="px-3 py-2">Model</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Location</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cells.map((cell) => (
-                <tr key={cell.id} className="border-t border-line">
-                  <td className="px-3 py-2 font-mono text-xs">
-                    <Link href={`/batteries/${cell.id}`} className="text-accent underline">{cell.code}</Link>
-                  </td>
-                  <td className="px-3 py-2">{cell.manufacturer} {cell.model}</td>
-                  <td className="px-3 py-2">{cell.status.replace("_", " ")}</td>
-                  <td className="px-3 py-2">{cell.locationName ?? "—"}</td>
+          <form action="/batteries/compare" method="get">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-xs text-muted">Tick 2 or more cells, or open a pack, to compare measurements. Amber retention means the latest capacity test used different conditions from the baseline.</p>
+              <div className="flex flex-wrap gap-2">
+                {packs.map((pack) => {
+                  const members = cells.filter((cell) => cell.packId === pack.id);
+                  if (members.length < 2) return null;
+                  return (
+                    <Link key={pack.id} href={`/batteries/compare?ids=${members.map((cell) => cell.id).join(",")}`} className="rounded border border-line px-2 py-1 text-xs">
+                      Compare {pack.name}
+                    </Link>
+                  );
+                })}
+                <button type="submit" className="rounded border border-line bg-panel px-3 py-1 text-xs font-medium text-ink hover:bg-paper">
+                  Compare selected
+                </button>
+              </div>
+            </div>
+            <DataTable>
+              <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
+                <tr>
+                  <th className="w-8 px-3 py-2">Cmp</th>
+                  <th className="px-3 py-2">Code</th>
+                  <th className="px-3 py-2">Model</th>
+                  <th className="px-3 py-2">Pack / Status</th>
+                  <th className="px-3 py-2">Latest V</th>
+                  <th className="px-3 py-2">Latest IR</th>
+                  <th className="px-3 py-2">Latest Cap.</th>
+                  <th className="px-3 py-2">Retention</th>
                 </tr>
-              ))}
-            </tbody>
-          </DataTable>
+              </thead>
+              <tbody>
+                {cells.map((cell) => {
+                  const a = cell.analytics;
+                  return (
+                    <tr key={cell.id} className="border-t border-line">
+                      <td className="px-3 py-2">
+                        <input type="checkbox" name="ids" value={cell.id} aria-label={`Compare ${cell.code}`} />
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        <Link href={`/batteries/${cell.id}`} className="text-accent underline">{cell.code}</Link>
+                        <div className="text-muted">{cell.locationName ?? "—"}</div>
+                      </td>
+                      <td className="px-3 py-2">
+                        <div>{cell.manufacturer} {cell.model}</div>
+                        <div className="text-xs text-muted">{cell.chemistry || "—"} {cell.formFactor ? `· ${cell.formFactor}` : ""}</div>
+                      </td>
+                      <td className="px-3 py-2 text-xs">
+                        <div>{cell.packGroup || "—"}</div>
+                        <div className="capitalize text-muted">{cell.status.replace("_", " ")}</div>
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        {a.latestVoltage ? (
+                          <>
+                            <div>{a.latestVoltage.voltageV} V</div>
+                            <div className="text-muted">{a.latestVoltage.testedAt.toISOString().slice(0, 10)}</div>
+                          </>
+                        ) : "—"}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        {a.latestIr ? (
+                          <>
+                            <div>{a.latestIr.internalResistanceMohm} mΩ</div>
+                            <div className="text-muted">{a.latestIr.testedAt.toISOString().slice(0, 10)}</div>
+                          </>
+                        ) : "—"}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        {a.latestCapacity ? (
+                          <>
+                            <div>{a.latestCapacity.capacityMah} mAh</div>
+                            <div className="text-muted">{a.latestCapacity.testedAt.toISOString().slice(0, 10)}</div>
+                          </>
+                        ) : "—"}
+                      </td>
+                      <td className="px-3 py-2 font-mono text-xs">
+                        {a.retentionPct !== null ? (
+                          <span className={!a.conditionsMatch ? "text-amber-700" : ""}>
+                            {a.retentionPct}%{!a.conditionsMatch ? " *" : ""}
+                          </span>
+                        ) : "—"}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </DataTable>
+          </form>
         )}
       </section>
+
       <form action={saveCellAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
         <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a cell</h2>
         <Field label="Code"><TextInput name="code" required className="font-mono" /></Field>
@@ -89,44 +158,92 @@ export default async function BatteriesPage({
           </SelectInput>
         </Field>
         <Field label="Acquired on"><TextInput name="acquiredOn" type="date" /></Field>
+        <Field label="Source / Supplier"><TextInput name="source" placeholder="NKON, salvaged, AliExpress..." /></Field>
+        <Field label="Pack">
+          <SelectInput name="packId" defaultValue="">
+            <option value="">None</option>
+            {packs.map((pack) => (
+              <option key={pack.id} value={pack.id}>{pack.name}</option>
+            ))}
+          </SelectInput>
+        </Field>
+        <Field label="Or a new pack name"><TextInput name="newPackName" placeholder="BenchPack-3S1P" /></Field>
         <Field label="Notes"><TextInput name="notes" /></Field>
-        <SubmitButton>Add cell</SubmitButton>
+        <div className="md:col-span-3"><SubmitButton>Add cell</SubmitButton></div>
       </form>
 
       <section className="grid gap-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Models</h2>
         {models.map((model) => (
-          <form id={`model-${model.id}`} key={model.id} action={modelAttributesAction} className="border border-line bg-panel p-4">
-            <p className="font-medium">{model.manufacturer} {model.model}</p>
-            <p className="font-mono text-xs text-muted">
-              {model.chemistry || "chemistry unset"} · {model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
-            </p>
+          <div id={`model-${model.id}`} key={model.id} className="grid gap-3 border border-line bg-panel p-4">
+            <form action={saveModelAction} className="grid gap-3 md:grid-cols-4">
+              <input type="hidden" name="id" value={model.id} />
+              <input type="hidden" name="version" value={model.version} />
+              <div className="md:col-span-4 flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-medium">{model.manufacturer} {model.model}</p>
+                <p className="font-mono text-xs text-muted">
+                  {model.chemistry || "chemistry unset"} · {model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V (max {model.maxChargeVoltageV ?? "—"} V) · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
+                </p>
+              </div>
+              <Field label="Manufacturer"><TextInput name="manufacturer" defaultValue={model.manufacturer} /></Field>
+              <Field label="Model"><TextInput name="model" defaultValue={model.model} required /></Field>
+              <Field label="Chemistry"><TextInput name="chemistry" defaultValue={model.chemistry} /></Field>
+              <Field label="Form factor"><TextInput name="formFactor" defaultValue={model.formFactor} /></Field>
+              <Field label="Nominal V"><TextInput name="nominalVoltageV" defaultValue={model.nominalVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Max charge V"><TextInput name="maxChargeVoltageV" defaultValue={model.maxChargeVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Cutoff V"><TextInput name="cutoffVoltageV" defaultValue={model.cutoffVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Nominal mAh"><TextInput name="nominalCapacityMah" defaultValue={model.nominalCapacityMah ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Max charge A"><TextInput name="maxChargeCurrentA" defaultValue={model.maxChargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Max discharge A"><TextInput name="maxDischargeCurrentA" defaultValue={model.maxDischargeCurrentA ?? ""} inputMode="decimal" className="font-mono" /></Field>
+              <Field label="Lifecycle">
+                <SelectInput name="lifecycle" defaultValue={model.lifecycle}>
+                  <option value="active">Active</option>
+                  <option value="archived">Archived</option>
+                </SelectInput>
+              </Field>
+              <Field label="Notes"><TextInput name="notes" defaultValue={model.notes} /></Field>
+              <div className="md:col-span-4"><SubmitButton tone="quiet">Save model</SubmitButton></div>
+            </form>
+
             {definitions.length > 0 ? (
-              <div className="mt-3 grid gap-3 md:grid-cols-3">
+              <form action={modelAttributesAction} className="grid gap-3 border-t border-line pt-3 md:grid-cols-4">
                 <input type="hidden" name="id" value={model.id} />
                 <input type="hidden" name="version" value={model.version} />
                 {definitions.map((definition) => {
                   const current = attributes.get(model.id)?.find((value) => value.definitionId === definition.id);
                   const text = definition.dataType === "number" ? current?.valueNumber ?? "" : definition.dataType === "boolean" ? (current?.valueBoolean ? "true" : current?.valueBoolean === false ? "false" : "") : current?.valueText ?? "";
                   return (
-                    <Field key={definition.id} label={definition.label}>
-                      <TextInput name={`attr_${definition.id}`} defaultValue={text} />
+                    <Field key={definition.id} label={`${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`}>
+                      {definition.dataType === "boolean" ? (
+                        <SelectInput name={`attr_${definition.id}`} defaultValue={text}>
+                          <option value="">Not set</option>
+                          <option value="true">Yes</option>
+                          <option value="false">No</option>
+                        </SelectInput>
+                      ) : (
+                        <TextInput name={`attr_${definition.id}`} defaultValue={text} className="font-mono" />
+                      )}
                     </Field>
                   );
                 })}
-                <div className="flex items-end"><SubmitButton tone="quiet">Save extra specifications</SubmitButton></div>
-              </div>
+                <div className="flex items-end"><SubmitButton tone="quiet">Save extra specs</SubmitButton></div>
+              </form>
             ) : null}
-          </form>
+          </div>
         ))}
+
         <form action={saveModelAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
           <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a model</h2>
           <Field label="Manufacturer"><TextInput name="manufacturer" /></Field>
           <Field label="Model"><TextInput name="model" required /></Field>
-          <Field label="Chemistry"><TextInput name="chemistry" placeholder="NMC, LFP, alkaline" /></Field>
-          <Field label="Form factor"><TextInput name="formFactor" placeholder="18650, AA" /></Field>
+          <Field label="Chemistry"><TextInput name="chemistry" placeholder="NMC, LiFePO4, NiMH" /></Field>
+          <Field label="Form factor"><TextInput name="formFactor" placeholder="18650, 21700, pouch" /></Field>
           <Field label="Nominal voltage (V)"><TextInput name="nominalVoltageV" inputMode="decimal" className="font-mono" /></Field>
+          <Field label="Max charging voltage (V)"><TextInput name="maxChargeVoltageV" inputMode="decimal" className="font-mono" /></Field>
+          <Field label="Cutoff voltage (V)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field>
           <Field label="Nominal capacity (mAh)"><TextInput name="nominalCapacityMah" inputMode="decimal" className="font-mono" /></Field>
+          <Field label="Max charge current (A)"><TextInput name="maxChargeCurrentA" inputMode="decimal" className="font-mono" /></Field>
+          <Field label="Max discharge current (A)"><TextInput name="maxDischargeCurrentA" inputMode="decimal" className="font-mono" /></Field>
           <Field label="Notes"><TextArea name="notes" rows={2} /></Field>
           <input type="hidden" name="lifecycle" value="active" />
           <div className="flex items-end"><SubmitButton>Save model</SubmitButton></div>

@@ -1,9 +1,9 @@
 import { eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
-import { componentCategories, attributeDefinitions } from "@/db/schema";
+import { batteries, componentCategories, attributeDefinitions, storageLocations } from "@/db/schema";
 import { createComponent, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, setMinimumQuantity, listStock } from "@/server/inventory";
-import { recordBatteryTest, saveBattery, saveBatteryModel } from "@/server/batteries";
+import { recordBatteryTest, saveBattery, saveBatteryModel, setBaselineTest } from "@/server/batteries";
 import { saveBomLine, saveProject } from "@/server/projects";
 
 const exampleNote = "Example record included so the lab is not empty on first launch.";
@@ -248,37 +248,238 @@ export async function seedIfEmpty(db: AppDatabase) {
   }
 
   // ── battery ───────────────────────────────────────────────────────────────
-  const model = await saveBatteryModel(db, null, {
+  const nmcModel = await saveBatteryModel(db, null, {
     manufacturer: "Samsung SDI",
     model: "INR18650-35E",
     chemistry: "NMC",
     formFactor: "18650",
     nominalVoltageV: "3.6",
     nominalCapacityMah: "3500",
+    maxChargeVoltageV: "4.2",
+    cutoffVoltageV: "2.65",
+    maxChargeCurrentA: "2.0",
+    maxDischargeCurrentA: "8.0",
     notes: exampleNote,
     lifecycle: "active",
   });
-  if (model && drawer) {
-    const cell = await saveBattery(db, null, {
-      batteryModelId: String(model.id),
+  const lfpModel = await saveBatteryModel(db, null, {
+    manufacturer: "A123 Systems",
+    model: "ANR26650M1B",
+    chemistry: "LiFePO4",
+    formFactor: "26650",
+    nominalVoltageV: "3.3",
+    nominalCapacityMah: "2500",
+    maxChargeVoltageV: "3.6",
+    cutoffVoltageV: "2.0",
+    maxChargeCurrentA: "10.0",
+    maxDischargeCurrentA: "50.0",
+    notes: exampleNote,
+    lifecycle: "active",
+  });
+
+  if (nmcModel && drawer) {
+    const cell1 = await saveBattery(db, null, {
+      batteryModelId: String(nmcModel.id),
       locationId: String(drawer.id),
-      code: "EXAMPLE-CELL-01",
-      status: "stored",
+      code: "EXAMPLE-35E-01",
+      status: "in_service",
       acquiredOn: "2026-01-15",
+      source: "NKON",
+      packGroup: "BenchPack-3S1P",
       notes: exampleNote,
     });
-    if (cell) {
+    if (cell1) {
+      const cap1 = await recordBatteryTest(db, {
+        batteryId: String(cell1.id),
+        testedAt: "2026-01-20T10:00:00.000Z",
+        kind: "capacity",
+        capacityMah: "3440",
+        energyWh: "12.35",
+        dischargeCurrentA: "1.0",
+        startingVoltageV: "4.20",
+        cutoffVoltageV: "2.65",
+        durationMinutes: "206",
+        temperatureC: "24",
+        equipment: "DL24 Electronic Load",
+        method: "CC discharge",
+        conditions: "1.0A CC, 4.20V to 2.65V",
+        notes: "Initial baseline capacity",
+      });
       await recordBatteryTest(db, {
-        batteryId: String(cell.id),
+        batteryId: String(cell1.id),
+        testedAt: "2026-01-21T09:00:00.000Z",
+        kind: "internal_resistance",
+        internalResistanceMohm: "34.2",
+        voltageV: "3.81",
+        temperatureC: "23",
+        equipment: "YR1035+",
+        method: "4-wire AC 1kHz",
+        conditions: "Rested 12h",
+        notes: exampleNote,
+      });
+      await recordBatteryTest(db, {
+        batteryId: String(cell1.id),
         testedAt: "2026-02-01T10:30:00.000Z",
         kind: "voltage",
         voltageV: "3.72",
-        internalResistanceMohm: "",
-        capacityMah: "",
-        customLabel: "",
-        customValue: "",
-        customUnit: "",
+        temperatureC: "22",
+        equipment: "Fluke 87V",
+        method: "OCV",
         notes: exampleNote,
+      });
+      await recordBatteryTest(db, {
+        batteryId: String(cell1.id),
+        testedAt: "2026-03-10T14:00:00.000Z",
+        kind: "capacity",
+        capacityMah: "3310",
+        energyWh: "11.88",
+        dischargeCurrentA: "1.0",
+        startingVoltageV: "4.20",
+        cutoffVoltageV: "2.65",
+        durationMinutes: "198",
+        temperatureC: "24",
+        equipment: "DL24 Electronic Load",
+        method: "CC discharge",
+        conditions: "1.0A CC, 4.20V to 2.65V",
+        notes: "Follow-up after 20 cycles",
+      });
+      await recordBatteryTest(db, {
+        batteryId: String(cell1.id),
+        testedAt: "2026-03-11T09:00:00.000Z",
+        kind: "internal_resistance",
+        internalResistanceMohm: "36.8",
+        voltageV: "3.79",
+        temperatureC: "23",
+        equipment: "YR1035+",
+        method: "4-wire AC 1kHz",
+        conditions: "Rested 12h",
+        notes: exampleNote,
+      });
+      if (cap1) await setBaselineTest(db, cell1.id, cap1.id);
+    }
+
+    const cell2 = await saveBattery(db, null, {
+      batteryModelId: String(nmcModel.id),
+      locationId: String(drawer.id),
+      code: "EXAMPLE-35E-02",
+      status: "stored",
+      acquiredOn: "2026-01-15",
+      source: "NKON",
+      packGroup: "BenchPack-3S1P",
+      notes: exampleNote,
+    });
+    if (cell2) {
+      await recordBatteryTest(db, {
+        batteryId: String(cell2.id),
+        testedAt: "2026-01-20T14:00:00.000Z",
+        kind: "capacity",
+        capacityMah: "3410",
+        energyWh: "12.22",
+        dischargeCurrentA: "1.0",
+        startingVoltageV: "4.20",
+        cutoffVoltageV: "2.65",
+        durationMinutes: "204",
+        temperatureC: "24",
+        equipment: "DL24 Electronic Load",
+        method: "CC discharge",
+        conditions: "1.0A CC, 4.20V to 2.65V",
+        notes: "Initial test",
+      });
+      await recordBatteryTest(db, {
+        batteryId: String(cell2.id),
+        testedAt: "2026-01-21T09:15:00.000Z",
+        kind: "internal_resistance",
+        internalResistanceMohm: "35.5",
+        voltageV: "3.80",
+        temperatureC: "23",
+        equipment: "YR1035+",
+        method: "4-wire AC 1kHz",
+        notes: exampleNote,
+      });
+    }
+  }
+
+  if (lfpModel && drawer) {
+    const cell3 = await saveBattery(db, null, {
+      batteryModelId: String(lfpModel.id),
+      locationId: String(drawer.id),
+      code: "EXAMPLE-LFP-01",
+      status: "stored",
+      acquiredOn: "2026-02-01",
+      source: "Salvaged pack",
+      notes: exampleNote,
+    });
+    if (cell3) {
+      await recordBatteryTest(db, {
+        batteryId: String(cell3.id),
+        testedAt: "2026-02-05T11:00:00.000Z",
+        kind: "capacity",
+        capacityMah: "2380",
+        energyWh: "7.62",
+        dischargeCurrentA: "2.0",
+        startingVoltageV: "3.60",
+        cutoffVoltageV: "2.00",
+        durationMinutes: "71",
+        temperatureC: "22",
+        equipment: "DL24 Electronic Load",
+        method: "CC discharge",
+        conditions: "2.0A CC, 3.60V to 2.00V",
+        notes: "Baseline test",
+      });
+      await recordBatteryTest(db, {
+        batteryId: String(cell3.id),
+        testedAt: "2026-02-06T09:00:00.000Z",
+        kind: "internal_resistance",
+        internalResistanceMohm: "10.4",
+        voltageV: "3.31",
+        temperatureC: "22",
+        equipment: "YR1035+",
+        method: "4-wire AC 1kHz",
+        notes: exampleNote,
+      });
+    }
+  }
+
+  const nimhModel = await saveBatteryModel(db, null, {
+    manufacturer: "Panasonic",
+    model: "BK-3HCCE",
+    chemistry: "NiMH",
+    formFactor: "AA",
+    nominalVoltageV: "1.2",
+    nominalCapacityMah: "2500",
+    maxChargeVoltageV: "1.5",
+    cutoffVoltageV: "1.0",
+    maxChargeCurrentA: "2.5",
+    maxDischargeCurrentA: "5",
+    notes: exampleNote,
+    lifecycle: "active",
+  });
+  if (nimhModel && drawer) {
+    const nimh = await saveBattery(db, null, {
+      batteryModelId: String(nimhModel.id),
+      locationId: String(drawer.id),
+      code: "EXAMPLE-NIMH-01",
+      status: "in_service",
+      acquiredOn: "2024-09-01",
+      source: "Local shop",
+      notes: "Example NiMH AA. Its voltage is not comparable with the lithium cells.",
+    });
+    if (nimh) {
+      await recordBatteryTest(db, {
+        batteryId: String(nimh.id),
+        testedAt: "2026-04-02T10:00:00.000Z",
+        kind: "capacity",
+        capacityMah: "2460",
+        energyWh: "2.95",
+        dischargeCurrentA: "0.5",
+        startingVoltageV: "1.42",
+        cutoffVoltageV: "1.00",
+        durationMinutes: "295",
+        temperatureC: "21",
+        equipment: "ZKETECH EBC-A20",
+        method: "Constant current",
+        conditions: "0.2C to 1.00 V",
+        notes: "Incoming check.",
       });
     }
   }
@@ -316,4 +517,233 @@ export async function seedIfEmpty(db: AppDatabase) {
       notes: "",
     });
   }
+}
+
+export async function ensureExampleBatteries(db: AppDatabase) {
+  const existing = await db.select({ code: batteries.code }).from(batteries);
+  if (existing.some((cell) => !cell.code.startsWith("EXAMPLE"))) return;
+  if (existing.length === 0) return;
+  if (existing.some((cell) => cell.code === "EXAMPLE-35E-01")) return;
+
+  const [location] = await db.select().from(storageLocations).where(eq(storageLocations.name, "Drawer A"));
+  const locationId = location ? String(location.id) : "";
+  const nmcModel = await saveBatteryModel(db, null, {
+    manufacturer: "Samsung SDI",
+    model: "INR18650-35E",
+    chemistry: "NMC",
+    formFactor: "18650",
+    nominalVoltageV: "3.6",
+    nominalCapacityMah: "3500",
+    maxChargeVoltageV: "4.2",
+    cutoffVoltageV: "2.65",
+    maxChargeCurrentA: "2",
+    maxDischargeCurrentA: "8",
+    notes: exampleNote,
+    lifecycle: "active",
+  });
+  const lfpModel = await saveBatteryModel(db, null, {
+    manufacturer: "A123 Systems",
+    model: "ANR26650M1B",
+    chemistry: "LiFePO4",
+    formFactor: "26650",
+    nominalVoltageV: "3.3",
+    nominalCapacityMah: "2500",
+    maxChargeVoltageV: "3.6",
+    cutoffVoltageV: "2.0",
+    maxChargeCurrentA: "10",
+    maxDischargeCurrentA: "50",
+    notes: exampleNote,
+    lifecycle: "active",
+  });
+  const nimhModel = await saveBatteryModel(db, null, {
+    manufacturer: "Panasonic",
+    model: "BK-3HCCE",
+    chemistry: "NiMH",
+    formFactor: "AA",
+    nominalVoltageV: "1.2",
+    nominalCapacityMah: "2500",
+    maxChargeVoltageV: "1.5",
+    cutoffVoltageV: "1.0",
+    maxChargeCurrentA: "2.5",
+    maxDischargeCurrentA: "5",
+    notes: exampleNote,
+    lifecycle: "active",
+  });
+  if (!nmcModel || !lfpModel || !nimhModel) return;
+
+  const cell1 = await saveBattery(db, null, {
+    batteryModelId: String(nmcModel.id),
+    locationId,
+    code: "EXAMPLE-35E-01",
+    status: "in_service",
+    acquiredOn: "2025-11-02",
+    source: "NKON",
+    newPackName: "Bench pack 3S1P",
+    notes: "Example cell. First of three matched Samsung INR18650-35E cells.",
+  });
+  if (cell1) {
+    const baseline = await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2025-11-08T09:15:00.000Z",
+      kind: "capacity",
+      capacityMah: "3428",
+      energyWh: "12.41",
+      dischargeCurrentA: "0.68",
+      startingVoltageV: "4.18",
+      cutoffVoltageV: "2.65",
+      durationMinutes: "302",
+      temperatureC: "23.4",
+      equipment: "ZKETECH EBC-A20",
+      method: "Constant current",
+      conditions: "0.2C to 2.65 V after a 4.20 V CC-CV charge",
+      attachmentCsv: "minute,voltage_v,current_a\n0,4.18,0.68\n150,3.62,0.68\n302,2.65,0.68",
+      notes: "Incoming capacity check.",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-06-14T16:40:00.000Z",
+      kind: "capacity",
+      capacityMah: "3296",
+      energyWh: "11.87",
+      dischargeCurrentA: "0.68",
+      startingVoltageV: "4.17",
+      cutoffVoltageV: "2.65",
+      durationMinutes: "291",
+      temperatureC: "24.1",
+      equipment: "ZKETECH EBC-A20",
+      method: "Constant current",
+      conditions: "0.2C to 2.65 V after a 4.20 V CC-CV charge",
+      notes: "Same conditions as the baseline, about 80 cycles later.",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-06-15T08:05:00.000Z",
+      kind: "capacity",
+      capacityMah: "3010",
+      energyWh: "10.22",
+      dischargeCurrentA: "3.4",
+      startingVoltageV: "4.18",
+      cutoffVoltageV: "2.80",
+      durationMinutes: "53",
+      temperatureC: "27.6",
+      equipment: "ZKETECH EBC-A20",
+      method: "Constant current",
+      conditions: "1C to 2.80 V. Not comparable with the 0.2C baseline.",
+      notes: "High-rate check.",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-06-15T08:20:00.000Z",
+      kind: "internal_resistance",
+      internalResistanceMohm: "22.4",
+      voltageV: "3.92",
+      temperatureC: "24.0",
+      equipment: "YR1035+",
+      method: "1 kHz AC, 4-wire",
+      conditions: "Rested 2 hours at about 40% state of charge",
+      notes: "",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell1.id),
+      testedAt: "2026-11-20T18:10:00.000Z",
+      kind: "voltage",
+      voltageV: "3.71",
+      temperatureC: "21.5",
+      equipment: "Fluke 87V",
+      method: "Open-circuit, 30 minute rest",
+      conditions: "Stored at room temperature",
+      notes: "",
+    });
+    if (baseline) await setBaselineTest(db, cell1.id, baseline.id);
+  }
+
+  const cell2 = await saveBattery(db, null, {
+    batteryModelId: String(nmcModel.id),
+    locationId,
+    code: "EXAMPLE-35E-02",
+    status: "stored",
+    acquiredOn: "2025-11-02",
+    source: "NKON",
+    newPackName: "Bench pack 3S1P",
+    notes: "Example cell. Slightly higher resistance than 35E-01.",
+  });
+  if (cell2) {
+    await recordBatteryTest(db, {
+      batteryId: String(cell2.id),
+      testedAt: "2025-11-08T11:00:00.000Z",
+      kind: "capacity",
+      capacityMah: "3384",
+      energyWh: "12.18",
+      dischargeCurrentA: "0.68",
+      startingVoltageV: "4.17",
+      cutoffVoltageV: "2.65",
+      durationMinutes: "298",
+      temperatureC: "23.6",
+      equipment: "ZKETECH EBC-A20",
+      method: "Constant current",
+      conditions: "0.2C to 2.65 V after a 4.20 V CC-CV charge",
+      notes: "Incoming capacity check.",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell2.id),
+      testedAt: "2025-11-08T12:10:00.000Z",
+      kind: "internal_resistance",
+      internalResistanceMohm: "27.8",
+      voltageV: "3.88",
+      temperatureC: "23.6",
+      equipment: "YR1035+",
+      method: "1 kHz AC, 4-wire",
+      conditions: "Rested 2 hours",
+      notes: "",
+    });
+  }
+
+  const cell3 = await saveBattery(db, null, {
+    batteryModelId: String(lfpModel.id),
+    locationId,
+    code: "EXAMPLE-LFP-01",
+    status: "stored",
+    acquiredOn: "2026-03-19",
+    source: "Salvaged e-bike pack",
+    notes: "Example LiFePO4 cell. Do not compare its voltage with the NMC cells.",
+  });
+  if (cell3) {
+    await recordBatteryTest(db, {
+      batteryId: String(cell3.id),
+      testedAt: "2026-03-21T13:30:00.000Z",
+      kind: "capacity",
+      capacityMah: "2410",
+      energyWh: "7.71",
+      dischargeCurrentA: "1.25",
+      startingVoltageV: "3.45",
+      cutoffVoltageV: "2.50",
+      durationMinutes: "116",
+      temperatureC: "22.0",
+      equipment: "ZKETECH EBC-A20",
+      method: "Constant current",
+      conditions: "0.5C to 2.50 V after a 3.60 V charge",
+      notes: "Incoming check after removal from the pack.",
+    });
+    await recordBatteryTest(db, {
+      batteryId: String(cell3.id),
+      testedAt: "2026-03-21T14:00:00.000Z",
+      kind: "internal_resistance",
+      internalResistanceMohm: "11.6",
+      voltageV: "3.28",
+      temperatureC: "22.2",
+      equipment: "YR1035+",
+      method: "1 kHz AC, 4-wire",
+      notes: "",
+    });
+  }
+
+  await saveBattery(db, null, {
+    batteryModelId: String(nimhModel.id),
+    locationId,
+    code: "EXAMPLE-NIMH-01",
+    status: "in_service",
+    acquiredOn: "2024-09-01",
+    source: "Local shop",
+    notes: "Example NiMH AA. Voltage and capacity are not comparable with the lithium cells.",
+  });
 }
