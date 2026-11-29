@@ -38,6 +38,26 @@ export function locationPath(locations: { id: number; parentId: number | null; n
   return names.join(" / ");
 }
 
+export function descendantLocationIds(
+  locations: { id: number; parentId: number | null }[],
+  rootId: number,
+): number[] {
+  const result = [rootId];
+  const queue = [rootId];
+  const seen = new Set<number>([rootId]);
+  while (queue.length > 0) {
+    const parent = queue.shift()!;
+    for (const loc of locations) {
+      if (loc.parentId === parent && !seen.has(loc.id)) {
+        seen.add(loc.id);
+        result.push(loc.id);
+        queue.push(loc.id);
+      }
+    }
+  }
+  return result;
+}
+
 export async function createLocation(db: AppDatabase, input: unknown) {
   const parsed = locationInputSchema.parse(input);
   await assertNoLocationCycle(db, null, parsed.parentId);
@@ -77,6 +97,7 @@ async function applyDelta(
   componentId: number,
   locationId: number,
   delta: string,
+  unit: string,
   expectedVersion?: number,
 ) {
   const [lot] = await tx
@@ -95,6 +116,7 @@ async function applyDelta(
       locationId,
       quantity: delta,
       minimumQuantity: "0",
+      unit,
     });
     return;
   }
@@ -130,22 +152,22 @@ export async function applyStockMovement(db: AppDatabase, input: unknown) {
 
   return db.transaction(async (tx) => {
     if (parsed.kind === "receive") {
-      await applyDelta(tx, parsed.componentId, parsed.toLocationId!, parsed.quantity, parsed.toVersion);
+      await applyDelta(tx, parsed.componentId, parsed.toLocationId!, parsed.quantity, parsed.unit, parsed.toVersion);
     } else if (parsed.kind === "consume") {
-      await applyDelta(tx, parsed.componentId, parsed.fromLocationId!, `-${parsed.quantity.replace(/^-/, "")}`, parsed.fromVersion);
+      await applyDelta(tx, parsed.componentId, parsed.fromLocationId!, `-${parsed.quantity.replace(/^-/, "")}`, parsed.unit, parsed.fromVersion);
     } else if (parsed.kind === "move") {
       const first = Math.min(parsed.fromLocationId!, parsed.toLocationId!);
       const second = Math.max(parsed.fromLocationId!, parsed.toLocationId!);
       const ordered = [first, second];
       for (const locationId of ordered) {
         if (locationId === parsed.fromLocationId) {
-          await applyDelta(tx, parsed.componentId, locationId, `-${parsed.quantity.replace(/^-/, "")}`, parsed.fromVersion);
+          await applyDelta(tx, parsed.componentId, locationId, `-${parsed.quantity.replace(/^-/, "")}`, parsed.unit, parsed.fromVersion);
         } else {
-          await applyDelta(tx, parsed.componentId, locationId, parsed.quantity.replace(/^-/, ""), parsed.toVersion);
+          await applyDelta(tx, parsed.componentId, locationId, parsed.quantity.replace(/^-/, ""), parsed.unit, parsed.toVersion);
         }
       }
     } else {
-      await applyDelta(tx, parsed.componentId, parsed.toLocationId!, parsed.quantity, parsed.toVersion);
+      await applyDelta(tx, parsed.componentId, parsed.toLocationId!, parsed.quantity, parsed.unit, parsed.toVersion);
     }
 
     const inserted = await tx
@@ -156,6 +178,7 @@ export async function applyStockMovement(db: AppDatabase, input: unknown) {
         fromLocationId: parsed.fromLocationId,
         toLocationId: parsed.toLocationId,
         quantity: parsed.quantity,
+        unit: parsed.unit,
         note: parsed.note,
       })
       .returning();
@@ -174,12 +197,19 @@ export async function setMinimumQuantity(db: AppDatabase, lotId: number, version
   return updated[0];
 }
 
-export async function listStock(db: AppDatabase) {
+export type StockFilters = {
+  q?: string;
+  locationId?: number | null;
+  level?: "low" | "out" | "";
+};
+
+export async function listStock(db: AppDatabase, filters?: StockFilters) {
   const lots = await db
     .select({
       id: stockLots.id,
       quantity: stockLots.quantity,
       minimumQuantity: stockLots.minimumQuantity,
+      unit: stockLots.unit,
       version: stockLots.version,
       componentId: components.id,
       componentName: components.name,
@@ -194,31 +224,67 @@ export async function listStock(db: AppDatabase) {
     .orderBy(asc(components.name), asc(storageLocations.name));
 
   const locations = await listLocations(db);
-  return lots.map((lot) => {
+  const allowedLocations = filters?.locationId
+    ? new Set(descendantLocationIds(locations, filters.locationId))
+    : null;
+  const query = filters?.q?.trim().toLowerCase() ?? "";
+
+  const mapped = lots.map((lot) => {
     const out = isZero(lot.quantity);
     const low = !out && compareNumbers(lot.minimumQuantity, "0") > 0 && compareNumbers(lot.quantity, lot.minimumQuantity) <= 0;
     const stockLevel = (out ? "out" : low ? "low" : "ok") as "out" | "low" | "ok";
     return { ...lot, locationPath: locationPath(locations, lot.locationId), stockLevel };
   });
+
+  return mapped.filter((lot) => {
+    if (allowedLocations && !allowedLocations.has(lot.locationId)) return false;
+    if (filters?.level === "out" && lot.stockLevel !== "out") return false;
+    if (filters?.level === "low" && lot.stockLevel === "ok") return false;
+    if (query) {
+      const hay = `${lot.componentName} ${lot.manufacturerPartNumber} ${lot.locationPath}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+export async function listStockForComponent(db: AppDatabase, componentId: number) {
+  const all = await listStock(db);
+  const lots = all.filter((lot) => lot.componentId === componentId);
+  let total = "0";
+  for (const lot of lots) {
+    total = addNumbers(total, lot.quantity);
+  }
+  return { lots, total, unit: lots[0]?.unit ?? "pcs" };
 }
 
 export async function listMovements(db: AppDatabase, limit = 50) {
-  return db
-    .select({
-      id: stockMovements.id,
-      kind: stockMovements.kind,
-      quantity: stockMovements.quantity,
-      note: stockMovements.note,
-      createdAt: stockMovements.createdAt,
-      componentName: components.name,
-      manufacturerPartNumber: components.manufacturerPartNumber,
-      fromLocationId: stockMovements.fromLocationId,
-      toLocationId: stockMovements.toLocationId,
-    })
-    .from(stockMovements)
-    .innerJoin(components, eq(components.id, stockMovements.componentId))
-    .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
-    .limit(limit);
+  const [rows, locations] = await Promise.all([
+    db
+      .select({
+        id: stockMovements.id,
+        kind: stockMovements.kind,
+        quantity: stockMovements.quantity,
+        unit: stockMovements.unit,
+        note: stockMovements.note,
+        createdAt: stockMovements.createdAt,
+        componentName: components.name,
+        manufacturerPartNumber: components.manufacturerPartNumber,
+        fromLocationId: stockMovements.fromLocationId,
+        toLocationId: stockMovements.toLocationId,
+      })
+      .from(stockMovements)
+      .innerJoin(components, eq(components.id, stockMovements.componentId))
+      .orderBy(desc(stockMovements.createdAt), desc(stockMovements.id))
+      .limit(limit),
+    listLocations(db),
+  ]);
+
+  return rows.map((row) => ({
+    ...row,
+    fromLocationPath: row.fromLocationId ? locationPath(locations, row.fromLocationId) : null,
+    toLocationPath: row.toLocationId ? locationPath(locations, row.toLocationId) : null,
+  }));
 }
 
 export async function onHandByComponent(db: AppDatabase) {

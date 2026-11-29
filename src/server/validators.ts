@@ -75,6 +75,7 @@ export const movementInputSchema = z.object({
   fromLocationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
   toLocationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
   quantity: positiveNumber,
+  unit: z.string().trim().optional().transform((value) => value || "pcs"),
   note: optionalText,
   fromVersion: z.string().trim().optional().transform((value) => (value ? Number(value) : undefined)),
   toVersion: z.string().trim().optional().transform((value) => (value ? Number(value) : undefined)),

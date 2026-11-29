@@ -108,6 +108,7 @@ export const stockLots = pgTable(
     locationId: bigint("location_id", { mode: "number" }).notNull(),
     quantity: numeric("quantity").notNull(),
     minimumQuantity: numeric("minimum_quantity").notNull().default("0"),
+    unit: text("unit").notNull().default("pcs"),
     ...timestamps,
   },
   (table) => [unique("stock_lots_component_location").on(table.componentId, table.locationId)],
@@ -120,6 +121,7 @@ export const stockMovements = pgTable("stock_movements", {
   fromLocationId: bigint("from_location_id", { mode: "number" }),
   toLocationId: bigint("to_location_id", { mode: "number" }),
   quantity: numeric("quantity").notNull(),
+  unit: text("unit").notNull().default("pcs"),
   note: text("note").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });

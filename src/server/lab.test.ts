@@ -5,7 +5,7 @@ import { applyMigrations } from "@/db/migrate";
 import { attributeDefinitions, batteryTests, componentCategories, components, stockLots } from "@/db/schema";
 import { saveBattery, saveBatteryModel, recordBatteryTest, voidBatteryTest } from "@/server/batteries";
 import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
-import { applyStockMovement, createLocation, listStock } from "@/server/inventory";
+import { applyStockMovement, createLocation, listMovements, listStock, listStockForComponent, setMinimumQuantity, updateLocation } from "@/server/inventory";
 import { addNumbers } from "@/server/numeric";
 import { buildSnapshot, importRecords, previewRecords, snapshotToJson } from "@/server/transfer";
 import { ConflictError, errorMessage } from "@/server/errors";
@@ -320,5 +320,101 @@ describe("catalog enhancements", () => {
       note: "",
     });
     await expect(deleteComponent(db, r1.id)).rejects.toThrow(/referenced/i);
+  });
+});
+
+describe("inventory enhancements", () => {
+  it("tracks units, moves between nested locations, adjusts, checks minimums, and prevents location cycles", async () => {
+    const db = await database();
+    const [resistors] = await db
+      .select()
+      .from(componentCategories)
+      .where(eq(componentCategories.name, "Resistors"));
+    const part = await createComponent(db, {
+      categoryId: String(resistors?.id ?? ""),
+      manufacturer: "Yageo",
+      manufacturerPartNumber: "WIRE-22AWG",
+      name: "22 AWG hookup wire",
+      description: "",
+      datasheetUrl: "",
+      lifecycle: "active",
+    });
+    const room = await createLocation(db, { name: "Lab Room", description: "", parentId: "" });
+    const cabinet = await createLocation(db, { name: "Cabinet 1", description: "", parentId: String(room?.id) });
+    const drawer = await createLocation(db, { name: "Drawer 2", description: "", parentId: String(cabinet?.id) });
+    if (!part || !room || !cabinet || !drawer) throw new Error("setup failed");
+
+    // Location cycle prevention
+    await expect(
+      updateLocation(db, room.id, { name: "Lab Room", description: "", parentId: String(drawer.id), version: room.version }),
+    ).rejects.toThrow(/inside itself|loop/i);
+
+    // Receive with unit
+    await applyStockMovement(db, {
+      kind: "receive",
+      componentId: String(part.id),
+      toLocationId: String(cabinet.id),
+      quantity: "25.5",
+      unit: "m",
+      note: "spool 1",
+    });
+
+    // Move part of stock to nested drawer
+    await applyStockMovement(db, {
+      kind: "move",
+      componentId: String(part.id),
+      fromLocationId: String(cabinet.id),
+      toLocationId: String(drawer.id),
+      quantity: "10",
+      unit: "m",
+      note: "bench spool",
+    });
+
+    // Adjust in drawer
+    await applyStockMovement(db, {
+      kind: "adjust",
+      componentId: String(part.id),
+      toLocationId: String(drawer.id),
+      quantity: "-2.5",
+      unit: "m",
+      note: "cut off",
+    });
+    await expect(
+      applyStockMovement(db, {
+        kind: "adjust",
+        componentId: String(part.id),
+        toLocationId: String(drawer.id),
+        quantity: "0",
+        unit: "m",
+        note: "zero",
+      }),
+    ).rejects.toThrow(/zero/i);
+
+    // Filter by parent room includes cabinet and drawer
+    const inRoom = await listStock(db, { locationId: room.id });
+    expect(inRoom).toHaveLength(2);
+    expect(inRoom[0]?.unit).toBe("m");
+
+    // Set minimum quantity and verify low-stock indicator + filter
+    const drawerLot = inRoom.find((l) => l.locationId === drawer.id)!;
+    expect(drawerLot.quantity).toBe("7.5");
+    await setMinimumQuantity(db, drawerLot.id, drawerLot.version, "10");
+
+    const lowOnly = await listStock(db, { level: "low" });
+    expect(lowOnly).toHaveLength(1);
+    expect(lowOnly[0]?.stockLevel).toBe("low");
+    expect(lowOnly[0]?.locationPath).toBe("Lab Room / Cabinet 1 / Drawer 2");
+
+    // Total across locations
+    const info = await listStockForComponent(db, part.id);
+    expect(info.total).toBe("23");
+    expect(info.unit).toBe("m");
+
+    // Movement history includes from/to paths and unit
+    const moves = await listMovements(db, 10);
+    const moveRecord = moves.find((m) => m.kind === "move");
+    expect(moveRecord?.fromLocationPath).toBe("Lab Room / Cabinet 1");
+    expect(moveRecord?.toLocationPath).toBe("Lab Room / Cabinet 1 / Drawer 2");
+    expect(moveRecord?.unit).toBe("m");
   });
 });

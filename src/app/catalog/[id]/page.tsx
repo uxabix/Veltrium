@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
-import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput, levelClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { categoryPath, getComponent, listAttributeDefinitions, listCategories } from "@/server/catalog";
+import { listStockForComponent } from "@/server/inventory";
 import { deleteComponentAction, updateComponentAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +21,10 @@ export default async function ComponentPage({
   const db = await getDb();
   const component = await getComponent(db, id);
   if (!component) notFound();
-  const [categories, definitions] = await Promise.all([
+  const [categories, definitions, stockInfo] = await Promise.all([
     listCategories(db),
     listAttributeDefinitions(db, "component"),
+    listStockForComponent(db, id),
   ]);
   const categorySet = new Set(component.ancestorCategoryIds);
   const applicable = definitions.filter(
@@ -64,6 +66,35 @@ export default async function ComponentPage({
           </div>
         </div>
       ) : null}
+
+      <section className="border border-line bg-panel p-4">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">
+            Stock &amp; locations (Total: {stockInfo.total} {stockInfo.unit})
+          </h2>
+          <Link
+            href={`/inventory?q=${encodeURIComponent(component.manufacturerPartNumber || component.name)}`}
+            className="text-xs text-accent underline"
+          >
+            Manage in Inventory
+          </Link>
+        </div>
+        {stockInfo.lots.length === 0 ? (
+          <p className="text-xs text-muted">No stock lots recorded yet.</p>
+        ) : (
+          <ul className="divide-y divide-line text-sm">
+            {stockInfo.lots.map((lot) => (
+              <li key={lot.id} className="flex items-center justify-between py-1.5">
+                <span>{lot.locationPath}</span>
+                <span className={`font-mono ${levelClass(lot.stockLevel)}`}>
+                  {lot.quantity} {lot.unit}
+                  {lot.stockLevel !== "ok" ? ` (${lot.stockLevel.toUpperCase()})` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <form action={updateComponentAction} className="grid gap-4">
         <input type="hidden" name="id" value={component.id} />
