@@ -1,0 +1,150 @@
+import { z } from "zod";
+
+export const lifecycleSchema = z.enum(["active", "archived"]);
+export const projectStatusSchema = z.enum(["planning", "active", "completed", "archived"]);
+export const batteryStatusSchema = z.enum(["stored", "in_service", "retired"]);
+export const attributeTypeSchema = z.enum(["number", "text", "boolean", "enum"]);
+export const attributeSubjectSchema = z.enum(["component", "battery_model"]);
+export const movementKindSchema = z.enum(["receive", "consume", "move", "adjust"]);
+export const testKindSchema = z.enum(["voltage", "internal_resistance", "capacity", "custom"]);
+export const filterOperatorSchema = z.enum(["eq", "gte", "lte", "contains"]);
+
+const optionalText = z.string().trim().optional().transform((value) => value ?? "");
+const requiredText = z.string().trim().min(1, "This field is required.");
+const optionalUrl = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => (value ? value : null))
+  .refine((value) => value === null || /^https?:\/\//i.test(value), "Enter an http or https URL.");
+
+const positiveNumber = z
+  .string()
+  .trim()
+  .min(1, "Enter a number.")
+  .refine((value) => /^-?\d+(\.\d+)?$/.test(value), "Enter a plain decimal number.");
+
+export const componentInputSchema = z.object({
+  categoryId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  manufacturer: optionalText,
+  manufacturerPartNumber: optionalText,
+  name: requiredText,
+  description: optionalText,
+  datasheetUrl: optionalUrl,
+  lifecycle: lifecycleSchema.default("active"),
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const attributeDefinitionSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .regex(/^[a-z][a-z0-9_]*$/, "Use a lowercase code such as voltage_rating."),
+  label: requiredText,
+  dataType: attributeTypeSchema,
+  unit: z.string().trim().optional().transform((value) => value || null),
+  categoryId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  subject: attributeSubjectSchema.default("component"),
+  options: z
+    .string()
+    .optional()
+    .transform((value) =>
+      (value ?? "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+});
+
+export const locationInputSchema = z.object({
+  name: requiredText,
+  description: optionalText,
+  parentId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const movementInputSchema = z.object({
+  kind: movementKindSchema,
+  componentId: z.coerce.number().int().positive(),
+  fromLocationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  toLocationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  quantity: positiveNumber,
+  note: optionalText,
+  fromVersion: z.string().trim().optional().transform((value) => (value ? Number(value) : undefined)),
+  toVersion: z.string().trim().optional().transform((value) => (value ? Number(value) : undefined)),
+  minimumQuantity: z.string().trim().optional(),
+});
+
+export const physicalItemSchema = z.object({
+  label: requiredText,
+  componentId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  locationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  serialNumber: z.string().trim().optional().transform((value) => value || null),
+  notes: optionalText,
+  lifecycle: lifecycleSchema.default("active"),
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const batteryModelSchema = z.object({
+  manufacturer: optionalText,
+  model: requiredText,
+  chemistry: optionalText,
+  formFactor: optionalText,
+  nominalVoltageV: z.string().trim().optional().transform((value) => value || null),
+  nominalCapacityMah: z.string().trim().optional().transform((value) => value || null),
+  notes: optionalText,
+  lifecycle: lifecycleSchema.default("active"),
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const batterySchema = z.object({
+  batteryModelId: z.coerce.number().int().positive(),
+  locationId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  code: requiredText,
+  status: batteryStatusSchema.default("stored"),
+  acquiredOn: z.string().trim().optional().transform((value) => value || null),
+  notes: optionalText,
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const batteryTestSchema = z.object({
+  batteryId: z.coerce.number().int().positive(),
+  testedAt: z.string().trim().min(1, "Enter the date and time of the test."),
+  kind: testKindSchema,
+  voltageV: z.string().trim().optional().transform((value) => value || null),
+  internalResistanceMohm: z.string().trim().optional().transform((value) => value || null),
+  capacityMah: z.string().trim().optional().transform((value) => value || null),
+  customLabel: z.string().trim().optional().transform((value) => value || null),
+  customValue: z.string().trim().optional().transform((value) => value || null),
+  customUnit: z.string().trim().optional().transform((value) => value || null),
+  notes: optionalText,
+});
+
+export const projectSchema = z.object({
+  name: requiredText,
+  summary: optionalText,
+  status: projectStatusSchema.default("planning"),
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const bomLineSchema = z.object({
+  projectId: z.coerce.number().int().positive(),
+  componentId: z.coerce.number().int().positive(),
+  quantityRequired: positiveNumber.refine((value) => Number(value) > 0, "Quantity must be greater than zero."),
+  referenceDesignators: optionalText,
+  notes: optionalText,
+  version: z.coerce.number().int().positive().optional(),
+});
+
+export const catalogFilterSchema = z.object({
+  q: z.string().trim().optional().default(""),
+  categoryId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  attributeId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
+  operator: filterOperatorSchema.optional(),
+  value: z.string().trim().optional().default(""),
+  includeArchived: z.boolean().optional().default(false),
+});
+
+export function fieldErrors(error: z.ZodError): string {
+  return error.issues.map((issue) => issue.message).join(" ");
+}

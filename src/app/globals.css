@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #f3f6f8;
+  color: #1b2430;
+}
+
+input,
+select,
+textarea {
+  accent-color: #0f4c81;
+}
+
+:focus-visible {
+  outline: 2px solid #0f4c81;
+  outline-offset: 2px;
+}

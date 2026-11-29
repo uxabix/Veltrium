@@ -1,0 +1,62 @@
+"use server";
+
+import { redirect } from "next/navigation";
+import { getDb } from "@/db/client";
+import { failureMessage, isNextRedirect } from "@/server/action";
+import {
+  createAttributeDefinition,
+  createCategory,
+  createComponent,
+  saveComponentAttributes,
+  updateComponent,
+} from "@/server/catalog";
+
+function back(path: string, error: unknown): never {
+  if (isNextRedirect(error)) throw error;
+  redirect(`${path}${path.includes("?") ? "&" : "?"}error=${encodeURIComponent(failureMessage(error))}`);
+}
+
+export async function createCategoryAction(formData: FormData) {
+  const returnTo = String(formData.get("returnTo") || "/catalog");
+  try {
+    await createCategory(await getDb(), String(formData.get("name") || ""), String(formData.get("description") || ""));
+    redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}notice=Category+saved`);
+  } catch (error) {
+    back(returnTo, error);
+  }
+}
+
+export async function createComponentAction(formData: FormData) {
+  try {
+    const created = await createComponent(await getDb(), Object.fromEntries(formData));
+    if (!created) throw new Error("The component could not be saved.");
+    redirect(`/catalog/${created.id}?notice=Component+saved`);
+  } catch (error) {
+    back("/catalog/new", error);
+  }
+}
+
+export async function updateComponentAction(formData: FormData) {
+  const id = Number(formData.get("id"));
+  try {
+    const db = await getDb();
+    const updated = await updateComponent(db, id, Object.fromEntries(formData));
+    if (!updated) throw new Error("The component could not be saved.");
+    const entries = [...formData.entries()]
+      .filter(([key]) => key.startsWith("attr_"))
+      .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
+    if (entries.length) await saveComponentAttributes(db, id, updated.version, entries);
+    redirect(`/catalog/${id}?notice=Component+saved`);
+  } catch (error) {
+    back(`/catalog/${id}`, error);
+  }
+}
+
+export async function createAttributeAction(formData: FormData) {
+  try {
+    await createAttributeDefinition(await getDb(), Object.fromEntries(formData));
+    redirect("/catalog/attributes?notice=Specification+saved");
+  } catch (error) {
+    back("/catalog/attributes", error);
+  }
+}
