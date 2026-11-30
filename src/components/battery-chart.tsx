@@ -64,7 +64,7 @@ export function BatteryTrendChart({
       </div>
 
       {warnMixedConditions ? (
-        <p className="mb-2 border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
+        <p className="callout-warn mb-2 px-2 py-1 text-xs">
           Warning: tests with differing conditions are marked in amber and are not directly equivalent.
         </p>
       ) : null}
@@ -81,8 +81,8 @@ export function BatteryTrendChart({
           const val = minVal + yRange * frac;
           return (
             <g key={frac}>
-              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-              <text x={padLeft - 6} y={y + 3} textAnchor="end" fontSize="10" fill="#64748b">
+              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="var(--chart-grid)" strokeDasharray="3 3" />
+              <text x={padLeft - 6} y={y + 3} textAnchor="end" fontSize="10" fill="var(--chart-label)">
                 {val >= 100 ? Math.round(val) : val.toFixed(2)}
               </text>
             </g>
@@ -98,8 +98,8 @@ export function BatteryTrendChart({
         {coords.map(({ x, y, point, idx }) => {
           const isSelected = active.idx === idx;
           const diffCond = !point.matchesBaseline;
-          const fill = diffCond ? "#ffffff" : color;
-          const stroke = diffCond ? "#d97706" : color;
+          const fill = diffCond ? "var(--panel)" : color;
+          const stroke = diffCond ? "var(--chart-warn)" : color;
           return (
             <g
               key={point.id}
@@ -114,11 +114,11 @@ export function BatteryTrendChart({
         })}
 
         {/* X axis first and last date labels */}
-        <text x={padLeft} y={height - 6} textAnchor="start" fontSize="10" fill="#64748b">
+        <text x={padLeft} y={height - 6} textAnchor="start" fontSize="10" fill="var(--chart-label)">
           {points[0]!.dateLabel}
         </text>
         {points.length > 1 ? (
-          <text x={width - padRight} y={height - 6} textAnchor="end" fontSize="10" fill="#64748b">
+          <text x={width - padRight} y={height - 6} textAnchor="end" fontSize="10" fill="var(--chart-label)">
             {points[points.length - 1]!.dateLabel}
           </text>
         ) : null}
@@ -131,7 +131,7 @@ export function BatteryTrendChart({
             {active.point.dateIso.replace("T", " ").slice(0, 16)} — {active.point.value} {active.point.unit}
           </span>
           {!active.point.matchesBaseline ? (
-            <span className="text-amber-700">Different test conditions vs baseline</span>
+            <span className="text-amber">Different test conditions vs baseline</span>
           ) : null}
         </div>
         <div className="mt-0.5 text-muted">
@@ -217,8 +217,8 @@ export function CompareTrendChart({ title, series }: { title: string; series: Co
           const val = minVal + yRange * frac;
           return (
             <g key={frac}>
-              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="#e2e8f0" strokeDasharray="3 3" />
-              <text x={padLeft - 6} y={y + 3} textAnchor="end" fontSize="10" fill="#64748b">
+              <line x1={padLeft} x2={width - padRight} y1={y} y2={y} stroke="var(--chart-grid)" strokeDasharray="3 3" />
+              <text x={padLeft - 6} y={y + 3} textAnchor="end" fontSize="10" fill="var(--chart-label)">
                 {val >= 100 ? Math.round(val) : val.toFixed(2)}
               </text>
             </g>
@@ -233,15 +233,15 @@ export function CompareTrendChart({ title, series }: { title: string; series: Co
               ) : null}
               {points.map((point) => (
                 <g key={point.key} onMouseEnter={() => setHoverId(point.key)} onClick={() => setHoverId(point.key)}>
-                  <circle cx={point.x} cy={point.y} r={active.key === point.key ? 6 : 4} fill={point.matchesBaseline ? item.color : "#fff"} stroke={point.matchesBaseline ? item.color : "#d97706"} strokeWidth="2" />
+                  <circle cx={point.x} cy={point.y} r={active.key === point.key ? 6 : 4} fill={point.matchesBaseline ? item.color : "var(--panel)"} stroke={point.matchesBaseline ? item.color : "var(--chart-warn)"} strokeWidth="2" />
                   <title>{`${point.name} · ${point.dateLabel}: ${point.value} ${point.unit}`}</title>
                 </g>
               ))}
             </g>
           );
         })}
-        <text x={padLeft} y={height - 6} fontSize="10" fill="#64748b">{new Date(tMin).toISOString().slice(0, 10)}</text>
-        <text x={width - padRight} y={height - 6} textAnchor="end" fontSize="10" fill="#64748b">{new Date(tMax).toISOString().slice(0, 10)}</text>
+        <text x={padLeft} y={height - 6} fontSize="10" fill="var(--chart-label)">{new Date(tMin).toISOString().slice(0, 10)}</text>
+        <text x={width - padRight} y={height - 6} textAnchor="end" fontSize="10" fill="var(--chart-label)">{new Date(tMax).toISOString().slice(0, 10)}</text>
       </svg>
       <p className="mt-2 font-mono text-xs">
         {active.name} · {active.dateIso.replace("T", " ").slice(0, 16)} · {active.value} {active.unit}

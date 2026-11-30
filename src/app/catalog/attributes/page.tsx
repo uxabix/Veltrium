@@ -1,37 +1,24 @@
-import type { ReactNode } from "react";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
+import { SpecBrowser } from "@/components/spec-browser";
 import { SpecIdentityFields, SpecTypeFields } from "@/components/spec-fields";
-import { DataTable, Disclosure, EmptyState, Field, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { Field, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { createAttributeAction, createCategoryAction, updateAttributeAction } from "../actions";
+import { createAttributeAction, createCategoryAction } from "../actions";
 import { categoryPath, listAttributeDefinitions, listCategories } from "@/server/catalog";
 
 export const dynamic = "force-dynamic";
 
-export default async function AttributesPage({
-  searchParams,
-}: {
-  searchParams: Record<string, string | string[] | undefined>;
-}) {
+export default async function AttributesPage() {
   const db = await getDb();
   const [definitions, categories] = await Promise.all([listAttributeDefinitions(db), listCategories(db)]);
-  void searchParams;
-
-  function branch(parentId: number | null, depth: number): ReactNode {
-    const nodes = categories.filter((category) => (category.parentId ?? null) === parentId);
-    if (nodes.length === 0) return null;
-    return (
-      <ul className={depth ? "ml-4 border-l border-line pl-3" : "grid gap-1"}>
-        {nodes.map((category) => (
-          <li key={category.id} className="py-0.5 text-sm">
-            {category.name}
-            {branch(category.id, depth + 1)}
-          </li>
-        ))}
-      </ul>
-    );
-  }
+  const categoryRecords = categories.map((category) => ({
+    id: category.id,
+    parentId: category.parentId,
+    name: category.name,
+    description: category.description,
+    path: categoryPath(categories, category.id),
+  }));
 
   return (
     <div className="grid gap-5">
@@ -48,8 +35,8 @@ export default async function AttributesPage({
                 <Field label="Limit to category">
                   <SelectInput name="categoryId" defaultValue="">
                     <option value="">Any category</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
+                    {categoryRecords.map((category) => (
+                      <option key={category.id} value={category.id}>{category.path}</option>
                     ))}
                   </SelectInput>
                 </Field>
@@ -69,8 +56,8 @@ export default async function AttributesPage({
                 <Field label="Parent category">
                   <SelectInput name="parentId" defaultValue="">
                     <option value="">Top-level category</option>
-                    {categories.map((category) => (
-                      <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
+                    {categoryRecords.map((category) => (
+                      <option key={category.id} value={category.id}>{category.path}</option>
                     ))}
                   </SelectInput>
                 </Field>
@@ -81,57 +68,19 @@ export default async function AttributesPage({
           </>
         }
       />
-      <section>
-        <h2 className="mb-2 text-sm font-semibold">Categories</h2>
-        {categories.length === 0 ? <EmptyState>No categories yet.</EmptyState> : branch(null, 0)}
-      </section>
-      {definitions.length === 0 ? <EmptyState>No specifications yet.</EmptyState> : (
-        <DataTable>
-          <thead className="bg-paper text-left text-xs text-muted">
-            <tr>
-              <th className="px-3 py-2">Code</th>
-              <th className="px-3 py-2">Label</th>
-              <th className="px-3 py-2">Type</th>
-              <th className="px-3 py-2">Applies to</th>
-              <th className="px-3 py-2">Options / unit</th>
-            </tr>
-          </thead>
-          <tbody>
-            {definitions.map((definition) => (
-              <tr key={definition.id} className="border-t border-line align-top">
-                <td className="px-3 py-2 font-mono text-xs">{definition.code}</td>
-                <td className="px-3 py-2">
-                  {definition.label}
-                  <Disclosure title="Edit">
-                    <form action={updateAttributeAction} className="grid gap-2 py-2">
-                      <input type="hidden" name="id" value={definition.id} />
-                      <Field label="Label" required><TextInput name="label" defaultValue={definition.label} required /></Field>
-                      <Field label="Unit"><TextInput name="unit" defaultValue={definition.unit ?? ""} /></Field>
-                      <Field label="Category">
-                        <SelectInput name="categoryId" defaultValue={definition.categoryId ? String(definition.categoryId) : ""}>
-                          <option value="">Any category</option>
-                          {categories.map((category) => (
-                            <option key={category.id} value={category.id}>{categoryPath(categories, category.id)}</option>
-                          ))}
-                        </SelectInput>
-                      </Field>
-                      {definition.dataType === "enum" ? (
-                        <Field label="Options"><TextInput name="options" defaultValue={definition.options.map((option) => option.value).join(", ")} /></Field>
-                      ) : null}
-                      <SubmitButton tone="quiet">Save changes</SubmitButton>
-                    </form>
-                  </Disclosure>
-                </td>
-                <td className="px-3 py-2">{definition.dataType}</td>
-                <td className="px-3 py-2">{definition.subject === "battery_model" ? "Battery model" : "Component"}</td>
-                <td className="px-3 py-2 font-mono text-xs">
-                  {definition.dataType === "enum" ? definition.options.map((option) => option.value).join(", ") : definition.unit || "—"}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
-      )}
+      <SpecBrowser
+        definitions={definitions.map((definition) => ({
+          id: definition.id,
+          code: definition.code,
+          label: definition.label,
+          dataType: definition.dataType,
+          unit: definition.unit,
+          categoryId: definition.categoryId,
+          subject: definition.subject,
+          options: definition.options.map((option) => option.value).join(", "),
+        }))}
+        categories={categoryRecords}
+      />
     </div>
   );
 }

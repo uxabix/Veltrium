@@ -176,7 +176,7 @@ export default async function BatteriesPage({
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
                         {a.retentionPct !== null ? (
-                          <span className={!a.conditionsMatch ? "text-amber-700" : ""}>
+                          <span className={!a.conditionsMatch ? "text-amber" : ""}>
                             {a.retentionPct}%{!a.conditionsMatch ? " *" : ""}
                           </span>
                         ) : "—"}
@@ -242,7 +242,7 @@ export default async function BatteriesPage({
             <div className="flex gap-3 p-4">
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={picture.url} alt="" className="h-16 w-16 border border-line bg-white object-contain" />
+                <img src={picture.url} alt="" className="h-16 w-16 border border-line bg-well object-contain" />
               ) : null}
               <div>
                 <p className="font-medium">{model.manufacturer} {model.model}</p>

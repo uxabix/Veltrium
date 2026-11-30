@@ -94,7 +94,7 @@ function SpecGroup({
   const [expanded, setExpanded] = useState(initiallyOpen);
   if (definitions.length === 0) return null;
   return (
-    <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)} className="border border-line bg-white">
+    <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)} className="border border-line bg-panel">
       <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium">
         <span>{title}</span>
         <span className="ml-2 text-xs font-normal text-muted">{definitions.length}</span>

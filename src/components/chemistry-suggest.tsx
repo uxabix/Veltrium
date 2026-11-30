@@ -41,7 +41,7 @@ export function ChemistrySuggest({
         />
       </Field>
       {open && matches.length > 0 ? (
-        <ul className="z-10 max-h-64 overflow-auto border border-line bg-white text-sm shadow-sm">
+        <ul className="z-10 max-h-64 overflow-auto border border-line bg-panel text-sm shadow-sm">
           {matches.map((item) => (
             <li key={item.name}>
               <button

@@ -20,12 +20,12 @@ export function Nav({ lowStock, open }: { lowStock: number; open: boolean }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`mb-0.5 flex items-center gap-2 rounded-md px-3 py-2 text-sm ${active ? "bg-accent text-white" : "text-ink hover:bg-paper"}`}
+                  className={`mb-0.5 flex items-center gap-2 rounded-md px-3 py-2 text-sm ${active ? "bg-accent text-on" : "text-ink hover:bg-paper"}`}
                 >
                   <ItemIcon className="h-4 w-4 shrink-0" />
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {item.href === "/inventory" && lowStock > 0 ? (
-                    <span className={`rounded-full px-1.5 text-xs ${active ? "bg-white/20" : "bg-amber-100 text-amber"}`}>{lowStock}</span>
+                    <span className={`rounded-full px-1.5 text-xs ${active ? "bg-white/20 text-on" : "badge-low"}`}>{lowStock}</span>
                   ) : null}
                 </Link>
               );
@@ -36,7 +36,7 @@ export function Nav({ lowStock, open }: { lowStock: number; open: boolean }) {
       <div className="border-t border-line p-2">
         <Link
           href={settingsItem.href}
-          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${navActive(settingsItem.href, pathname) ? "bg-accent text-white" : "text-ink hover:bg-paper"}`}
+          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${navActive(settingsItem.href, pathname) ? "bg-accent text-on" : "text-ink hover:bg-paper"}`}
         >
           <Icon className="h-4 w-4" />
           {settingsItem.label}

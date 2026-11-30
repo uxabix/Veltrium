@@ -42,7 +42,7 @@ export default async function InstrumentPage({
             {instrument.images.map((image) => (
               <figure key={image.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={image.caption || instrument.name} className="h-56 w-full border border-line bg-white object-contain p-2" />
+                <img src={image.url} alt={image.caption || instrument.name} className="h-56 w-full border border-line bg-well object-contain p-2" />
                 <figcaption className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{image.caption || "Picture"}</span>
                   <ConfirmButton action={removeInstrumentImageAction} title="Remove picture" body="The picture URL is removed from this instrument." confirmLabel="Remove picture" hidden={{ id: instrument.id, imageId: image.id }} tone="quiet">

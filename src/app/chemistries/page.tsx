@@ -47,7 +47,7 @@ export default async function ChemistriesPage({
           <TextInput name="q" defaultValue={queryText} placeholder="Name or note" />
         </Field>
         <div className="flex items-end">
-          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-white">Filter</button>
+          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-on">Filter</button>
         </div>
       </form>
       {chemistries.length === 0 ? <EmptyState>No chemistries match this filter.</EmptyState> : (

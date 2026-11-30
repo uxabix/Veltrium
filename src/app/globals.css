@@ -4,48 +4,133 @@
 
 :root {
   color-scheme: light;
-  --ink: #1b2430;
-  --muted: #5c6b7a;
-  --line: #d5dde6;
-  --paper: #eef2f5;
-  --panel: #ffffff;
-  --accent: #0f4c81;
-  --amber: #8a5a00;
-  --danger: #8f2d2d;
-  --ok: #1f6b45;
+  --ink: 27 36 48;
+  --muted: 92 107 122;
+  --line: 213 221 230;
+  --paper: 238 242 245;
+  --panel: 255 255 255;
+  --well: 255 255 255;
+  --accent: 15 76 129;
+  --on-accent: 255 255 255;
+  --amber: 138 90 0;
+  --amber-bg: #fff6e0;
+  --danger: 143 45 45;
+  --danger-bg: #fdecec;
+  --ok: 31 107 69;
+  --ok-bg: #e7f6ee;
+  --chart-grid: #d5dde6;
+  --chart-label: #5c6b7a;
+  --chart-warn: #d97706;
+  --tone-resistance: #d97706;
+  --tone-resistance-bg: #fffbeb;
+  --tone-resistance-ink: #451a03;
+  --tone-capacitance: #2563eb;
+  --tone-capacitance-bg: #eff6ff;
+  --tone-capacitance-ink: #172554;
+  --tone-voltage: #059669;
+  --tone-voltage-bg: #ecfdf5;
+  --tone-voltage-ink: #022c22;
+  --tone-current: #e11d48;
+  --tone-current-bg: #fff1f2;
+  --tone-current-ink: #4c0519;
+  --tone-power: #ea580c;
+  --tone-power-bg: #fff7ed;
+  --tone-power-ink: #431407;
+  --tone-temperature: #0284c7;
+  --tone-temperature-bg: #f0f9ff;
+  --tone-temperature-ink: #082f49;
+  --tone-frequency: #7c3aed;
+  --tone-frequency-bg: #f5f3ff;
+  --tone-frequency-ink: #2e1065;
+  --tone-ratio: #78716c;
+  --tone-ratio-bg: #fafaf9;
+  --tone-ratio-ink: #1c1917;
+  --tone-charge: #4f46e5;
+  --tone-charge-bg: #eef2ff;
+  --tone-charge-ink: #1e1b4b;
+  --tone-plain: #94a3b8;
+  --tone-plain-bg: #f8fafc;
+  --tone-plain-ink: #1e293b;
 }
 
 .dark {
   color-scheme: dark;
-  --ink: #e7eef6;
-  --muted: #9aabbb;
-  --line: #2c3b4c;
-  --paper: #101820;
-  --panel: #182430;
-  --accent: #8ebfe6;
-  --amber: #e0b15a;
-  --danger: #f0a0a0;
-  --ok: #8dceb0;
+  --ink: 231 238 246;
+  --muted: 168 184 200;
+  --line: 51 72 92;
+  --paper: 12 20 29;
+  --panel: 22 34 48;
+  --well: 14 24 34;
+  --accent: 121 180 227;
+  --on-accent: 12 20 29;
+  --amber: 230 177 90;
+  --amber-bg: #3a2c14;
+  --danger: 240 163 163;
+  --danger-bg: #3d2224;
+  --ok: 141 206 176;
+  --ok-bg: #163328;
+  --chart-grid: #33485c;
+  --chart-label: #a8b8c8;
+  --chart-warn: #e6b15a;
+  --tone-resistance: #f0b45a;
+  --tone-resistance-bg: #3a2a12;
+  --tone-resistance-ink: #fde8c0;
+  --tone-capacitance: #93c5fd;
+  --tone-capacitance-bg: #162844;
+  --tone-capacitance-ink: #dbeafe;
+  --tone-voltage: #6ee7b7;
+  --tone-voltage-bg: #12352c;
+  --tone-voltage-ink: #d1fae5;
+  --tone-current: #fda4af;
+  --tone-current-bg: #3f1d28;
+  --tone-current-ink: #ffe4e6;
+  --tone-power: #fdba74;
+  --tone-power-bg: #3b2616;
+  --tone-power-ink: #ffedd5;
+  --tone-temperature: #7dd3fc;
+  --tone-temperature-bg: #123044;
+  --tone-temperature-ink: #e0f2fe;
+  --tone-frequency: #c4b5fd;
+  --tone-frequency-bg: #2a2048;
+  --tone-frequency-ink: #ede9fe;
+  --tone-ratio: #d6d3d1;
+  --tone-ratio-bg: #2a2826;
+  --tone-ratio-ink: #f5f5f4;
+  --tone-charge: #a5b4fc;
+  --tone-charge-bg: #222448;
+  --tone-charge-ink: #e0e7ff;
+  --tone-plain: #94a3b8;
+  --tone-plain-bg: #1c2836;
+  --tone-plain-ink: #e7eef6;
 }
 
+html,
 body {
-  background: var(--paper);
-  color: var(--ink);
+  background: rgb(var(--paper));
+  color: rgb(var(--ink));
 }
 
 input,
 select,
 textarea {
-  accent-color: var(--accent);
+  accent-color: rgb(var(--accent));
+  color: rgb(var(--ink));
+}
+
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
+select,
+textarea {
+  background-color: rgb(var(--panel));
+  border-color: rgb(var(--line));
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 2px;
 }
 
 tr[data-selected="true"] {
-  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  background: color-mix(in srgb, rgb(var(--accent)) 14%, rgb(var(--panel)));
 }
 
 @media (max-width: 767px) {
@@ -60,7 +145,7 @@ tr[data-selected="true"] {
     display: none;
   }
   .stack-table tr {
-    border-top: 1px solid var(--line);
+    border-top: 1px solid rgb(var(--line));
     padding: 0.35rem 0;
   }
   .stack-table td {
@@ -72,33 +157,73 @@ tr[data-selected="true"] {
   }
   .stack-table td::before {
     content: attr(data-label);
-    color: var(--muted);
+    color: rgb(var(--muted));
     font-size: 0.75rem;
   }
 }
 
-.dark .bg-white { background: var(--panel); }
-.dark .bg-amber-50,
-.dark .bg-amber-50\/40 { background: rgb(66 48 16 / 0.55); }
-.dark .bg-emerald-50 { background: rgb(12 48 32 / 0.55); }
-.dark .bg-red-50 { background: rgb(64 24 24 / 0.55); }
-.dark .bg-blue-50 { background: rgb(18 40 72 / 0.55); }
-.dark .bg-rose-50 { background: rgb(72 24 36 / 0.55); }
-.dark .bg-orange-50 { background: rgb(72 40 16 / 0.55); }
-.dark .bg-sky-50 { background: rgb(16 44 64 / 0.55); }
-.dark .bg-violet-50 { background: rgb(40 24 72 / 0.55); }
-.dark .bg-indigo-50 { background: rgb(28 28 72 / 0.55); }
-.dark .bg-stone-50 { background: rgb(40 36 32 / 0.55); }
-.dark .bg-slate-50 { background: rgb(28 36 46 / 0.55); }
-.dark .text-amber-700,
-.dark .text-amber-900,
-.dark .text-amber-950 { color: #f0cf8a; }
-.dark .text-blue-950,
-.dark .text-emerald-950,
-.dark .text-rose-950,
-.dark .text-orange-950,
-.dark .text-sky-950,
-.dark .text-violet-950,
-.dark .text-indigo-950,
-.dark .text-stone-900,
-.dark .text-slate-800 { color: var(--ink); }
+html {
+  scrollbar-color: rgb(var(--line)) rgb(var(--paper));
+}
+
+::selection {
+  background: color-mix(in srgb, rgb(var(--accent)) 35%, transparent);
+  color: rgb(var(--ink));
+}
+
+option {
+  background: rgb(var(--panel));
+  color: rgb(var(--ink));
+}
+
+.tone-resistance { --tone: var(--tone-resistance); --tone-bg: var(--tone-resistance-bg); --tone-ink: var(--tone-resistance-ink); }
+.tone-capacitance { --tone: var(--tone-capacitance); --tone-bg: var(--tone-capacitance-bg); --tone-ink: var(--tone-capacitance-ink); }
+.tone-voltage { --tone: var(--tone-voltage); --tone-bg: var(--tone-voltage-bg); --tone-ink: var(--tone-voltage-ink); }
+.tone-current { --tone: var(--tone-current); --tone-bg: var(--tone-current-bg); --tone-ink: var(--tone-current-ink); }
+.tone-power { --tone: var(--tone-power); --tone-bg: var(--tone-power-bg); --tone-ink: var(--tone-power-ink); }
+.tone-temperature { --tone: var(--tone-temperature); --tone-bg: var(--tone-temperature-bg); --tone-ink: var(--tone-temperature-ink); }
+.tone-frequency { --tone: var(--tone-frequency); --tone-bg: var(--tone-frequency-bg); --tone-ink: var(--tone-frequency-ink); }
+.tone-ratio { --tone: var(--tone-ratio); --tone-bg: var(--tone-ratio-bg); --tone-ink: var(--tone-ratio-ink); }
+.tone-charge { --tone: var(--tone-charge); --tone-bg: var(--tone-charge-bg); --tone-ink: var(--tone-charge-ink); }
+.tone-plain { --tone: var(--tone-plain); --tone-bg: var(--tone-plain-bg); --tone-ink: var(--tone-plain-ink); }
+
+.tone-field,
+.tone-card {
+  background: var(--tone-bg);
+  border-left-color: var(--tone);
+  color: var(--tone-ink);
+}
+
+.tone-chip {
+  background: var(--tone-bg);
+  color: var(--tone-ink);
+  border-color: color-mix(in srgb, var(--tone) 45%, rgb(var(--line)));
+}
+
+.badge-ok,
+.badge-low,
+.badge-out,
+.badge-neutral {
+  border-width: 1px;
+  border-style: solid;
+}
+
+.badge-ok { background: var(--ok-bg); color: rgb(var(--ok)); border-color: color-mix(in srgb, rgb(var(--ok)) 45%, rgb(var(--line))); }
+.badge-low { background: var(--amber-bg); color: rgb(var(--amber)); border-color: color-mix(in srgb, rgb(var(--amber)) 45%, rgb(var(--line))); }
+.badge-out { background: var(--danger-bg); color: rgb(var(--danger)); border-color: color-mix(in srgb, rgb(var(--danger)) 45%, rgb(var(--line))); }
+.badge-neutral { background: rgb(var(--paper)); color: rgb(var(--muted)); border-color: rgb(var(--line)); }
+
+.callout-warn {
+  background: var(--amber-bg);
+  color: rgb(var(--amber));
+  border: 1px solid color-mix(in srgb, rgb(var(--amber)) 45%, rgb(var(--line)));
+}
+
+.diff-row {
+  background: var(--amber-bg);
+}
+
+thead th {
+  background: color-mix(in srgb, rgb(var(--ink)) 4%, rgb(var(--panel)));
+  color: rgb(var(--muted));
+}

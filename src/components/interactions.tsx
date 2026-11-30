@@ -106,7 +106,7 @@ export function DiffTable({
                 const max = finite.length ? Math.max(...finite) : null;
                 const differs = new Set(row.values).size > 1;
                 return (
-                  <tr key={row.label} className={`border-t border-line ${differs ? "bg-amber-50/40" : ""}`}>
+                  <tr key={row.label} className={`border-t border-line ${differs ? "diff-row" : ""}`}>
                     <td className="sticky left-0 bg-panel px-3 py-2 font-medium text-muted">{row.label}</td>
                     {row.values.map((value, index) => {
                       const numeric = numbers[index];

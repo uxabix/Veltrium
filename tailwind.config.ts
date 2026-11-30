@@ -6,15 +6,17 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "var(--ink)",
-        muted: "var(--muted)",
-        line: "var(--line)",
-        paper: "var(--paper)",
-        panel: "var(--panel)",
-        accent: "var(--accent)",
-        amber: "var(--amber)",
-        danger: "var(--danger)",
-        ok: "var(--ok)",
+        ink: "rgb(var(--ink) / <alpha-value>)",
+        muted: "rgb(var(--muted) / <alpha-value>)",
+        line: "rgb(var(--line) / <alpha-value>)",
+        paper: "rgb(var(--paper) / <alpha-value>)",
+        panel: "rgb(var(--panel) / <alpha-value>)",
+        accent: "rgb(var(--accent) / <alpha-value>)",
+        on: "rgb(var(--on-accent) / <alpha-value>)",
+        well: "rgb(var(--well) / <alpha-value>)",
+        amber: "rgb(var(--amber) / <alpha-value>)",
+        danger: "rgb(var(--danger) / <alpha-value>)",
+        ok: "rgb(var(--ok) / <alpha-value>)",
       },
       fontFamily: {
         sans: ['"Segoe UI"', "system-ui", "sans-serif"],

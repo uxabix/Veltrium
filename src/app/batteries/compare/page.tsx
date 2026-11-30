@@ -120,7 +120,7 @@ export default async function CompareBatteriesPage({
               {items.map((item) => (
                 <td key={item.id} className="px-3 py-2 font-mono text-xs">
                   {item.analytics.retentionPct !== null ? (
-                    <span className={!item.analytics.conditionsMatch ? "text-amber-700" : "text-ok"}>
+                    <span className={!item.analytics.conditionsMatch ? "text-amber" : "text-ok"}>
                       {item.analytics.retentionPct}%{!item.analytics.conditionsMatch ? " (diff. conditions)" : ""}
                     </span>
                   ) : "—"}

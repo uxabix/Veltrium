@@ -17,7 +17,7 @@ export function ChartSwitcher({
             key={chart.id}
             type="button"
             onClick={() => setId(chart.id)}
-            className={`rounded-md px-3 py-1.5 text-sm ${chart.id === current?.id ? "bg-accent text-white" : "border border-line bg-panel text-ink"}`}
+            className={`rounded-md px-3 py-1.5 text-sm ${chart.id === current?.id ? "bg-accent text-on" : "border border-line bg-panel text-ink"}`}
           >
             {chart.label}
           </button>

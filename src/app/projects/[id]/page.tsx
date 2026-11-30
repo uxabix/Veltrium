@@ -68,7 +68,7 @@ export default async function ProjectPage({
             {project.images.map((image) => (
               <li key={image.id} className="w-36 border border-line p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={image.caption || project.name} className="h-24 w-full bg-white object-contain" />
+                <img src={image.url} alt={image.caption || project.name} className="h-24 w-full bg-well object-contain" />
                 <p className="mt-1 text-xs">{image.caption || "Untitled"}</p>
                 <ConfirmButton action={removeImageAction} title="Remove image" body="The image URL is removed from this project." confirmLabel="Remove image" hidden={{ projectId: project.id, imageId: image.id }} tone="quiet">
                   Remove

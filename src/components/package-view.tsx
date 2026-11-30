@@ -48,7 +48,7 @@ export function PackageView({
             {profile.images.map((image) => (
               <figure key={image.id}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={image.caption || profile.name} className="h-56 w-full border border-line bg-white object-contain p-2" />
+                <img src={image.url} alt={image.caption || profile.name} className="h-56 w-full border border-line bg-well object-contain p-2" />
                 {image.caption ? <figcaption className="mt-1 text-xs text-muted">{image.caption}</figcaption> : null}
               </figure>
             ))}

@@ -49,7 +49,7 @@ export default async function InstrumentsPage({
           <TextInput name="q" defaultValue={read("q") ?? ""} placeholder="YR1035, load, meter" />
         </Field>
         <div className="flex items-end">
-          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-white">Filter</button>
+          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-on">Filter</button>
         </div>
       </form>
       {instruments.length === 0 ? (

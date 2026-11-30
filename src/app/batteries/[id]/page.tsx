@@ -72,7 +72,7 @@ export default async function BatteryPage({
             {battery.photos.map((photo) => (
               <li key={photo.id} className="w-36 border border-line p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photo.url} alt={photo.caption || battery.code} className="h-24 w-full bg-white object-contain" />
+                <img src={photo.url} alt={photo.caption || battery.code} className="h-24 w-full bg-well object-contain" />
                 <p className="mt-1 text-xs">{photo.caption || "Untitled"}</p>
                 <ConfirmButton action={removePhotoAction} title="Remove photo" body="The picture URL is removed. The file itself was never stored here." confirmLabel="Remove photo" hidden={{ batteryId: battery.id, photoId: photo.id }} tone="quiet">
                   Remove
@@ -136,7 +136,7 @@ export default async function BatteryPage({
       </section>
 
       {!analytics.conditionsMatch ? (
-        <p className="border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="callout-warn px-3 py-2 text-xs">
           Condition mismatch: the latest capacity test and selected baseline test were performed under different measurement conditions (current, cutoff, method, or notes). Do not treat them as directly equivalent.
         </p>
       ) : null}
@@ -252,7 +252,7 @@ export default async function BatteryPage({
                             <span key={instrument.name} className="inline-flex items-center gap-1.5">
                               {instrument.imageUrl ? (
                                 // eslint-disable-next-line @next/next/no-img-element
-                                <img src={instrument.imageUrl} alt="" className="h-6 w-6 border border-line bg-white object-contain" />
+                                <img src={instrument.imageUrl} alt="" className="h-6 w-6 border border-line bg-well object-contain" />
                               ) : null}
                               {instrument.name}
                             </span>

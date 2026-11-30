@@ -62,7 +62,7 @@ export function PackageLibrary({
           <TextInput name="q" defaultValue={query} placeholder="Name or size" />
         </Field>
         <div className="flex items-end">
-          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-white">Filter</button>
+          <button type="submit" className="rounded bg-accent px-3 py-1.5 text-sm text-on">Filter</button>
         </div>
       </form>
       {profiles.length === 0 ? <EmptyState>No packages match this filter.</EmptyState> : (

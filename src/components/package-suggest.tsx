@@ -47,7 +47,7 @@ export function PackageSuggest({
         />
       </Field>
       {open && matches.length > 0 ? (
-        <ul className="z-10 max-h-64 overflow-auto border border-line bg-white text-sm shadow-sm">
+        <ul className="z-10 max-h-64 overflow-auto border border-line bg-panel text-sm shadow-sm">
           {matches.map((item) => {
             const preview = item.images[0];
             return (
@@ -66,7 +66,7 @@ export function PackageSuggest({
                     <img
                       src={preview.url}
                       alt={preview.caption || item.name}
-                      className="h-10 w-10 shrink-0 border border-line bg-white object-contain"
+                      className="h-10 w-10 shrink-0 border border-line bg-well object-contain"
                     />
                   ) : null}
                   <span>

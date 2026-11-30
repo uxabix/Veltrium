@@ -4,56 +4,24 @@ export type SpecTone = {
   card: string;
 };
 
-const resistance: SpecTone = {
-  field: "border-l-4 border-l-amber-500 bg-amber-50",
-  chip: "border border-amber-200 bg-amber-50 text-amber-950",
-  card: "border-l-4 border-l-amber-500 bg-amber-50",
-};
-const capacitance: SpecTone = {
-  field: "border-l-4 border-l-blue-600 bg-blue-50",
-  chip: "border border-blue-200 bg-blue-50 text-blue-950",
-  card: "border-l-4 border-l-blue-600 bg-blue-50",
-};
-const voltage: SpecTone = {
-  field: "border-l-4 border-l-emerald-600 bg-emerald-50",
-  chip: "border border-emerald-200 bg-emerald-50 text-emerald-950",
-  card: "border-l-4 border-l-emerald-600 bg-emerald-50",
-};
-const current: SpecTone = {
-  field: "border-l-4 border-l-rose-600 bg-rose-50",
-  chip: "border border-rose-200 bg-rose-50 text-rose-950",
-  card: "border-l-4 border-l-rose-600 bg-rose-50",
-};
-const power: SpecTone = {
-  field: "border-l-4 border-l-orange-500 bg-orange-50",
-  chip: "border border-orange-200 bg-orange-50 text-orange-950",
-  card: "border-l-4 border-l-orange-500 bg-orange-50",
-};
-const temperature: SpecTone = {
-  field: "border-l-4 border-l-sky-500 bg-sky-50",
-  chip: "border border-sky-200 bg-sky-50 text-sky-950",
-  card: "border-l-4 border-l-sky-500 bg-sky-50",
-};
-const frequency: SpecTone = {
-  field: "border-l-4 border-l-violet-600 bg-violet-50",
-  chip: "border border-violet-200 bg-violet-50 text-violet-950",
-  card: "border-l-4 border-l-violet-600 bg-violet-50",
-};
-const ratio: SpecTone = {
-  field: "border-l-4 border-l-stone-500 bg-stone-50",
-  chip: "border border-stone-200 bg-stone-50 text-stone-900",
-  card: "border-l-4 border-l-stone-500 bg-stone-50",
-};
-const charge: SpecTone = {
-  field: "border-l-4 border-l-indigo-600 bg-indigo-50",
-  chip: "border border-indigo-200 bg-indigo-50 text-indigo-950",
-  card: "border-l-4 border-l-indigo-600 bg-indigo-50",
-};
-const plain: SpecTone = {
-  field: "border-l-4 border-l-slate-300 bg-white",
-  chip: "border border-slate-200 bg-slate-50 text-slate-800",
-  card: "border border-line bg-panel",
-};
+function tone(name: string): SpecTone {
+  return {
+    field: `tone-${name} tone-field border-l-4`,
+    chip: `tone-${name} tone-chip rounded border`,
+    card: `tone-${name} tone-card border-l-4`,
+  };
+}
+
+const resistance = tone("resistance");
+const capacitance = tone("capacitance");
+const voltage = tone("voltage");
+const current = tone("current");
+const power = tone("power");
+const temperature = tone("temperature");
+const frequency = tone("frequency");
+const ratio = tone("ratio");
+const charge = tone("charge");
+const plain = tone("plain");
 
 function normalized(value: string) {
   return value.replace(/\s+/g, "").toLowerCase().replace("ω", "ohm").replace("µ", "u").replace("μ", "u");

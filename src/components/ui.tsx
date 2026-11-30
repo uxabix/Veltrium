@@ -187,16 +187,16 @@ export function levelClass(level: "ok" | "low" | "out") {
 }
 
 const badges: Record<string, { label: string; tone: string; icon: typeof Check }> = {
-  ok: { label: "In stock", tone: "border-ok/40 bg-emerald-50 text-ok dark:bg-emerald-950/40", icon: Check },
-  active: { label: "Active", tone: "border-ok/40 bg-emerald-50 text-ok dark:bg-emerald-950/40", icon: Check },
-  in_service: { label: "In service", tone: "border-ok/40 bg-emerald-50 text-ok dark:bg-emerald-950/40", icon: Check },
-  completed: { label: "Completed", tone: "border-ok/40 bg-emerald-50 text-ok dark:bg-emerald-950/40", icon: Check },
-  low: { label: "Low", tone: "border-amber/40 bg-amber-50 text-amber dark:bg-amber-950/40", icon: TriangleAlert },
-  planning: { label: "Planning", tone: "border-line bg-paper text-muted", icon: Circle },
-  stored: { label: "Stored", tone: "border-line bg-paper text-muted", icon: Circle },
-  out: { label: "Out", tone: "border-danger/40 bg-red-50 text-danger dark:bg-red-950/40", icon: Minus },
-  archived: { label: "Archived", tone: "border-line bg-paper text-muted", icon: Archive },
-  retired: { label: "Retired", tone: "border-line bg-paper text-muted", icon: Archive },
+  ok: { label: "In stock", tone: "badge-ok", icon: Check },
+  active: { label: "Active", tone: "badge-ok", icon: Check },
+  in_service: { label: "In service", tone: "badge-ok", icon: Check },
+  completed: { label: "Completed", tone: "badge-ok", icon: Check },
+  low: { label: "Low", tone: "badge-low", icon: TriangleAlert },
+  planning: { label: "Planning", tone: "badge-neutral", icon: Circle },
+  stored: { label: "Stored", tone: "badge-neutral", icon: Circle },
+  out: { label: "Out", tone: "badge-out", icon: Minus },
+  archived: { label: "Archived", tone: "badge-neutral", icon: Archive },
+  retired: { label: "Retired", tone: "badge-neutral", icon: Archive },
 };
 
 export function StatusBadge({ value, label }: { value: string; label?: string }) {
