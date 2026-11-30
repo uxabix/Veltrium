@@ -16,6 +16,10 @@ export function AppShell({ lowStock, children }: { lowStock: number; children: R
     setOpen(false);
   }, [pathname]);
 
+  if (pathname === "/login") {
+    return <main className="mx-auto min-h-screen max-w-sm px-4 py-16">{children}</main>;
+  }
+
   return (
     <div className="min-h-screen md:flex">
       {open ? <button type="button" aria-label="Close menu" className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} /> : null}

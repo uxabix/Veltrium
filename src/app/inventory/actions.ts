@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { AppError } from "@/server/errors";
 import {
@@ -37,6 +38,7 @@ function fail(formData: FormData, error: unknown): never {
 }
 
 export async function createLocationAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await createLocation(await getDb(), Object.fromEntries(formData));
     redirect(inventoryTarget(formData, "Location saved"));
@@ -46,6 +48,7 @@ export async function createLocationAction(formData: FormData) {
 }
 
 export async function updateLocationAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await updateLocation(await getDb(), Number(formData.get("id")), Object.fromEntries(formData));
     redirect(inventoryTarget(formData, "Location saved"));
@@ -55,6 +58,7 @@ export async function updateLocationAction(formData: FormData) {
 }
 
 export async function deleteLocationAction(formData: FormData) {
+  await assertLabAccess();
   try {
     if (formData.get("confirm") !== "yes") {
       throw new AppError("Confirm the checkbox before removing a location.");
@@ -67,6 +71,7 @@ export async function deleteLocationAction(formData: FormData) {
 }
 
 export async function movementAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await applyStockMovement(await getDb(), Object.fromEntries(formData));
     redirect(inventoryTarget(formData, "Stock movement recorded"));
@@ -76,6 +81,7 @@ export async function movementAction(formData: FormData) {
 }
 
 export async function minimumAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await setMinimumQuantity(
       await getDb(),
@@ -90,6 +96,7 @@ export async function minimumAction(formData: FormData) {
 }
 
 export async function physicalItemAction(formData: FormData) {
+  await assertLabAccess();
   try {
     const idValue = String(formData.get("id") || "");
     await savePhysicalItem(await getDb(), idValue ? Number(idValue) : null, Object.fromEntries(formData));

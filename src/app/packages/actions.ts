@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { AppError } from "@/server/errors";
 import { deletePackageProfile, removePackageImage, savePackageProfile, type PackageKind } from "@/server/packages";
@@ -21,6 +22,7 @@ function back(returnTo: string, error: unknown, editId?: string): never {
 }
 
 export async function savePackageAction(formData: FormData) {
+  await assertLabAccess();
   const kindValue = String(formData.get("kind") || "");
   const kind: PackageKind = kindValue === "battery" ? "battery" : "component";
   const returnTo = String(formData.get("returnTo") || (kind === "battery" ? "/battery-packages" : "/packages"));
@@ -42,6 +44,7 @@ export async function savePackageAction(formData: FormData) {
 }
 
 export async function deletePackageAction(formData: FormData) {
+  await assertLabAccess();
   const kindValue = String(formData.get("kind") || "");
   const kind: PackageKind = kindValue === "battery" ? "battery" : "component";
   const returnTo = String(formData.get("returnTo") || (kind === "battery" ? "/battery-packages" : "/packages"));
@@ -56,6 +59,7 @@ export async function deletePackageAction(formData: FormData) {
 }
 
 export async function removePackageImageAction(formData: FormData) {
+  await assertLabAccess();
   const kindValue = String(formData.get("kind") || "");
   const kind: PackageKind = kindValue === "battery" ? "battery" : "component";
   const returnTo = String(formData.get("returnTo") || "/packages");

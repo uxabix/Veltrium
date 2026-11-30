@@ -16,7 +16,7 @@ Cursor Cloud Agent Apps is the deployment target. Cursor hosts the web process, 
 
 ## Identity and access
 
-There is no login screen inside the application. A published private app is gated by Cursor sign-in, and everyone who can open it shares one laboratory. Do not publish the app as public unless the inventory should be readable by anyone with the link. Root records include a nullable `owner_subject` column so a later identity value can be stored without rewriting history.
+The published app is not anonymous. `src/middleware.ts` runs before every page, server action, and download. Outside localhost it returns 403 until `VELTRIUM_PASSWORD` is set, and then it allows only a session cookie created at `/login`. `getDb()` calls `assertLabAccess()` again, so a database read or write, including the JSON snapshot and CSV exports, does not run for an anonymous request. Localhost with the password unset stays open for development. Publish as private as well, so Cursor sign-in is a second door. `owner_subject` stays unused: Cursor does not pass a user id into the app, and everyone who has the lab password shares one dataset.
 
 Server actions validate input with Zod. Database writes use parameterized queries. Unexpected page errors show a generic message. The server log keeps the underlying error.
 

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { deleteChemistry, saveChemistry } from "@/server/chemistries";
 import { AppError } from "@/server/errors";
@@ -21,6 +22,7 @@ function back(returnTo: string, error: unknown): never {
 }
 
 export async function saveChemistryAction(formData: FormData) {
+  await assertLabAccess();
   const returnTo = String(formData.get("returnTo") || "/chemistries");
   const idValue = String(formData.get("id") || "");
   try {
@@ -36,6 +38,7 @@ export async function saveChemistryAction(formData: FormData) {
 }
 
 export async function deleteChemistryAction(formData: FormData) {
+  await assertLabAccess();
   const returnTo = String(formData.get("returnTo") || "/chemistries");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before deleting a chemistry.");

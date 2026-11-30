@@ -1,12 +1,14 @@
 "use server";
 
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage } from "@/server/action";
 import { describeReport, importRecords, previewRecords } from "@/server/transfer";
 
 export type ImportState = { ok: true; message: string } | { ok: false; error: string };
 
 export async function importAction(_previous: ImportState, formData: FormData): Promise<ImportState> {
+  await assertLabAccess();
   const kindValue = String(formData.get("kind") || "snapshot");
   const text = String(formData.get("payload") || "");
   const intent = String(formData.get("intent") || "preview");

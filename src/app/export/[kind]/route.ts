@@ -15,6 +15,8 @@ export const dynamic = "force-dynamic";
 const kinds = ["snapshot", "components", "stock", "batteries", "tests", "projects"] as const;
 
 export async function GET(_request: Request, { params }: { params: { kind: string } }) {
+  const { assertLabAccess } = await import("@/server/access");
+  await assertLabAccess();
   if (!kinds.includes(params.kind as (typeof kinds)[number])) {
     return NextResponse.json({ error: "Unknown export." }, { status: 404 });
   }

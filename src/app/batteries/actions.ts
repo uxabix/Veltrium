@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import {
   addBatteryPhoto,
@@ -28,6 +29,7 @@ function fail(path: string, error: unknown): never {
 }
 
 export async function saveModelAction(formData: FormData) {
+  await assertLabAccess();
   const idValue = String(formData.get("id") || "");
   try {
     const db = await getDb();
@@ -45,6 +47,7 @@ export async function saveModelAction(formData: FormData) {
 }
 
 export async function saveCellAction(formData: FormData) {
+  await assertLabAccess();
   const idValue = String(formData.get("id") || "");
   try {
     const db = await getDb();
@@ -57,6 +60,7 @@ export async function saveCellAction(formData: FormData) {
 }
 
 export async function recordTestAction(formData: FormData) {
+  await assertLabAccess();
   const batteryId = String(formData.get("batteryId") || "");
   try {
     const fields = Object.fromEntries(formData);
@@ -71,6 +75,7 @@ export async function recordTestAction(formData: FormData) {
 }
 
 export async function createInstrumentAction(formData: FormData) {
+  await assertLabAccess();
   const returnTo = String(formData.get("returnTo") || "/batteries");
   try {
     await createInstrument(
@@ -88,6 +93,7 @@ export async function createInstrumentAction(formData: FormData) {
 }
 
 export async function addInstrumentImageAction(formData: FormData) {
+  await assertLabAccess();
   const id = String(formData.get("id") || "");
   try {
     await addInstrumentImage(await getDb(), Number(id), String(formData.get("imageUrl") || ""), String(formData.get("imageCaption") || ""));
@@ -99,6 +105,7 @@ export async function addInstrumentImageAction(formData: FormData) {
 }
 
 export async function removeInstrumentImageAction(formData: FormData) {
+  await assertLabAccess();
   const id = String(formData.get("id") || "");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing an image.");
@@ -111,6 +118,7 @@ export async function removeInstrumentImageAction(formData: FormData) {
 }
 
 export async function updateInstrumentAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await updateInstrument(
       await getDb(),
@@ -126,6 +134,7 @@ export async function updateInstrumentAction(formData: FormData) {
 }
 
 export async function deleteInstrumentAction(formData: FormData) {
+  await assertLabAccess();
   const id = String(formData.get("id") || "");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before deleting an instrument.");
@@ -138,6 +147,7 @@ export async function deleteInstrumentAction(formData: FormData) {
 }
 
 export async function voidTestAction(formData: FormData) {
+  await assertLabAccess();
   const batteryId = String(formData.get("batteryId") || "");
   try {
     await voidBatteryTest(await getDb(), Number(formData.get("testId")), String(formData.get("reason") || ""));
@@ -148,6 +158,7 @@ export async function voidTestAction(formData: FormData) {
 }
 
 export async function modelAttributesAction(formData: FormData) {
+  await assertLabAccess();
   const id = Number(formData.get("id"));
   try {
     const entries = [...formData.entries()]
@@ -161,6 +172,7 @@ export async function modelAttributesAction(formData: FormData) {
 }
 
 export async function addPhotoAction(formData: FormData) {
+  await assertLabAccess();
   const batteryId = String(formData.get("batteryId") || "");
   try {
     await addBatteryPhoto(
@@ -176,6 +188,7 @@ export async function addPhotoAction(formData: FormData) {
 }
 
 export async function removePhotoAction(formData: FormData) {
+  await assertLabAccess();
   const batteryId = String(formData.get("batteryId") || "");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing a photo.");
@@ -187,6 +200,7 @@ export async function removePhotoAction(formData: FormData) {
 }
 
 export async function setBaselineAction(formData: FormData) {
+  await assertLabAccess();
   const batteryId = Number(formData.get("batteryId"));
   const rawTestId = String(formData.get("baselineTestId") || "").trim();
   const testId = rawTestId ? Number(rawTestId) : null;

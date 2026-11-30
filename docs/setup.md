@@ -54,13 +54,14 @@ Publishing is not available from the local editor. It requires a paid Cursor pla
 2. Start a cloud agent on that repository.
 3. Ask it to deploy this repository as an app and to use the Postgres database Cursor provisions.
 4. Confirm `DATABASE_URL` is present in that environment. The app reads that variable and applies migrations the first time the process opens the database. Do not commit `.env` or `.env.local`.
-5. Publish only after the security checks pass. Keep the app private. A public link does not require Cursor sign-in.
+5. Set the secret `VELTRIUM_PASSWORD` in the app's secrets. Without it, every host except localhost answers 403, including pages, server actions, and `/export/snapshot`.
+6. Publish only after the security checks pass. Keep the app private (people you invite, or the team). A public link does not require Cursor sign-in. The lab password still blocks an anonymous visitor, but private visibility is the setting this app is built for.
 
-Cursor sign-in then stands in front of the private app. The application does not implement a second account system.
+Cursor sign-in then stands in front of a private app. The lab password is the check inside the application. It is one shared password, not an account per person.
 
 ## Known limitations
 
-- One shared dataset for everyone who can open the published app. The Apps documentation does not describe a user id passed into the application.
+- One shared dataset for everyone who knows the lab password. The Apps documentation does not describe a user id passed into the application.
 - No file uploads for datasheets or photos. Store an `https` URL.
 - No scheduled export. Download a snapshot yourself.
 - A JSON restore merges data. It does not rebuild reservations, the material log, or prior stock movements.

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { rememberComponentPackage } from "@/server/packages";
 import {
@@ -20,6 +21,7 @@ function back(path: string, error: unknown): never {
 }
 
 export async function createCategoryAction(formData: FormData) {
+  await assertLabAccess();
   const returnTo = String(formData.get("returnTo") || "/catalog");
   const rawParentId = String(formData.get("parentId") || "").trim();
   const parentId = rawParentId ? Number(rawParentId) : null;
@@ -37,6 +39,7 @@ export async function createCategoryAction(formData: FormData) {
 }
 
 export async function createComponentAction(formData: FormData) {
+  await assertLabAccess();
   try {
     const db = await getDb();
     const created = await createComponent(db, Object.fromEntries(formData));
@@ -58,6 +61,7 @@ export async function createComponentAction(formData: FormData) {
 }
 
 export async function updateComponentAction(formData: FormData) {
+  await assertLabAccess();
   const id = Number(formData.get("id"));
   try {
     const db = await getDb();
@@ -75,6 +79,7 @@ export async function updateComponentAction(formData: FormData) {
 }
 
 export async function createAttributeAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await createAttributeDefinition(await getDb(), Object.fromEntries(formData));
     redirect("/catalog/attributes?notice=Specification+saved");
@@ -84,6 +89,7 @@ export async function createAttributeAction(formData: FormData) {
 }
 
 export async function updateAttributeAction(formData: FormData) {
+  await assertLabAccess();
   try {
     await updateAttributeDefinition(await getDb(), Number(formData.get("id")), Object.fromEntries(formData));
     redirect("/catalog/attributes?notice=Specification+updated");
@@ -93,6 +99,7 @@ export async function updateAttributeAction(formData: FormData) {
 }
 
 export async function deleteComponentAction(formData: FormData) {
+  await assertLabAccess();
   const id = Number(formData.get("id"));
   try {
     if (formData.get("confirm") !== "yes") {

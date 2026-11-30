@@ -5,6 +5,8 @@ import { buildFinderExport, finderToCsv, finderToJson, finderToPdf, parseFinderR
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const { assertLabAccess } = await import("@/server/access");
+  await assertLabAccess();
   const url = new URL(request.url);
   const searchParams: Record<string, string | string[]> = {};
   url.searchParams.forEach((value, key) => {

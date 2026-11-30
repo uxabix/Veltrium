@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Disclosure, Notice, PageHeader } from "@/components/ui";
+import { SubmitButton } from "@/components/submit-button";
 import { ImportForm } from "@/components/import-form";
+import { logoutAction } from "@/app/login/actions";
+import { labPassword } from "@/server/access";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +48,11 @@ export default function SettingsPage({
         </ul>
       </section>
       <ImportForm />
+      {labPassword() ? (
+        <form action={logoutAction}>
+          <SubmitButton tone="quiet">Sign out</SubmitButton>
+        </form>
+      ) : null}
       <Disclosure title="What is protected">
         <ul className="list-disc space-y-1 pl-5 text-sm text-muted">
           <li>Stock movements cannot be edited or deleted. Quantity changes are new movements.</li>

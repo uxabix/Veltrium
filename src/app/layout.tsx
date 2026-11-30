@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Suspense } from "react";
 import { AppShell } from "@/components/app-shell";
 import { Flash } from "@/components/flash";
@@ -16,12 +17,15 @@ export const metadata: Metadata = {
 const themeScript = `(function(){try{var t=localStorage.getItem("veltrium-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const path = headers().get("x-veltrium-path") ?? "";
   let lowStock = 0;
-  try {
-    const stock = await listStock(await getDb());
-    lowStock = stock.filter((lot) => lot.stockLevel !== "ok").length;
-  } catch {
-    lowStock = 0;
+  if (path !== "/login") {
+    try {
+      const stock = await listStock(await getDb());
+      lowStock = stock.filter((lot) => lot.stockLevel !== "ok").length;
+    } catch {
+      lowStock = 0;
+    }
   }
   return (
     <html lang="en" suppressHydrationWarning>

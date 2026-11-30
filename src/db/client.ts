@@ -44,6 +44,8 @@ export async function createDatabase(): Promise<AppDatabase> {
 let opening: Promise<AppDatabase> | null = null;
 
 export async function getDb(): Promise<AppDatabase> {
+  const { assertLabAccess } = await import("@/server/access");
+  await assertLabAccess();
   if (globalDb.partsStorage?.database) return globalDb.partsStorage.database;
   if (!opening) {
     opening = (async () => {

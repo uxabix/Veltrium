@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { getDb } from "@/db/client";
+import { assertLabAccess } from "@/server/access";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import { AppError } from "@/server/errors";
 import { addProjectImage, allocateToProject, consumeForProject, releaseFromProject, removeBomLine, removeProjectImage, saveBomLine, saveProject } from "@/server/projects";
@@ -12,6 +13,7 @@ function fail(path: string, error: unknown): never {
 }
 
 export async function saveProjectAction(formData: FormData) {
+  await assertLabAccess();
   const idValue = String(formData.get("id") || "");
   try {
     const saved = await saveProject(await getDb(), idValue ? Number(idValue) : null, Object.fromEntries(formData));
@@ -23,6 +25,7 @@ export async function saveProjectAction(formData: FormData) {
 }
 
 export async function saveBomAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   const idValue = String(formData.get("id") || "");
   try {
@@ -34,6 +37,7 @@ export async function saveBomAction(formData: FormData) {
 }
 
 export async function removeBomAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing a BOM line.");
@@ -45,6 +49,7 @@ export async function removeBomAction(formData: FormData) {
 }
 
 export async function allocateAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   try {
     await allocateToProject(await getDb(), Object.fromEntries(formData));
@@ -55,6 +60,7 @@ export async function allocateAction(formData: FormData) {
 }
 
 export async function releaseAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   try {
     await releaseFromProject(await getDb(), Object.fromEntries(formData));
@@ -65,6 +71,7 @@ export async function releaseAction(formData: FormData) {
 }
 
 export async function consumeAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   try {
     await consumeForProject(await getDb(), Object.fromEntries(formData));
@@ -75,6 +82,7 @@ export async function consumeAction(formData: FormData) {
 }
 
 export async function addImageAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = Number(formData.get("projectId"));
   try {
     await addProjectImage(await getDb(), projectId, String(formData.get("url") || ""), String(formData.get("caption") || ""));
@@ -85,6 +93,7 @@ export async function addImageAction(formData: FormData) {
 }
 
 export async function removeImageAction(formData: FormData) {
+  await assertLabAccess();
   const projectId = String(formData.get("projectId") || "");
   try {
     if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing an image.");
