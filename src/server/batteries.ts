@@ -124,6 +124,22 @@ export async function listBatteriesWithLatest(db: AppDatabase) {
   });
 }
 
+export async function listRecentTests(db: AppDatabase, limit = 6) {
+  return db
+    .select({
+      id: batteryTests.id,
+      kind: batteryTests.kind,
+      testedAt: batteryTests.testedAt,
+      voided: batteryTests.voided,
+      batteryId: batteries.id,
+      code: batteries.code,
+    })
+    .from(batteryTests)
+    .innerJoin(batteries, eq(batteries.id, batteryTests.batteryId))
+    .orderBy(desc(batteryTests.testedAt), desc(batteryTests.id))
+    .limit(limit);
+}
+
 export async function getBattery(db: AppDatabase, id: number) {
   const [battery] = await db
     .select({

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { DataTable, EmptyState, PageHeader } from "@/components/ui";
+import { ChartSwitcher } from "@/components/chart-switch";
 import { CompareTrendChart } from "@/components/battery-chart";
 import { getBatteriesForCompare } from "@/server/batteries";
 
@@ -31,20 +32,13 @@ export default async function CompareBatteriesPage({
         </EmptyState>
       ) : (
         <div className="grid gap-4">
-        <div className="grid gap-4 lg:grid-cols-1">
-          <CompareTrendChart
-            title="Capacity (mAh)"
-            series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.capacitySeries }))}
-          />
-          <CompareTrendChart
-            title="Internal resistance (mΩ)"
-            series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.irSeries }))}
-          />
-          <CompareTrendChart
-            title="Voltage (V)"
-            series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.voltageSeries }))}
-          />
-        </div>
+        <ChartSwitcher
+          charts={[
+            { id: "capacity", label: "Capacity", node: <CompareTrendChart title="Capacity (mAh)" series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.capacitySeries }))} /> },
+            { id: "ir", label: "Internal resistance", node: <CompareTrendChart title="Internal resistance (mΩ)" series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.irSeries }))} /> },
+            { id: "voltage", label: "Voltage", node: <CompareTrendChart title="Voltage (V)" series={items.map((item, index) => ({ name: item.code, color: colors[index % colors.length]!, points: item.analytics.voltageSeries }))} /> },
+          ]}
+        />
         <DataTable>
           <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
             <tr>

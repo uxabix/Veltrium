@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { Download, Filter } from "lucide-react";
 import { getDb } from "@/db/client";
-import { DataTable, EmptyState, Field, PageHeader, SelectInput, TextInput } from "@/components/ui";
+import { SavedSearches } from "@/components/saved-searches";
+import { Disclosure, DataTable, EmptyState, Field, PageHeader, Pager, SelectInput, SortLink, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { buttonClass } from "@/components/styles";
 import { specTone } from "@/lib/spec-color";
 import { categoryPath } from "@/server/catalog";
-import { BATTERY_FIELDS } from "@/lib/battery-fields";
 import { findComponents } from "@/server/finder";
 import { parseFinderRequest } from "@/server/finder-export";
 import { listChemistries } from "@/server/chemistries";
@@ -46,7 +48,28 @@ export default async function FinderPage({
   }
   const sortHref = (next: string) => {
     const copy = new URLSearchParams(params);
+    copy.delete("page");
     copy.set("sort", next);
+    return `/finder?${copy.toString()}`;
+  };
+  const pageSize = 25;
+  const requestedPage = Math.max(1, Number(readOne(searchParams.page)) || 1);
+  const totalPages = Math.max(1, Math.ceil(result.rows.length / pageSize));
+  const page = Math.min(requestedPage, totalPages);
+  const visibleRows = result.rows.slice((page - 1) * pageSize, page * pageSize);
+  const exportBase = new URLSearchParams(params);
+  exportBase.delete("page");
+  exportBase.delete("format");
+  exportBase.delete("scope");
+  const exportHref = (format: string, scope: string) => {
+    const copy = new URLSearchParams(exportBase);
+    copy.set("format", format);
+    copy.set("scope", scope);
+    return `/finder/export?${copy.toString()}`;
+  };
+  const pageHref = (target: number) => {
+    const copy = new URLSearchParams(params);
+    copy.set("page", String(target));
     return `/finder?${copy.toString()}`;
   };
   const explicitColumns = request.explicitColumns;
@@ -65,9 +88,13 @@ export default async function FinderPage({
       <PageHeader
         title="Parametric search"
         lede="Tick one or more types. Their ratings appear at once: set a minimum, a maximum, or both. Tick the footprints a part is allowed to use."
+        crumbs={[{ href: "/", label: "Laboratory" }, { label: "Finder" }]}
       />
-      <form action="/finder" className="grid gap-4 border border-line bg-panel p-4">
-        <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
+      <div className="grid gap-3 xl:sticky xl:top-16">
+      <form action="/finder" className="grid gap-4 rounded-lg border border-line bg-panel p-4">
+        <p className="flex items-center gap-2 text-sm font-medium"><Filter className="h-4 w-4" /> Criteria</p>
+        <div className="grid gap-3">
           <Field label="Text">
             <TextInput name="q" defaultValue={readOne(searchParams.q)} placeholder="Name, MPN, description" />
           </Field>
@@ -82,36 +109,11 @@ export default async function FinderPage({
             </SelectInput>
           </Field>
         </div>
-        <div className="flex flex-wrap items-end gap-3">
-          <Field label="Sort">
-            <SelectInput name="sort" defaultValue={sort}>
-              <option value="name_asc">Name (A–Z)</option>
-              <option value="name_desc">Name (Z–A)</option>
-              <option value="manufacturer">Manufacturer (A–Z)</option>
-              <option value="newest">Newest first</option>
-              <option value="stock_desc">Most on hand</option>
-              {result.definitions.filter((definition) => definition.dataType === "number").map((definition) => (
-                <option key={definition.id} value={`spec_${definition.id}_desc`}>
-                  {definition.label}{definition.unit ? ` (${definition.unit})` : ""}, highest first
-                </option>
-              ))}
-              {[...BATTERY_FIELDS, ...result.batteryDefinitions].filter((definition) => definition.dataType === "number").map((definition) => (
-                <option key={`bat-${definition.id}`} value={`spec_${definition.id}_desc`}>
-                  {definition.label}{definition.unit ? ` (${definition.unit})` : ""}, highest first
-                </option>
-              ))}
-              {result.definitions.filter((definition) => definition.dataType === "number").map((definition) => (
-                <option key={`${definition.id}-asc`} value={`spec_${definition.id}_asc`}>
-                  {definition.label}{definition.unit ? ` (${definition.unit})` : ""}, lowest first
-                </option>
-              ))}
-            </SelectInput>
-          </Field>
-          <label className="flex items-center gap-2 pb-2 text-sm">
-            <input type="checkbox" name="archived" value="1" defaultChecked={readOne(searchParams.archived) === "1"} />
-            Include archived
-          </label>
-        </div>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="archived" value="1" defaultChecked={readOne(searchParams.archived) === "1"} />
+          Include archived
+        </label>
+        <input type="hidden" name="sort" value={sort} />
         <FinderCriteria
           categories={result.categories.map((category) => ({
             id: category.id,
@@ -147,8 +149,8 @@ export default async function FinderPage({
           constraints={constraints}
         />
         {result.columns.length > 0 ? (
-          <fieldset className="border-t border-line pt-3">
-            <legend className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Columns in the table</legend>
+          <Disclosure title="Columns" defaultOpen>
+            <fieldset>
             <input type="hidden" name="cols" value="1" />
             <div className="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
               <label className="flex items-center gap-2 text-sm">
@@ -175,48 +177,43 @@ export default async function FinderPage({
               ))}
             </div>
           </fieldset>
+          </Disclosure>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <SubmitButton>Search</SubmitButton>
-          <Link href="/finder" className="text-sm text-accent underline">Clear</Link>
+          <Link href="/finder" className={buttonClass.quiet}>Clear</Link>
         </div>
       </form>
-
-      <p className="text-sm text-muted">{result.rows.length === 1 ? "1 result" : `${result.rows.length} results`}</p>
-      <form action="/finder/export" method="get" className="flex flex-wrap items-end gap-3 border border-line bg-panel p-3">
-        {Object.entries(searchParams).flatMap(([key, value]) => readMany(value).filter((item) => key !== "format" && key !== "scope").map((item) => (
-          <input key={`${key}-${item}`} type="hidden" name={key} value={item} />
-        )))}
-        <Field label="Export">
-          <SelectInput name="format" defaultValue="csv">
-            <option value="csv">CSV</option>
-            <option value="json">JSON</option>
-            <option value="pdf">PDF</option>
-          </SelectInput>
-        </Field>
-        <Field label="Include">
-          <SelectInput name="scope" defaultValue="results">
-            <option value="results">Results only</option>
-            <option value="conditions">Results and search conditions</option>
-          </SelectInput>
-        </Field>
-        <SubmitButton>Download</SubmitButton>
-      </form>
-      {result.rows.length === 0 ? <EmptyState>Nothing matches these filters.</EmptyState> : (
+      <SavedSearches query={exportBase.toString()} />
+      </div>
+      <div className="grid min-w-0 gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">{result.rows.length === 1 ? "1 result" : `${result.rows.length} results`}</p>
+        <div className="flex flex-wrap gap-2">
+          <a href={exportHref("csv", "results")} className={buttonClass.quiet}><Download className="h-4 w-4" /> CSV</a>
+          <a href={exportHref("json", "results")} className={buttonClass.quiet}><Download className="h-4 w-4" /> JSON</a>
+          <a href={exportHref("pdf", "conditions")} className={buttonClass.quiet}><Download className="h-4 w-4" /> PDF + conditions</a>
+        </div>
+      </div>
+      {visibleRows.length === 0 ? <EmptyState>Nothing matches these filters.</EmptyState> : (
         <DataTable>
-          <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
+          <thead className="bg-paper text-left text-xs text-muted">
             <tr>
-              <th className="px-3 py-2"><Link href={sortHref(sort === "name_asc" ? "name_desc" : "name_asc")}>Part</Link></th>
-              {showManufacturer ? <th className="px-3 py-2"><Link href={sortHref("manufacturer")}>Manufacturer</Link></th> : null}
+              <th className="px-3 py-2"><SortLink href={sortHref(sort === "name_asc" ? "name_desc" : "name_asc")} active={sort === "name_asc" || sort === "name_desc"} direction={sort === "name_desc" ? "desc" : "asc"}>Part</SortLink></th>
+              {showManufacturer ? <th className="px-3 py-2"><SortLink href={sortHref("manufacturer")} active={sort === "manufacturer"}>Manufacturer</SortLink></th> : null}
               {showPartNumber ? <th className="px-3 py-2">MPN</th> : null}
               {showType ? <th className="px-3 py-2">Type</th> : null}
-              {showStock ? <th className="px-3 py-2"><Link href={sortHref("stock_desc")}>On hand</Link></th> : null}
+              {showStock ? <th className="px-3 py-2"><SortLink href={sortHref("stock_desc")} active={sort === "stock_desc"} direction="desc">On hand</SortLink></th> : null}
               {tableColumns.map((column) => (
                 <th key={column.id} className="px-3 py-2">
                   {column.dataType === "number" ? (
-                    <Link href={sortHref(sort === `spec_${column.id}_desc` ? `spec_${column.id}_asc` : `spec_${column.id}_desc`)}>
+                    <SortLink
+                      href={sortHref(sort === `spec_${column.id}_desc` ? `spec_${column.id}_asc` : `spec_${column.id}_desc`)}
+                      active={sort === `spec_${column.id}_desc` || sort === `spec_${column.id}_asc`}
+                      direction={sort === `spec_${column.id}_asc` ? "asc" : "desc"}
+                    >
                       {column.label}{column.unit ? ` (${column.unit})` : ""}
-                    </Link>
+                    </SortLink>
                   ) : (
                     <span>{column.label}{column.unit ? ` (${column.unit})` : ""}</span>
                   )}
@@ -225,9 +222,9 @@ export default async function FinderPage({
             </tr>
           </thead>
           <tbody>
-            {result.rows.map((row) => (
+            {visibleRows.map((row) => (
               <tr key={`${row.kind}-${row.id}`} className="border-t border-line align-top">
-                <td className="px-3 py-2 font-medium"><Link href={row.href} className="text-accent underline">{row.name}</Link></td>
+                <td className="px-3 py-2 font-medium"><Link href={row.href} className="text-accent">{row.name}</Link></td>
                 {showManufacturer ? <td className="px-3 py-2">{row.manufacturer}</td> : null}
                 {showPartNumber ? <td className="px-3 py-2 font-mono text-xs">{row.manufacturerPartNumber}</td> : null}
                 {showType ? <td className="px-3 py-2 text-xs">{row.category}</td> : null}
@@ -242,6 +239,9 @@ export default async function FinderPage({
           </tbody>
         </DataTable>
       )}
+      <Pager page={page} totalPages={totalPages} href={pageHref} />
+      </div>
+      </div>
     </div>
   );
 }

@@ -144,7 +144,7 @@ function sortLabel(sort: string, definitions: { id: number; label: string; unit:
 export function finderToCsv(table: ExportTable) {
   const lines: string[] = [];
   if (table.conditions) {
-    lines.push("# Parts lab parametric search");
+    lines.push("# Veltrium parametric search");
     for (const line of table.conditions) lines.push(`# ${line.replace(/\r?\n/g, " ")}`);
     lines.push("#");
   }
@@ -201,7 +201,7 @@ function layoutPdf(table: ExportTable) {
     y -= rowH;
   }
 
-  write("Parts lab search", MARGIN, 14);
+  write("Veltrium search", MARGIN, 14);
   y -= 18;
   if (table.conditions) {
     for (const line of table.conditions) {
@@ -243,7 +243,7 @@ function pdfText(value: string) {
 }
 
 function assemblePdf(streams: string[]) {
-  const contents = streams.length > 0 ? streams : ["BT /F1 12 Tf 1 0 0 1 32 560 Tm (Parts lab search) Tj ET"];
+  const contents = streams.length > 0 ? streams : ["BT /F1 12 Tf 1 0 0 1 32 560 Tm (Veltrium search) Tj ET"];
   const fontId = 3 + contents.length * 2;
   const objects = new Map<number, string>();
   const pageIds: number[] = [];

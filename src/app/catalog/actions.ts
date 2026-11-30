@@ -6,6 +6,7 @@ import { failureMessage, isNextRedirect } from "@/server/action";
 import { rememberComponentPackage } from "@/server/packages";
 import {
   createAttributeDefinition,
+  updateAttributeDefinition,
   createCategory,
   createComponent,
   deleteComponent,
@@ -77,6 +78,15 @@ export async function createAttributeAction(formData: FormData) {
   try {
     await createAttributeDefinition(await getDb(), Object.fromEntries(formData));
     redirect("/catalog/attributes?notice=Specification+saved");
+  } catch (error) {
+    back("/catalog/attributes", error);
+  }
+}
+
+export async function updateAttributeAction(formData: FormData) {
+  try {
+    await updateAttributeDefinition(await getDb(), Number(formData.get("id")), Object.fromEntries(formData));
+    redirect("/catalog/attributes?notice=Specification+updated");
   } catch (error) {
     back("/catalog/attributes", error);
   }

@@ -21,7 +21,7 @@ Data is stored in `.data/pglite` until you set a connection string.
 Create an empty database, then set:
 
 ```bash
-DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/parts_storage
+DATABASE_URL=postgres://USER:PASSWORD@localhost:5432/veltrium
 ```
 
 Copy `.env.example` to `.env.local`. Restart the app. Migrations run the first time a page opens the database. You can also run `npm run db:migrate`.

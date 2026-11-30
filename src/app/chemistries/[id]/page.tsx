@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -32,7 +33,7 @@ export default async function ChemistryPage({
       <PageHeader
         title={chemistry.name}
         lede="Battery chemistry"
-        actions={<Link href="/chemistries" className="text-sm text-accent underline">Back to the list</Link>}
+        crumbs={[{ href: "/chemistries", label: "Chemistries" }, { label: chemistry.name }]}
       />
       <Notice notice={read("notice")} error={read("error")} />
       <section className="border border-line bg-panel p-4">
@@ -77,13 +78,9 @@ export default async function ChemistryPage({
           <Field label="Notes"><TextArea name="notes" defaultValue={chemistry.notes} rows={5} placeholder="Charge voltage, cutoff, operating temperature..." /></Field>
           <SubmitButton tone="quiet">Save chemistry</SubmitButton>
         </form>
-        <form action={deleteChemistryAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-          <input type="hidden" name="id" value={chemistry.id} />
-          <input type="hidden" name="returnTo" value={self} />
-          <p className="w-full text-xs text-muted">Deleting removes the catalog entry. Models keep the chemistry name as text.</p>
-          <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm delete</label>
-          <SubmitButton tone="danger">Delete chemistry</SubmitButton>
-        </form>
+        <ConfirmButton action={deleteChemistryAction} title={`Delete ${chemistry.name}`} body="Deleting removes the catalog entry. Models keep the chemistry name as text." confirmLabel="Delete chemistry" hidden={{ id: chemistry.id, returnTo: self }}>
+          Delete chemistry
+        </ConfirmButton>
       </Expandable>
     </div>
   );

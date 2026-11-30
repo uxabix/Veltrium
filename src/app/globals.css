@@ -4,20 +4,101 @@
 
 :root {
   color-scheme: light;
+  --ink: #1b2430;
+  --muted: #5c6b7a;
+  --line: #d5dde6;
+  --paper: #eef2f5;
+  --panel: #ffffff;
+  --accent: #0f4c81;
+  --amber: #8a5a00;
+  --danger: #8f2d2d;
+  --ok: #1f6b45;
+}
+
+.dark {
+  color-scheme: dark;
+  --ink: #e7eef6;
+  --muted: #9aabbb;
+  --line: #2c3b4c;
+  --paper: #101820;
+  --panel: #182430;
+  --accent: #8ebfe6;
+  --amber: #e0b15a;
+  --danger: #f0a0a0;
+  --ok: #8dceb0;
 }
 
 body {
-  background: #f3f6f8;
-  color: #1b2430;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 input,
 select,
 textarea {
-  accent-color: #0f4c81;
+  accent-color: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid #0f4c81;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+
+tr[data-selected="true"] {
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+}
+
+@media (max-width: 767px) {
+  .stack-table table,
+  .stack-table tbody,
+  .stack-table tr,
+  .stack-table td {
+    display: block;
+    width: 100%;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    border-top: 1px solid var(--line);
+    padding: 0.35rem 0;
+  }
+  .stack-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    border: 0;
+    padding: 0.3rem 0.75rem;
+  }
+  .stack-table td::before {
+    content: attr(data-label);
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}
+
+.dark .bg-white { background: var(--panel); }
+.dark .bg-amber-50,
+.dark .bg-amber-50\/40 { background: rgb(66 48 16 / 0.55); }
+.dark .bg-emerald-50 { background: rgb(12 48 32 / 0.55); }
+.dark .bg-red-50 { background: rgb(64 24 24 / 0.55); }
+.dark .bg-blue-50 { background: rgb(18 40 72 / 0.55); }
+.dark .bg-rose-50 { background: rgb(72 24 36 / 0.55); }
+.dark .bg-orange-50 { background: rgb(72 40 16 / 0.55); }
+.dark .bg-sky-50 { background: rgb(16 44 64 / 0.55); }
+.dark .bg-violet-50 { background: rgb(40 24 72 / 0.55); }
+.dark .bg-indigo-50 { background: rgb(28 28 72 / 0.55); }
+.dark .bg-stone-50 { background: rgb(40 36 32 / 0.55); }
+.dark .bg-slate-50 { background: rgb(28 36 46 / 0.55); }
+.dark .text-amber-700,
+.dark .text-amber-900,
+.dark .text-amber-950 { color: #f0cf8a; }
+.dark .text-blue-950,
+.dark .text-emerald-950,
+.dark .text-rose-950,
+.dark .text-orange-950,
+.dark .text-sky-950,
+.dark .text-violet-950,
+.dark .text-indigo-950,
+.dark .text-stone-900,
+.dark .text-slate-800 { color: var(--ink); }

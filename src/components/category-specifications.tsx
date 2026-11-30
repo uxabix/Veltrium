@@ -65,6 +65,7 @@ function SpecInput({
         name={`attr_${definition.id}`}
         defaultValue={value}
         inputMode={definition.dataType === "number" ? "decimal" : "text"}
+        suffix={definition.dataType === "number" ? definition.unit ?? undefined : undefined}
         className="font-mono"
       />
     );

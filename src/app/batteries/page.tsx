@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { ActionPanel } from "@/components/overlays";
+import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, StatusBadge, TabLinks, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
@@ -42,18 +43,59 @@ export default async function BatteriesPage({
   }));
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
+  const view = searchParams.view === "models" ? "models" : "cells";
+  const statusFilter = typeof searchParams.status === "string" ? searchParams.status : "";
+  const chemistryFilter = typeof searchParams.chemistry === "string" ? searchParams.chemistry : "";
+  const packFilter = typeof searchParams.pack === "string" ? searchParams.pack : "";
+  const shownCells = cells.filter((cell) => {
+    if (statusFilter && cell.status !== statusFilter) return false;
+    if (chemistryFilter && cell.chemistry !== chemistryFilter) return false;
+    if (packFilter && String(cell.packId ?? "") !== packFilter) return false;
+    return true;
+  });
 
   return (
     <div className="grid gap-6">
       <PageHeader
         title="Battery lab"
         lede="Manufacturer models, individual cells, test conditions, trends, and baseline capacity retention."
-        actions={<Link href="/instruments" className="text-sm text-accent underline">Browse instruments</Link>}
+        crumbs={[{ href: "/", label: "Laboratory" }, { label: "Cells" }]}
+        actions={<Link href="/instruments" className="text-sm text-accent">Instruments</Link>}
       />
       <Notice notice={notice} error={error} />
+      <TabLinks
+        current={view}
+        tabs={[
+          { id: "cells", href: "/batteries", label: "Cells" },
+          { id: "models", href: "/batteries?view=models", label: "Models" },
+        ]}
+      />
 
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cells</h2>
+      {view === "cells" ? <section>
+        <form action="/batteries" className="mb-3 grid gap-3 rounded-lg border border-line bg-panel p-3 md:grid-cols-4">
+          <Field label="Status">
+            <SelectInput name="status" defaultValue={statusFilter}>
+              <option value="">Any</option>
+              <option value="stored">Stored</option>
+              <option value="in_service">In service</option>
+              <option value="retired">Retired</option>
+            </SelectInput>
+          </Field>
+          <Field label="Chemistry">
+            <SelectInput name="chemistry" defaultValue={chemistryFilter}>
+              <option value="">Any</option>
+              {chemistries.map((chemistry) => <option key={chemistry.id} value={chemistry.name}>{chemistry.name}</option>)}
+            </SelectInput>
+          </Field>
+          <Field label="Pack">
+            <SelectInput name="pack" defaultValue={packFilter}>
+              <option value="">Any</option>
+              {packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.name}</option>)}
+            </SelectInput>
+          </Field>
+          <div className="flex items-end"><SubmitButton>Filter</SubmitButton></div>
+        </form>
+        <h2 className="mb-2 text-sm font-semibold">Cells</h2>
         {cells.length === 0 ? (
           <EmptyState>No battery cells recorded yet.</EmptyState>
         ) : (
@@ -89,7 +131,7 @@ export default async function BatteriesPage({
                 </tr>
               </thead>
               <tbody>
-                {cells.map((cell) => {
+                {shownCells.map((cell) => {
                   const a = cell.analytics;
                   return (
                     <tr key={cell.id} className="border-t border-line">
@@ -106,7 +148,7 @@ export default async function BatteriesPage({
                       </td>
                       <td className="px-3 py-2 text-xs">
                         <div>{cell.packGroup || "—"}</div>
-                        <div className="capitalize text-muted">{cell.status.replace("_", " ")}</div>
+                        <StatusBadge value={cell.status} />
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
                         {a.latestVoltage ? (
@@ -146,10 +188,8 @@ export default async function BatteriesPage({
             </DataTable>
           </form>
         )}
-      </section>
-
-      <form action={saveCellAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
-        <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a cell</h2>
+      <ActionPanel label="Add a cell" title="Add a cell" wide>
+      <form action={saveCellAction} className="grid gap-3 md:grid-cols-2">
         <Field label="Code"><TextInput name="code" required className="font-mono" /></Field>
         <Field label="Model">
           <SelectInput name="batteryModelId" required defaultValue="">
@@ -186,15 +226,19 @@ export default async function BatteriesPage({
         </Field>
         <Field label="Or a new pack name"><TextInput name="newPackName" placeholder="BenchPack-3S1P" /></Field>
         <Field label="Notes"><TextInput name="notes" /></Field>
-        <div className="md:col-span-3"><SubmitButton>Add cell</SubmitButton></div>
+        <SubmitButton>Add cell</SubmitButton>
       </form>
+      </ActionPanel>
+      </section> : null}
 
-      <section className="grid gap-4">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Models</h2>
+      {view === "models" ? <section className="grid gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold">Models</h2>
+        </div>
         {models.map((model) => {
           const picture = batteryPackages.find((profile) => profile.name.toLowerCase() === model.formFactor.trim().toLowerCase())?.images[0];
           return (
-          <div id={`model-${model.id}`} key={model.id} className="border border-line bg-panel">
+          <div id={`model-${model.id}`} key={model.id} className="overflow-hidden rounded-lg border border-line bg-panel">
             <div className="flex gap-3 p-4">
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -287,23 +331,24 @@ export default async function BatteriesPage({
           );
         })}
 
-        <form action={saveModelAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
-          <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a model</h2>
+        <ActionPanel label="Add a model" title="Add a model" wide>
+        <form action={saveModelAction} className="grid gap-3 md:grid-cols-2">
           <Field label="Manufacturer"><TextInput name="manufacturer" /></Field>
           <Field label="Model"><TextInput name="model" required /></Field>
           <div className="md:col-span-3"><ChemistrySuggest chemistries={chemistryChoices} /></div>
           <div className="md:col-span-3"><PackageSuggest name="formFactor" packages={packageChoices} label="Form factor" /></div>
-          <ParameterField unit="V" label="voltage"><Field label="Nominal voltage (V)"><TextInput name="nominalVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-          <ParameterField unit="V" label="voltage"><Field label="Max charging voltage (V)"><TextInput name="maxChargeVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-          <ParameterField unit="V" label="voltage"><Field label="Cutoff voltage (V)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-          <ParameterField unit="mAh" label="capacity"><Field label="Nominal capacity (mAh)"><TextInput name="nominalCapacityMah" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-          <ParameterField unit="A" label="current"><Field label="Max charge current (A)"><TextInput name="maxChargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-          <ParameterField unit="A" label="current"><Field label="Max discharge current (A)"><TextInput name="maxDischargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
+          <ParameterField unit="V" label="voltage"><Field label="Nominal voltage"><TextInput name="nominalVoltageV" inputMode="decimal" suffix="V" /></Field></ParameterField>
+          <ParameterField unit="V" label="voltage"><Field label="Max charging voltage"><TextInput name="maxChargeVoltageV" inputMode="decimal" suffix="V" /></Field></ParameterField>
+          <ParameterField unit="V" label="voltage"><Field label="Cutoff voltage"><TextInput name="cutoffVoltageV" inputMode="decimal" suffix="V" /></Field></ParameterField>
+          <ParameterField unit="mAh" label="capacity"><Field label="Nominal capacity"><TextInput name="nominalCapacityMah" inputMode="decimal" suffix="mAh" /></Field></ParameterField>
+          <ParameterField unit="A" label="current"><Field label="Max charge current"><TextInput name="maxChargeCurrentA" inputMode="decimal" suffix="A" /></Field></ParameterField>
+          <ParameterField unit="A" label="current"><Field label="Max discharge current"><TextInput name="maxDischargeCurrentA" inputMode="decimal" suffix="A" /></Field></ParameterField>
           <Field label="Notes"><TextArea name="notes" rows={2} /></Field>
           <input type="hidden" name="lifecycle" value="active" />
-          <div className="flex items-end"><SubmitButton>Save model</SubmitButton></div>
+          <SubmitButton>Save model</SubmitButton>
         </form>
-      </section>
+        </ActionPanel>
+      </section> : null}
     </div>
   );
 }

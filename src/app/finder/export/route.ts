@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Choose csv, json, or pdf." }, { status: 400 });
   }
   const table = await buildFinderExport(await getDb(), parseFinderRequest(searchParams), includeConditions);
-  const filename = `parts-lab-finder.${format}`;
+  const filename = `veltrium-finder.${format}`;
   if (format === "csv") {
     return new NextResponse(finderToCsv(table), {
       headers: {

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { buttonClass } from "@/components/styles";
 
 export default function ErrorPage({
   error,
@@ -15,22 +16,12 @@ export default function ErrorPage({
   }, [error]);
 
   return (
-    <div className="border border-danger/40 bg-panel p-5">
+    <div className="rounded-lg border border-danger bg-panel p-5">
       <h1 className="text-lg font-semibold text-danger">Something went wrong</h1>
-      <p className="mt-2 text-sm text-muted">
-        The page could not be loaded. The details were written to the server log.
-      </p>
+      <p className="mt-2 text-sm text-muted">The page could not be loaded. The details were written to the server log.</p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={reset}
-          className="rounded bg-accent px-3 py-1.5 text-sm text-white"
-        >
-          Try again
-        </button>
-        <Link href="/" className="rounded border border-line bg-white px-3 py-1.5 text-sm text-ink">
-          Return to the lab
-        </Link>
+        <button type="button" onClick={reset} className={buttonClass.primary}>Try again</button>
+        <Link href="/" className={buttonClass.quiet}>Return to the lab</Link>
       </div>
     </div>
   );

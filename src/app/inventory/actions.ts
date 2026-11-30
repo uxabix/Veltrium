@@ -13,26 +13,44 @@ import {
   updateLocation,
 } from "@/server/inventory";
 
-function fail(error: unknown): never {
+function safeReturn(value: string, fallback: string) {
+  if (value.startsWith("/") && !value.startsWith("//") && !value.includes("://")) return value;
+  return fallback;
+}
+
+function inventoryTarget(formData: FormData, notice?: string, error?: string) {
+  const explicit = String(formData.get("returnTo") || "");
+  const base = safeReturn(explicit, "/inventory");
+  const [path, existing] = base.split("?");
+  const params = new URLSearchParams(existing || "");
+  const tab = String(formData.get("tab") || "");
+  if (tab && tab !== "stock") params.set("tab", tab);
+  if (notice) params.set("notice", notice);
+  if (error) params.set("error", error);
+  const query = params.toString();
+  return query ? `${path}?${query}` : path || "/inventory";
+}
+
+function fail(formData: FormData, error: unknown): never {
   if (isNextRedirect(error)) throw error;
-  redirect(`/inventory?error=${encodeURIComponent(failureMessage(error))}`);
+  redirect(inventoryTarget(formData, undefined, failureMessage(error)));
 }
 
 export async function createLocationAction(formData: FormData) {
   try {
     await createLocation(await getDb(), Object.fromEntries(formData));
-    redirect("/inventory?notice=Location+saved");
+    redirect(inventoryTarget(formData, "Location saved"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }
 
 export async function updateLocationAction(formData: FormData) {
   try {
     await updateLocation(await getDb(), Number(formData.get("id")), Object.fromEntries(formData));
-    redirect("/inventory?notice=Location+saved");
+    redirect(inventoryTarget(formData, "Location saved"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }
 
@@ -42,18 +60,18 @@ export async function deleteLocationAction(formData: FormData) {
       throw new AppError("Confirm the checkbox before removing a location.");
     }
     await deleteLocation(await getDb(), Number(formData.get("id")));
-    redirect("/inventory?notice=Location+removed");
+    redirect(inventoryTarget(formData, "Location removed"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }
 
 export async function movementAction(formData: FormData) {
   try {
     await applyStockMovement(await getDb(), Object.fromEntries(formData));
-    redirect("/inventory?notice=Stock+movement+recorded");
+    redirect(inventoryTarget(formData, "Stock movement recorded"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }
 
@@ -65,9 +83,9 @@ export async function minimumAction(formData: FormData) {
       Number(formData.get("version")),
       String(formData.get("minimumQuantity") || "0"),
     );
-    redirect("/inventory?notice=Minimum+quantity+saved");
+    redirect(inventoryTarget(formData, "Minimum quantity saved"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }
 
@@ -75,8 +93,8 @@ export async function physicalItemAction(formData: FormData) {
   try {
     const idValue = String(formData.get("id") || "");
     await savePhysicalItem(await getDb(), idValue ? Number(idValue) : null, Object.fromEntries(formData));
-    redirect("/inventory?notice=Item+saved");
+    redirect(inventoryTarget(formData, "Item saved"));
   } catch (error) {
-    fail(error);
+    fail(formData, error);
   }
 }

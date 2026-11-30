@@ -26,7 +26,7 @@ import { recordBatteryTest, saveBattery, saveBatteryModel } from "./batteries";
 import { saveBomLine, saveProject } from "./projects";
 
 const snapshotSchema = z.object({
-  format: z.literal("parts-storage"),
+  format: z.enum(["veltrium", "parts-storage"]),
   version: z.literal(1),
   categories: z.array(z.object({ name: z.string(), description: z.string().optional().default("") })).default([]),
   attributeDefinitions: z
@@ -186,7 +186,7 @@ export async function buildSnapshot(db: AppDatabase): Promise<Snapshot> {
   const modelById = new Map(models.map((model) => [model.id, model]));
 
   return {
-    format: "parts-storage",
+    format: "veltrium",
     version: 1,
     categories: categories.map((category) => ({ name: category.name, description: category.description })),
     attributeDefinitions: definitions.map((definition) => ({
@@ -441,7 +441,7 @@ export function parseSnapshot(text: string): Snapshot {
   }
   const parsed = snapshotSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new AppError("The snapshot does not match the parts-storage version 1 format.");
+    throw new AppError("The snapshot does not match the Veltrium version 1 format.");
   }
   return parsed.data;
 }

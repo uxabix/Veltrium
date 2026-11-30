@@ -36,7 +36,7 @@ export async function GET(_request: Request, { params }: { params: { kind: strin
   return new NextResponse(body, {
     headers: {
       "Content-Type": kind === "snapshot" ? "application/json; charset=utf-8" : "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="parts-lab-${kind}.${extension}"`,
+      "Content-Disposition": `attachment; filename="veltrium-${kind}.${extension}"`,
     },
   });
 }

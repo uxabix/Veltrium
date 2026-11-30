@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
-import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { PartPicker } from "@/components/part-picker";
+import { ConfirmButton } from "@/components/overlays";
+import { DataTable, Disclosure, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { formatWhen } from "@/lib/format";
 import { searchComponents } from "@/server/catalog";
 import { getProject, shortageAmount } from "@/server/projects";
 import { addImageAction, allocateAction, consumeAction, releaseAction, removeBomAction, removeImageAction, saveBomAction, saveProjectAction } from "../actions";
@@ -29,8 +32,14 @@ export default async function ProjectPage({
     <div className="grid gap-5">
       <PageHeader
         title={project.name}
-        lede={project.assemblies === null ? "Add a required BOM line to calculate how many assemblies you can build." : `Free stock can build ${project.assemblies} complete ${project.assemblies === 1 ? "assembly" : "assemblies"}. Optional parts are not required.`}
-        actions={<Link href="/projects" className="text-sm text-accent underline">All projects</Link>}
+        lede={project.assemblies === null ? "Add a required BOM line to calculate how many assemblies you can build." : "Optional parts are not required for this count."}
+        crumbs={[{ href: "/projects", label: "Projects" }, { label: project.name }]}
+        actions={
+          <div className="text-right">
+            <p className="font-mono text-3xl tabular-nums">{project.assemblies === null ? "—" : project.assemblies}</p>
+            <p className="text-xs text-muted">can build</p>
+          </div>
+        }
       />
       <Notice notice={notice} error={error} />
       <form action={saveProjectAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-2">
@@ -53,7 +62,7 @@ export default async function ProjectPage({
       </form>
 
       <section className="border border-line bg-panel p-4">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Images</h2>
+        <h2 className="mb-3 text-sm font-semibold">Images</h2>
         {project.images.length === 0 ? <p className="mb-3 text-sm text-muted">No images yet. Use an https URL. Files are not stored on the server.</p> : (
           <ul className="mb-3 flex flex-wrap gap-3">
             {project.images.map((image) => (
@@ -61,12 +70,9 @@ export default async function ProjectPage({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={image.url} alt={image.caption || project.name} className="h-24 w-full bg-white object-contain" />
                 <p className="mt-1 text-xs">{image.caption || "Untitled"}</p>
-                <form action={removeImageAction} className="mt-1 flex items-center gap-1">
-                  <input type="hidden" name="projectId" value={project.id} />
-                  <input type="hidden" name="imageId" value={image.id} />
-                  <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
-                  <SubmitButton tone="danger">Remove</SubmitButton>
-                </form>
+                <ConfirmButton action={removeImageAction} title="Remove image" body="The image URL is removed from this project." confirmLabel="Remove image" hidden={{ projectId: project.id, imageId: image.id }} tone="quiet">
+                  Remove
+                </ConfirmButton>
               </li>
             ))}
           </ul>
@@ -98,7 +104,7 @@ export default async function ProjectPage({
                 <Link href={`/catalog/${line.componentId}`} className="font-mono text-xs text-accent underline">{line.manufacturerPartNumber || "—"}</Link>
                 <div>{line.componentName}</div>
                 <div className="text-xs text-muted">{[line.partValue, line.footprint, line.referenceDesignators].filter(Boolean).join(" · ") || "No value, footprint, or designators"}</div>
-                {line.optional ? <div className="text-xs text-amber">Optional</div> : null}
+                {line.optional ? <StatusBadge value="planning" label="Optional" /> : null}
               </td>
               <td className="px-3 py-2 font-mono">{line.quantityRequired}</td>
               <td className="px-3 py-2 font-mono">{line.onHand}</td>
@@ -107,7 +113,8 @@ export default async function ProjectPage({
               <td className={`px-3 py-2 font-mono ${line.shortfall ? "text-danger" : "text-ok"}`}>
                 {line.optional && line.shortfall ? `${shortageAmount(line.quantityRequired, line.available)} optional` : shortageAmount(line.quantityRequired, line.available)}
               </td>
-              <td className="px-3 py-2">
+              <td className="px-3 py-2" data-label="Stock actions">
+                <Disclosure title="Reserve, consume, edit">
                 <form action={allocateAction} className="mb-2 flex flex-wrap gap-2">
                   <input type="hidden" name="projectId" value={project.id} />
                   <input type="hidden" name="componentId" value={line.componentId} />
@@ -150,28 +157,21 @@ export default async function ProjectPage({
                   <label className="flex items-center gap-2 text-xs"><input type="checkbox" name="optional" value="yes" defaultChecked={line.optional} /> Optional</label>
                   <SubmitButton tone="quiet">Update line</SubmitButton>
                 </form>
-                <form action={removeBomAction} className="mt-2 flex items-center gap-2">
-                  <input type="hidden" name="id" value={line.id} />
-                  <input type="hidden" name="projectId" value={project.id} />
-                  <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
-                  <SubmitButton tone="danger">Remove</SubmitButton>
-                </form>
+                <ConfirmButton action={removeBomAction} title="Remove BOM line" body="Reserved stock for this line should be released before the line disappears from the build count." confirmLabel="Remove line" hidden={{ id: line.id, projectId: project.id }} tone="quiet">
+                  Remove line
+                </ConfirmButton>
+                </Disclosure>
               </td>
             </tr>
           ))}
         </tbody>
       </DataTable>
       <form action={saveBomAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-2">
-        <h2 className="md:col-span-2 text-sm font-semibold uppercase tracking-wide text-muted">Add a BOM line</h2>
+        <h2 className="text-sm font-semibold md:col-span-2">Add a BOM line</h2>
         <p className="md:col-span-2 text-xs text-muted">Value and footprint match the KiCad BOM columns a later import can fill. Reference designators stay on the line.</p>
         <input type="hidden" name="projectId" value={project.id} />
-        <Field label="Component">
-          <SelectInput name="componentId" required defaultValue="">
-            <option value="" disabled>Choose a part</option>
-            {components.map((component) => (
-              <option key={component.id} value={component.id}>{component.manufacturerPartNumber || component.name}</option>
-            ))}
-          </SelectInput>
+        <Field label="Component" required>
+          <PartPicker name="componentId" required parts={components.map((component) => ({ id: component.id, label: component.manufacturerPartNumber || component.name, detail: component.name }))} />
         </Field>
         <Field label="Quantity per assembly"><TextInput name="quantityRequired" required inputMode="decimal" className="font-mono" /></Field>
         <Field label="Value"><TextInput name="partValue" placeholder="10k" /></Field>
@@ -181,7 +181,7 @@ export default async function ProjectPage({
         <SubmitButton>Add line</SubmitButton>
       </form>
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Material log</h2>
+        <h2 className="mb-2 text-sm font-semibold">Material log</h2>
         {project.events.length === 0 ? <p className="text-sm text-muted">Nothing has been reserved or consumed yet.</p> : (
           <DataTable>
             <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
@@ -195,8 +195,8 @@ export default async function ProjectPage({
             <tbody>
               {project.events.map((event) => (
                 <tr key={event.id} className="border-t border-line">
-                  <td className="px-3 py-2 font-mono text-xs">{event.createdAt.toISOString().replace("T", " ").slice(0, 16)}</td>
-                  <td className="px-3 py-2 capitalize">{event.kind}</td>
+                  <td className="px-3 py-2 text-xs">{formatWhen(event.createdAt, true)}</td>
+                  <td className="px-3 py-2 capitalize">{event.kind} · {event.manufacturerPartNumber || event.componentName || "Part"}</td>
                   <td className="px-3 py-2 font-mono">{event.quantity}</td>
                   <td className="px-3 py-2 text-xs">{event.note || "—"}</td>
                 </tr>

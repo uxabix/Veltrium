@@ -1,12 +1,15 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { specTone } from "@/lib/spec-color";
-import { ParameterField } from "@/components/parameter-field";
-import { DataTable, Field, Notice, PageHeader, SelectInput, TextArea, TextInput } from "@/components/ui";
+import { ChartSwitcher } from "@/components/chart-switch";
+import { Expandable } from "@/components/expandable";
+import { ConfirmButton } from "@/components/overlays";
+import { RecordTestForm } from "@/components/record-test-form";
+import { DataTable, Field, Notice, PageHeader, SelectInput, StatusBadge, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { BatteryTrendChart } from "@/components/battery-chart";
-import { CsvAttachmentField } from "@/components/csv-attachment-field";
+import { formatWhen } from "@/lib/format";
 import {
   computeBatteryAnalytics,
   formatTestConditions,
@@ -18,7 +21,7 @@ import {
 } from "@/server/batteries";
 import { findChemistryByName } from "@/server/chemistries";
 import { listLocations, locationPath } from "@/server/inventory";
-import { addPhotoAction, recordTestAction, removePhotoAction, saveCellAction, setBaselineAction, voidTestAction } from "../actions";
+import { addPhotoAction, removePhotoAction, saveCellAction, setBaselineAction, voidTestAction } from "../actions";
 
 export const dynamic = "force-dynamic";
 
@@ -50,8 +53,9 @@ export default async function BatteryPage({
     <div className="grid gap-5">
       <PageHeader
         title={battery.code}
-        lede={`${battery.manufacturer} ${battery.model} · ${battery.chemistry || "chemistry unset"} · ${battery.formFactor || "—"} · ${battery.nominalVoltageV ?? "—"} V (max ${battery.maxChargeVoltageV ?? "—"} V) · ${battery.nominalCapacityMah ?? "—"} mAh`}
-        actions={<Link href="/batteries" className="text-sm text-accent underline">All cells</Link>}
+        lede={`${battery.manufacturer} ${battery.model} · ${battery.formFactor || "—"} · ${battery.nominalVoltageV ?? "—"} V · ${battery.nominalCapacityMah ?? "—"} mAh`}
+        crumbs={[{ href: "/batteries", label: "Cells" }, { label: battery.code }]}
+        actions={<StatusBadge value={battery.status} />}
       />
       <Notice notice={notice} error={error} />
       {chemistry ? (
@@ -62,7 +66,7 @@ export default async function BatteryPage({
       ) : null}
 
       <section className="border border-line bg-panel p-4">
-        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Photos</h2>
+        <h2 className="mb-3 text-sm font-semibold">Photos</h2>
         {battery.photos.length === 0 ? <p className="text-sm text-muted">No photos yet. Paste an https URL; files are not stored on the server.</p> : (
           <ul className="mb-3 flex flex-wrap gap-3">
             {battery.photos.map((photo) => (
@@ -70,12 +74,9 @@ export default async function BatteryPage({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.url} alt={photo.caption || battery.code} className="h-24 w-full bg-white object-contain" />
                 <p className="mt-1 text-xs">{photo.caption || "Untitled"}</p>
-                <form action={removePhotoAction} className="mt-1 flex items-center gap-1">
-                  <input type="hidden" name="batteryId" value={battery.id} />
-                  <input type="hidden" name="photoId" value={photo.id} />
-                  <label className="flex items-center gap-1 text-[11px]"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
-                  <SubmitButton tone="danger">Remove</SubmitButton>
-                </form>
+                <ConfirmButton action={removePhotoAction} title="Remove photo" body="The picture URL is removed. The file itself was never stored here." confirmLabel="Remove photo" hidden={{ batteryId: battery.id, photoId: photo.id }} tone="quiet">
+                  Remove
+                </ConfirmButton>
               </li>
             ))}
           </ul>
@@ -163,29 +164,17 @@ export default async function BatteryPage({
       ) : null}
 
       {/* Interactive Trend Charts */}
-      <section className="grid gap-4 lg:grid-cols-3">
-        <BatteryTrendChart
-          title="Capacity trend (mAh)"
-          points={analytics.capacitySeries}
-          color="#4f46e5"
-          warnMixedConditions={analytics.hasMixedCapacityConditions}
-        />
-        <BatteryTrendChart
-          title="Internal resistance trend (mΩ)"
-          points={analytics.irSeries}
-          color="#d97706"
-          warnMixedConditions={analytics.hasMixedIrConditions}
-        />
-        <BatteryTrendChart
-          title="Voltage history (V)"
-          points={analytics.voltageSeries}
-          color="#059669"
-        />
-      </section>
+      <ChartSwitcher
+        charts={[
+          { id: "capacity", label: "Capacity", node: <BatteryTrendChart title="Capacity trend (mAh)" points={analytics.capacitySeries} color="#4f46e5" warnMixedConditions={analytics.hasMixedCapacityConditions} /> },
+          { id: "ir", label: "Internal resistance", node: <BatteryTrendChart title="Internal resistance trend (mΩ)" points={analytics.irSeries} color="#d97706" warnMixedConditions={analytics.hasMixedIrConditions} /> },
+          { id: "voltage", label: "Voltage", node: <BatteryTrendChart title="Voltage history (V)" points={analytics.voltageSeries} color="#059669" /> },
+        ]}
+      />
 
       {/* Edit cell metadata */}
-      <form action={saveCellAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
-        <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Cell details</h2>
+      <Expandable closedLabel="Edit" summary={<span className="text-sm font-medium">Cell details</span>}>
+      <form action={saveCellAction} className="grid gap-3 md:grid-cols-3">
         <input type="hidden" name="id" value={battery.id} />
         <input type="hidden" name="version" value={battery.version} />
         <input type="hidden" name="code" value={battery.code} />
@@ -226,10 +215,11 @@ export default async function BatteryPage({
         <div className="flex items-end"><SubmitButton tone="quiet">Save cell</SubmitButton></div>
         <p className="md:col-span-3 text-xs text-muted">A cell that already has tests cannot be deleted. Retire it instead. The code stays stable so historical tests remain identifiable.</p>
       </form>
+      </Expandable>
 
       {/* Historical test records */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Test history</h2>
+        <h2 className="mb-2 text-sm font-semibold">Test history</h2>
         {battery.tests.length === 0 ? <p className="text-sm text-muted">No tests recorded.</p> : (
           <DataTable>
             <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
@@ -250,8 +240,8 @@ export default async function BatteryPage({
                 return (
                   <tr key={test.id} className={`border-t border-line align-top ${test.voided ? "text-muted line-through" : ""}`}>
                     <td className="px-3 py-2 font-mono text-xs">
-                      {test.testedAt.toISOString().replace("T", " ").slice(0, 16)}
-                      {isBaseline ? <div className="font-sans font-semibold text-accent">BASELINE</div> : null}
+                      {formatWhen(test.testedAt, true)}
+                      {isBaseline ? <div className="mt-1"><StatusBadge value="active" label="Baseline" /></div> : null}
                     </td>
                     <td className="px-3 py-2">{test.kind.replaceAll("_", " ")}</td>
                     <td className="px-3 py-2 font-mono">{formatTestValue(test)}</td>
@@ -285,12 +275,16 @@ export default async function BatteryPage({
                     </td>
                     <td className="px-3 py-2">
                       {test.voided ? "Voided" : (
-                        <form action={voidTestAction} className="flex gap-2">
-                          <input type="hidden" name="batteryId" value={battery.id} />
-                          <input type="hidden" name="testId" value={test.id} />
-                          <TextInput name="reason" required placeholder="Reason" className="max-w-[9rem]" />
-                          <SubmitButton tone="danger">Void</SubmitButton>
-                        </form>
+                        <ConfirmButton
+                          action={voidTestAction}
+                          title="Void this test"
+                          body="The original numbers stay in the history. Record a new test if the reading should be replaced."
+                          confirmLabel="Void test"
+                          hidden={{ batteryId: battery.id, testId: test.id }}
+                          extra={<Field label="Reason" required><TextInput name="reason" required placeholder="Why this reading is wrong" /></Field>}
+                        >
+                          Void
+                        </ConfirmButton>
                       )}
                     </td>
                   </tr>
@@ -302,66 +296,10 @@ export default async function BatteryPage({
       </section>
 
       {/* Record a new test */}
-      <form action={recordTestAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
-        <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Record a test</h2>
-        <input type="hidden" name="batteryId" value={battery.id} />
-        <Field label="Tested at"><TextInput name="testedAt" type="datetime-local" required /></Field>
-        <Field label="Kind">
-          <SelectInput name="kind" defaultValue="voltage">
-            <option value="voltage">Voltage</option>
-            <option value="internal_resistance">Internal resistance</option>
-            <option value="capacity">Capacity</option>
-            <option value="custom">Custom</option>
-          </SelectInput>
-        </Field>
-        <ParameterField unit="°C" label="temperature"><Field label="Temperature (°C)"><TextInput name="temperatureC" inputMode="decimal" placeholder="23.5" className="font-mono" /></Field></ParameterField>
-
-        <ParameterField unit="V" label="voltage"><Field label="Voltage / IR test voltage (V)"><TextInput name="voltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <ParameterField unit="mΩ" label="resistance"><Field label="Internal resistance (mΩ)"><TextInput name="internalResistanceMohm" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <ParameterField unit="mAh" label="capacity"><Field label="Capacity (mAh)"><TextInput name="capacityMah" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-
-        <ParameterField unit="Wh" label="energy"><Field label="Energy (Wh, capacity)"><TextInput name="energyWh" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <ParameterField unit="A" label="current"><Field label="Discharge current (A, capacity)"><TextInput name="dischargeCurrentA" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <Field label="Duration (min, capacity)"><TextInput name="durationMinutes" inputMode="decimal" className="font-mono" /></Field>
-
-        <ParameterField unit="V" label="voltage"><Field label="Starting voltage (V, capacity)"><TextInput name="startingVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <ParameterField unit="V" label="voltage"><Field label="Cutoff voltage (V, capacity)"><TextInput name="cutoffVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
-        <fieldset className="md:col-span-3 grid gap-2 border border-line p-3">
-          <legend className="px-1 text-xs font-medium uppercase tracking-wide text-muted">Instruments</legend>
-          {instruments.length === 0 ? <p className="text-sm text-muted">No saved instruments yet. Type a new name below.</p> : (
-            <div className="flex flex-wrap gap-3">
-              {instruments.map((instrument) => (
-                <label key={instrument.id} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="instrumentId" value={instrument.id} />
-                  {instrument.images[0] ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={instrument.images[0].url} alt="" className="h-8 w-8 border border-line bg-white object-contain" />
-                  ) : null}
-                  {instrument.name}
-                </label>
-              ))}
-            </div>
-          )}
-          <Field label="Add another instrument for this test">
-            <TextInput name="newInstrument" placeholder="Fluke 87V" />
-          </Field>
-        </fieldset>
-
-        <Field label="Measurement method"><TextInput name="method" placeholder="4-wire AC 1kHz, CC discharge..." /></Field>
-        <Field label="Conditions"><TextInput name="conditions" placeholder="0.5A CC @ 25C, rested 24h..." /></Field>
-        <Field label="Attachment URL"><TextInput name="attachmentUrl" type="url" placeholder="https://" /></Field>
-
-        <Field label="Custom label"><TextInput name="customLabel" /></Field>
-        <Field label="Custom value"><TextInput name="customValue" inputMode="decimal" className="font-mono" /></Field>
-        <Field label="Custom unit"><TextInput name="customUnit" /></Field>
-
-        <CsvAttachmentField />
-        <Field label="Notes"><TextArea name="notes" rows={2} /></Field>
-        <div className="md:col-span-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-muted">Saved measurements cannot be edited. If a reading was wrong, void it and record a new test.</p>
-          <SubmitButton>Record test</SubmitButton>
-        </div>
-      </form>
+      <RecordTestForm
+        batteryId={battery.id}
+        instruments={instruments.map((instrument) => ({ id: instrument.id, name: instrument.name, imageUrl: instrument.images[0]?.url ?? null }))}
+      />
     </div>
   );
 }

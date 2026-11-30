@@ -1,4 +1,4 @@
-# Parts lab
+# Veltrium
 
 Personal electronics laboratory for component models, physical stock, battery test history, and project bills of materials.
 

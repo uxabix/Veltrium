@@ -1,6 +1,6 @@
 # Architecture
 
-Parts lab is one TypeScript Next.js application. Pages render data and submit forms. Validation and transactions live in `src/server`. PostgreSQL is the system of record, described in `src/db/schema.ts` and created by `src/db/migrations`.
+Veltrium is one TypeScript Next.js application. Pages render data and submit forms. Validation and transactions live in `src/server`. PostgreSQL is the system of record, described in `src/db/schema.ts` and created by `src/db/migrations`.
 
 Cursor Cloud Agent Apps is the deployment target. Cursor hosts the web process, can provision Postgres, and puts a private app behind Cursor sign-in. This repository does not call Render or Supabase.
 

@@ -76,8 +76,17 @@ export async function getProject(db: AppDatabase, id: number) {
     listStock(db),
     db.select().from(projectImages).where(eq(projectImages.projectId, id)).orderBy(asc(projectImages.id)),
     db
-      .select()
+      .select({
+        id: projectMaterialEvents.id,
+        kind: projectMaterialEvents.kind,
+        quantity: projectMaterialEvents.quantity,
+        note: projectMaterialEvents.note,
+        createdAt: projectMaterialEvents.createdAt,
+        componentName: components.name,
+        manufacturerPartNumber: components.manufacturerPartNumber,
+      })
       .from(projectMaterialEvents)
+      .leftJoin(components, eq(components.id, projectMaterialEvents.componentId))
       .where(eq(projectMaterialEvents.projectId, id))
       .orderBy(desc(projectMaterialEvents.createdAt), desc(projectMaterialEvents.id))
       .limit(40),

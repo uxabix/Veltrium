@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -32,7 +33,7 @@ export default async function InstrumentPage({
       <PageHeader
         title={instrument.name}
         lede="Test instrument"
-        actions={<Link href="/instruments" className="text-sm text-accent underline">Back to instruments</Link>}
+        crumbs={[{ href: "/instruments", label: "Instruments" }, { label: instrument.name }]}
       />
       <Notice notice={read("notice")} error={read("error")} />
       <section className="grid gap-4 border border-line bg-panel p-4 md:grid-cols-[16rem_1fr]">
@@ -44,12 +45,9 @@ export default async function InstrumentPage({
                 <img src={image.url} alt={image.caption || instrument.name} className="h-56 w-full border border-line bg-white object-contain p-2" />
                 <figcaption className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
                   <span>{image.caption || "Picture"}</span>
-                  <form action={removeInstrumentImageAction} className="flex items-center gap-2">
-                    <input type="hidden" name="id" value={instrument.id} />
-                    <input type="hidden" name="imageId" value={image.id} />
-                    <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
-                    <SubmitButton tone="danger">Remove</SubmitButton>
-                  </form>
+                  <ConfirmButton action={removeInstrumentImageAction} title="Remove picture" body="The picture URL is removed from this instrument." confirmLabel="Remove picture" hidden={{ id: instrument.id, imageId: image.id }} tone="quiet">
+                    Remove
+                  </ConfirmButton>
                 </figcaption>
               </figure>
             ))}
@@ -96,11 +94,9 @@ export default async function InstrumentPage({
         {instrument.testCount > 0 ? (
           <p className="text-xs text-muted">Recorded on {instrument.testCount} tests, so this instrument stays in the history and cannot be deleted.</p>
         ) : (
-          <form action={deleteInstrumentAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-            <input type="hidden" name="id" value={instrument.id} />
-            <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm delete</label>
-            <SubmitButton tone="danger">Delete instrument</SubmitButton>
-          </form>
+          <ConfirmButton action={deleteInstrumentAction} title={`Delete ${instrument.name}`} body="This instrument is not on a test yet, so the record can be removed." confirmLabel="Delete instrument" hidden={{ id: instrument.id }}>
+            Delete instrument
+          </ConfirmButton>
         )}
       </Expandable>
     </div>

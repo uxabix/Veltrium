@@ -1,26 +1,36 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/nav";
+import { Suspense } from "react";
+import { AppShell } from "@/components/app-shell";
+import { Flash } from "@/components/flash";
+import { getDb } from "@/db/client";
+import { listStock } from "@/server/inventory";
 import "./globals.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Parts lab",
+  title: "Veltrium",
   description: "Personal electronics inventory, projects, and battery testing.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+const themeScript = `(function(){try{var t=localStorage.getItem("veltrium-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");}catch(e){}})();`;
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  let lowStock = 0;
+  try {
+    const stock = await listStock(await getDb());
+    lowStock = stock.filter((lot) => lot.stockLevel !== "ok").length;
+  } catch {
+    lowStock = 0;
+  }
   return (
-    <html lang="en">
-      <body className="min-h-screen font-sans antialiased">
-        <div className="border-b border-line bg-ink text-white">
-          <div className="mx-auto flex max-w-6xl items-baseline justify-between px-4 py-3">
-            <p className="text-sm font-semibold tracking-wide">Parts lab</p>
-            <p className="text-xs text-slate-300">Electronics inventory and testing</p>
-          </div>
-        </div>
-        <div className="mx-auto flex max-w-6xl flex-col md:min-h-[calc(100vh-49px)] md:flex-row">
-          <Nav />
-          <main className="min-w-0 flex-1 px-4 py-5">{children}</main>
-        </div>
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <AppShell lowStock={lowStock}>{children}</AppShell>
+        <Suspense fallback={null}>
+          <Flash />
+        </Suspense>
       </body>
     </html>
   );

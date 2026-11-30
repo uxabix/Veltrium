@@ -38,7 +38,7 @@ export async function saveModelAction(formData: FormData) {
     if (saved?.formFactor) {
       await savePackageHints(await getDb(), saved.formFactor, "battery", packageHintsFromForm(formData));
     }
-    redirect(`/batteries?notice=Battery+model+saved#model-${saved?.id ?? ""}`);
+    redirect(`/batteries?view=models&notice=Battery+model+saved#model-${saved?.id ?? ""}`);
   } catch (error) {
     fail("/batteries", error);
   }
@@ -154,7 +154,7 @@ export async function modelAttributesAction(formData: FormData) {
       .filter(([key]) => key.startsWith("attr_"))
       .map(([key, value]) => ({ definitionId: Number(key.slice(5)), value: String(value) }));
     await saveBatteryModelAttributes(await getDb(), id, Number(formData.get("version")), entries);
-    redirect(`/batteries?notice=Model+specifications+saved#model-${id}`);
+    redirect(`/batteries?view=models&notice=Model+specifications+saved#model-${id}`);
   } catch (error) {
     fail("/batteries", error);
   }

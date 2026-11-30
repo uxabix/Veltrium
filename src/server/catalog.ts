@@ -516,6 +516,33 @@ export async function createAttributeDefinition(db: AppDatabase, input: unknown)
   });
 }
 
+export async function updateAttributeDefinition(db: AppDatabase, id: number, input: unknown) {
+  const source = input as Record<string, unknown>;
+  const label = String(source.label ?? "").trim();
+  if (!label) throw new AppError("Enter a label.");
+  const unit = String(source.unit ?? "").trim() || null;
+  const rawCategory = String(source.categoryId ?? "").trim();
+  const categoryId = rawCategory ? Number(rawCategory) : null;
+  const options = String(source.options ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+  const current = await getAttributeDefinition(db, id);
+  if (!current) throw new AppError("That specification no longer exists.");
+  await db.transaction(async (tx) => {
+    await tx
+      .update(attributeDefinitions)
+      .set({ label, unit, categoryId, updatedAt: new Date() })
+      .where(eq(attributeDefinitions.id, id));
+    if (current.dataType === "enum" && options.length > 0) {
+      await tx.delete(attributeEnumOptions).where(eq(attributeEnumOptions.attributeDefinitionId, id));
+      await tx.insert(attributeEnumOptions).values(
+        options.map((value, index) => ({ attributeDefinitionId: id, value, sortOrder: index })),
+      );
+    }
+  });
+}
+
 export async function saveComponentAttributes(
   db: AppDatabase,
   componentId: number,

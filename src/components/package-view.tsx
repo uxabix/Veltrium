@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
+import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
@@ -37,7 +39,7 @@ export function PackageView({
       <PageHeader
         title={profile.name}
         lede={kind === "battery" ? "Cell format" : "Component package"}
-        actions={<Link href={listHref} className="text-sm text-accent underline">Back to the list</Link>}
+        crumbs={[{ href: listHref, label: kind === "battery" ? "Cell formats" : "Packages" }, { label: profile.name }]}
       />
       <Notice notice={notice} error={error} />
       <section className="grid gap-4 border border-line bg-panel p-4 md:grid-cols-[16rem_1fr]">
@@ -72,9 +74,12 @@ export function PackageView({
             <ul className="divide-y divide-line border border-line bg-panel">
               {parts.map((part) => (
                 <li key={part.id}>
-                  <Link href={`/catalog/${part.id}`} className="grid gap-0.5 px-3 py-2 hover:bg-paper">
-                    <span className="font-medium">{part.name}</span>
-                    <span className="text-xs text-muted">{[part.manufacturer, part.manufacturerPartNumber, part.category].filter(Boolean).join(" · ")}</span>
+                  <Link href={`/catalog/${part.id}`} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-paper">
+                    <span>
+                      <span className="block font-medium">{part.name}</span>
+                      <span className="text-xs text-muted">{[part.manufacturer, part.manufacturerPartNumber, part.category].filter(Boolean).join(" · ")}</span>
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-muted" />
                   </Link>
                 </li>
               ))}
@@ -133,26 +138,19 @@ export function PackageView({
           <ul className="grid gap-1">
             {profile.images.map((image) => (
               <li key={image.id}>
-                <form action={removePackageImageAction} className="flex flex-wrap items-center gap-2 text-xs">
-                  <input type="hidden" name="imageId" value={image.id} />
-                  <input type="hidden" name="profileId" value={profile.id} />
-                  <input type="hidden" name="kind" value={kind} />
-                  <input type="hidden" name="returnTo" value={self} />
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="truncate text-muted">{image.caption || image.url}</span>
-                  <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm</label>
-                  <SubmitButton tone="danger">Remove image</SubmitButton>
-                </form>
+                  <ConfirmButton action={removePackageImageAction} title="Remove image" body="The picture URL is removed from this package." confirmLabel="Remove image" hidden={{ imageId: image.id, profileId: profile.id, kind, returnTo: self }} tone="quiet">
+                    Remove image
+                  </ConfirmButton>
+                </div>
               </li>
             ))}
           </ul>
         ) : null}
-        <form action={deletePackageAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-          <input type="hidden" name="id" value={profile.id} />
-          <input type="hidden" name="kind" value={kind} />
-          <input type="hidden" name="returnTo" value={listHref} />
-          <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm delete</label>
-          <SubmitButton tone="danger">Delete package</SubmitButton>
-        </form>
+        <ConfirmButton action={deletePackageAction} title={`Delete ${profile.name}`} body="Models and parts keep the package name as text." confirmLabel="Delete package" hidden={{ id: profile.id, kind, returnTo: listHref }}>
+          Delete package
+        </ConfirmButton>
       </Expandable>
     </div>
   );
