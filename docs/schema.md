@@ -26,7 +26,8 @@ The lot quantity changes in the same transaction as the movement.
 
 ## Battery lab
 
-- `battery_models` — manufacturer, model, chemistry, form factor, nominal voltage and capacity, maximum charge voltage, cutoff voltage, and charge/discharge current limits. Extra specifications use the attribute tables with subject `battery_model`.
+- `battery_models` — manufacturer, model, chemistry, form factor, nominal voltage and capacity, maximum charge voltage, cutoff voltage, and charge/discharge current limits. Extra specifications use the attribute tables with subject `battery_model`. Chemistry is the name of a `battery_chemistries` row, stored as text so a deleted catalog entry does not rewrite history.
+- `battery_chemistries` — a reusable chemistry name and notes for voltage windows, temperature, and other handling limits. Names are unique ignoring case.
 - `battery_packs` — named groups. A cell optionally points at one pack.
 - `batteries` — one physical cell, unique code, model, status, location, purchase date, source, pack, and the capacity test chosen as the retention baseline.
 - `battery_photos` — https photo URLs and captions. The application does not store image files.

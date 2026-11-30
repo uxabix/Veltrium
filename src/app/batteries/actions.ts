@@ -19,6 +19,7 @@ import {
   voidBatteryTest,
 } from "@/server/batteries";
 import { AppError } from "@/server/errors";
+import { rememberChemistry } from "@/server/chemistries";
 import { packageHintsFromForm, savePackageHints } from "@/server/packages";
 
 function fail(path: string, error: unknown): never {
@@ -29,7 +30,11 @@ function fail(path: string, error: unknown): never {
 export async function saveModelAction(formData: FormData) {
   const idValue = String(formData.get("id") || "");
   try {
-    const saved = await saveBatteryModel(await getDb(), idValue ? Number(idValue) : null, Object.fromEntries(formData));
+    const db = await getDb();
+    const fields = Object.fromEntries(formData);
+    const chemistry = await rememberChemistry(db, String(fields.chemistry || ""), String(fields.chemistryNotes || ""));
+    if (chemistry) fields.chemistry = chemistry;
+    const saved = await saveBatteryModel(db, idValue ? Number(idValue) : null, fields);
     if (saved?.formFactor) {
       await savePackageHints(await getDb(), saved.formFactor, "battery", packageHintsFromForm(formData));
     }

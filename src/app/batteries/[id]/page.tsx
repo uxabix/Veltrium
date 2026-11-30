@@ -16,6 +16,7 @@ import {
   listInstruments,
   listPacks,
 } from "@/server/batteries";
+import { findChemistryByName } from "@/server/chemistries";
 import { listLocations, locationPath } from "@/server/inventory";
 import { addPhotoAction, recordTestAction, removePhotoAction, saveCellAction, setBaselineAction, voidTestAction } from "../actions";
 
@@ -40,6 +41,7 @@ export default async function BatteryPage({
     listInstruments(db),
   ]);
   const analytics = computeBatteryAnalytics(battery.baselineTestId, battery.tests);
+  const chemistry = await findChemistryByName(db, battery.chemistry);
 
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
@@ -52,6 +54,12 @@ export default async function BatteryPage({
         actions={<Link href="/batteries" className="text-sm text-accent underline">All cells</Link>}
       />
       <Notice notice={notice} error={error} />
+      {chemistry ? (
+        <p className="text-sm">
+          <Link href={`/chemistries/${chemistry.id}`} className="text-accent underline">{chemistry.name}</Link>
+          {chemistry.notes ? <span className="text-muted"> · {chemistry.notes}</span> : null}
+        </p>
+      ) : null}
 
       <section className="border border-line bg-panel p-4">
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Photos</h2>

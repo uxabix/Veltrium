@@ -18,6 +18,7 @@ Any phrase that is not only a specification is also matched as text, case-insens
 | Category | Category name or description | The catalog filtered to that category |
 | Package | Component footprint name, size, or comment | The package page |
 | Battery package | Cell format name, size, or comment | The battery-package page |
+| Chemistry | Chemistry name or notes | The chemistry page |
 | Battery model | Manufacturer, model, chemistry, form factor, notes | The model on the battery lab page |
 | Cell | Cell code, notes, source, or its model name | The cell |
 | Battery pack | Pack name or notes | The battery lab |
@@ -166,7 +167,7 @@ It does not search battery test numbers. A cell is found by its code or by the b
 
 1. Tick one or more types. The ratings for those types appear immediately, including shared fields such as temperature and RoHS. Each number has a minimum and a maximum; leave either side blank for an open range. Enums and yes/no fields match exactly. Other text fields match when the stored text contains what you typed.
 2. Under Packages, tick every footprint that is acceptable. A part matches when its package is one of the ticked names. Leave them all clear to allow any package.
-3. Text, manufacturer, package, stock, and archived apply together with the ratings. A part or battery with a required rating left blank does not match. Tick **Battery models** or **Battery cells** to search the battery lab with nominal voltage, capacity, charge and discharge limits, chemistry, form factor, and any extra battery specifications. Cell formats such as 18650 appear in Packages once a battery option is ticked.
+3. Text, manufacturer, package, stock, and archived apply together with the ratings. A part or battery with a required rating left blank does not match. Tick **Battery models** or **Battery cells** to search the battery lab with nominal voltage, capacity, charge and discharge limits, and any extra battery specifications. **Form factors** and **Chemistries** then appear as tick lists, the same way packages do. Leave a list clear to allow any value. They stay hidden until a battery option is ticked.
 4. The result is one row per component. A characteristic column is omitted when every visible row is blank in that column. Name, type, and quantity on hand stay.
 5. Sort from the Sort menu, then search again, or click a column heading. Clicking a numeric heading switches between highest first and lowest first. Parts with that rating blank stay at the bottom. Under **Columns in the table**, untick any characteristic, manufacturer, part number, type, or stock quantity that should stay out of the comparison, then search again. The part name always stays.
 6. Download the table as CSV, JSON, or PDF. Choose **Results only** or **Results and search conditions**. The file uses the same columns and sort order as the table on screen. CSV and JSON keep the original characters. PDF uses a standard Latin font, so letters outside that set are replaced.

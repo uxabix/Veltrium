@@ -8,6 +8,7 @@ import {
   componentAttributeValues,
   componentCategories,
   components,
+  batteryChemistries,
   packageProfiles,
   physicalItems,
   projects,
@@ -38,7 +39,7 @@ export async function searchLab(db: AppDatabase, rawQuery: string, perKind = 6):
   const specification = await searchBySpecification(db, query, Math.max(perKind, 8));
   const like = pattern(query);
 
-  const [parts, specParts, categories, packages, models, cells, packs, instruments, projectRows, locations, items] = await Promise.all([
+  const [parts, specParts, categories, packages, chemistries, models, cells, packs, instruments, projectRows, locations, items] = await Promise.all([
     db
       .select({
         id: components.id,
@@ -94,6 +95,12 @@ export async function searchLab(db: AppDatabase, rawQuery: string, perKind = 6):
       .from(packageProfiles)
       .where(or(ilike(packageProfiles.name, like), ilike(packageProfiles.dimensions, like), ilike(packageProfiles.notes, like)))
       .orderBy(asc(packageProfiles.name))
+      .limit(perKind),
+    db
+      .select({ id: batteryChemistries.id, name: batteryChemistries.name, notes: batteryChemistries.notes })
+      .from(batteryChemistries)
+      .where(or(ilike(batteryChemistries.name, like), ilike(batteryChemistries.notes, like)))
+      .orderBy(asc(batteryChemistries.name))
       .limit(perKind),
     db
       .select({
@@ -204,6 +211,12 @@ export async function searchLab(db: AppDatabase, rawQuery: string, perKind = 6):
       title: category.name,
       detail: category.description,
       href: `/catalog?category=${category.id}`,
+    })),
+    ...chemistries.map((chemistry) => ({
+      kind: "Chemistry",
+      title: chemistry.name,
+      detail: chemistry.notes,
+      href: `/chemistries/${chemistry.id}`,
     })),
     ...packages.map((profile) => ({
       kind: profile.kind === "battery" ? "Battery package" : "Package",

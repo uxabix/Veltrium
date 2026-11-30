@@ -9,6 +9,7 @@ const links = [
   { href: "/finder", label: "Finder" },
   { href: "/packages", label: "Packages" },
   { href: "/battery-packages", label: "Battery packages" },
+  { href: "/chemistries", label: "Chemistries" },
   { href: "/inventory", label: "Inventory" },
   { href: "/batteries", label: "Battery lab" },
   { href: "/instruments", label: "Instruments" },

@@ -5,8 +5,10 @@ import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
 import { listLocations, locationPath } from "@/server/inventory";
+import { listChemistries } from "@/server/chemistries";
 import { listPackageProfiles } from "@/server/packages";
 import { modelAttributesAction, saveCellAction, saveModelAction } from "./actions";
+import { ChemistrySuggest } from "@/components/chemistry-suggest";
 import { PackageSuggest } from "@/components/package-suggest";
 import { Expandable } from "@/components/expandable";
 import { ParameterField } from "@/components/parameter-field";
@@ -20,16 +22,18 @@ export default async function BatteriesPage({
   searchParams: Record<string, string | string[] | undefined>;
 }) {
   const db = await getDb();
-  const [models, cells, locations, definitions, packs, batteryPackages] = await Promise.all([
+  const [models, cells, locations, definitions, packs, batteryPackages, chemistries] = await Promise.all([
     listBatteryModels(db),
     listBatteriesWithLatest(db),
     listLocations(db),
     listAttributeDefinitions(db, "battery_model"),
     listPacks(db),
     listPackageProfiles(db, "battery"),
+    listChemistries(db),
   ]);
   const attributeRows = await Promise.all(models.map(async (model) => [model.id, await listModelAttributes(db, model.id)] as const));
   const attributes = new Map(attributeRows);
+  const chemistryChoices = chemistries.map((chemistry) => ({ name: chemistry.name, notes: chemistry.notes }));
   const packageChoices = batteryPackages.map((profile) => ({
     name: profile.name,
     dimensions: profile.dimensions,
@@ -199,7 +203,13 @@ export default async function BatteriesPage({
               <div>
                 <p className="font-medium">{model.manufacturer} {model.model}</p>
                 <p className="font-mono text-xs text-muted">
-                  {model.chemistry || "chemistry unset"} · {model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V (max {model.maxChargeVoltageV ?? "—"} V) · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
+                  {(() => {
+                    const chemistry = chemistries.find((item) => item.name.toLowerCase() === model.chemistry.trim().toLowerCase());
+                    return chemistry ? (
+                      <Link href={`/chemistries/${chemistry.id}`} className="underline" title={chemistry.notes}>{chemistry.name}</Link>
+                    ) : (model.chemistry || "chemistry unset");
+                  })()}
+                  {" · "}{model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V (max {model.maxChargeVoltageV ?? "—"} V) · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
                 </p>
                 {model.notes ? <p className="mt-1 text-sm">{model.notes}</p> : null}
                 <ul className="mt-2 flex flex-wrap gap-2">
@@ -227,7 +237,7 @@ export default async function BatteriesPage({
               <input type="hidden" name="version" value={model.version} />
               <Field label="Manufacturer"><TextInput name="manufacturer" defaultValue={model.manufacturer} /></Field>
               <Field label="Model"><TextInput name="model" defaultValue={model.model} required /></Field>
-              <Field label="Chemistry"><TextInput name="chemistry" defaultValue={model.chemistry} /></Field>
+              <div className="md:col-span-4"><ChemistrySuggest defaultValue={model.chemistry} chemistries={chemistryChoices} /></div>
               <div className="md:col-span-4"><PackageSuggest name="formFactor" defaultValue={model.formFactor} packages={packageChoices} label="Form factor" /></div>
               <ParameterField unit="V" label="voltage"><Field label="Nominal V"><TextInput name="nominalVoltageV" defaultValue={model.nominalVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
               <ParameterField unit="V" label="voltage"><Field label="Max charge V"><TextInput name="maxChargeVoltageV" defaultValue={model.maxChargeVoltageV ?? ""} inputMode="decimal" className="font-mono" /></Field></ParameterField>
@@ -281,7 +291,7 @@ export default async function BatteriesPage({
           <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a model</h2>
           <Field label="Manufacturer"><TextInput name="manufacturer" /></Field>
           <Field label="Model"><TextInput name="model" required /></Field>
-          <Field label="Chemistry"><TextInput name="chemistry" placeholder="NMC, LiFePO4, NiMH" /></Field>
+          <div className="md:col-span-3"><ChemistrySuggest chemistries={chemistryChoices} /></div>
           <div className="md:col-span-3"><PackageSuggest name="formFactor" packages={packageChoices} label="Form factor" /></div>
           <ParameterField unit="V" label="voltage"><Field label="Nominal voltage (V)"><TextInput name="nominalVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>
           <ParameterField unit="V" label="voltage"><Field label="Max charging voltage (V)"><TextInput name="maxChargeVoltageV" inputMode="decimal" className="font-mono" /></Field></ParameterField>

@@ -7,6 +7,7 @@ import { categoryPath } from "@/server/catalog";
 import { BATTERY_FIELDS } from "@/lib/battery-fields";
 import { findComponents } from "@/server/finder";
 import { parseFinderRequest } from "@/server/finder-export";
+import { listChemistries } from "@/server/chemistries";
 import { listPackageProfiles } from "@/server/packages";
 import { FinderCriteria } from "@/components/finder-criteria";
 
@@ -32,10 +33,11 @@ export default async function FinderPage({
   const sort = request.query.sort;
   const stock = request.query.stock;
   const db = await getDb();
-  const [result, packageProfiles, batteryPackageProfiles] = await Promise.all([
+  const [result, packageProfiles, batteryPackageProfiles, chemistries] = await Promise.all([
     findComponents(db, request.query),
     listPackageProfiles(db, "component"),
     listPackageProfiles(db, "battery"),
+    listChemistries(db),
   ]);
 
   const params = new URLSearchParams();
@@ -136,10 +138,12 @@ export default async function FinderPage({
             options: definition.options.map((option) => ({ id: option.id, value: option.value })),
           }))}
           batteryPackages={batteryPackageProfiles.map((profile) => profile.name)}
+          chemistries={chemistries.map((chemistry) => chemistry.name)}
           initialBatteryModels={request.query.includeBatteryModels}
           initialBatteryCells={request.query.includeBatteryCells}
           initialTypeIds={categoryIds}
           initialPackages={request.query.packageNames}
+          initialChemistries={request.query.chemistryNames}
           constraints={constraints}
         />
         {result.columns.length > 0 ? (

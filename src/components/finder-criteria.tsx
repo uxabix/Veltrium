@@ -52,8 +52,10 @@ export function FinderCriteria({
   packages,
   batteryPackages,
   batteryDefinitions,
+  chemistries,
   initialTypeIds,
   initialPackages,
+  initialChemistries,
   initialBatteryModels,
   initialBatteryCells,
   constraints,
@@ -63,8 +65,10 @@ export function FinderCriteria({
   packages: string[];
   batteryPackages: string[];
   batteryDefinitions: Definition[];
+  chemistries: string[];
   initialTypeIds: number[];
   initialPackages: string[];
+  initialChemistries: string[];
   initialBatteryModels: boolean;
   initialBatteryCells: boolean;
   constraints: Constraint[];
@@ -73,6 +77,7 @@ export function FinderCriteria({
   const [batteryModelsOn, setBatteryModelsOn] = useState(initialBatteryModels);
   const [batteryCellsOn, setBatteryCellsOn] = useState(initialBatteryCells);
   const [pickedPackages, setPickedPackages] = useState(initialPackages);
+  const [pickedChemistries, setPickedChemistries] = useState(initialChemistries);
   const allowed = useMemo(() => {
     const ids = new Set<number>();
     for (const id of selected) for (const descendant of descendants(categories, id)) ids.add(descendant);
@@ -87,7 +92,7 @@ export function FinderCriteria({
     groups.set(title, bucket);
   }
   const batteriesOn = batteryModelsOn || batteryCellsOn;
-  if (batteriesOn) groups.set("Batteries", [...BATTERY_FIELDS, ...batteryDefinitions]);
+  if (batteriesOn) groups.set("Batteries", [...BATTERY_FIELDS.filter((field) => field.code !== "chemistry" && field.code !== "form_factor"), ...batteryDefinitions]);
 
   function toggle(id: number) {
     setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
@@ -95,6 +100,12 @@ export function FinderCriteria({
 
   function togglePackage(name: string) {
     setPickedPackages((current) => current.some((item) => item.toLowerCase() === name.toLowerCase())
+      ? current.filter((item) => item.toLowerCase() !== name.toLowerCase())
+      : [...current, name]);
+  }
+
+  function toggleChemistry(name: string) {
+    setPickedChemistries((current) => current.some((item) => item.toLowerCase() === name.toLowerCase())
       ? current.filter((item) => item.toLowerCase() !== name.toLowerCase())
       : [...current, name]);
   }
@@ -134,7 +145,7 @@ export function FinderCriteria({
       <details open className="border-t border-line pt-3">
         <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
           Packages
-          <span className="ml-2 font-normal">{pickedPackages.length} selected</span>
+          <span className="ml-2 font-normal">{packages.filter((name) => pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())).length} selected</span>
         </summary>
         <p className="mb-2 text-xs text-muted">Tick one or more footprints. A part matches if its package is one of them.</p>
         <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
@@ -150,20 +161,54 @@ export function FinderCriteria({
               {name}
             </label>
           ))}
-          {batteriesOn ? batteryPackages.filter((name) => !packages.some((item) => item.toLowerCase() === name.toLowerCase())).map((name) => (
-            <label key={`cell-${name}`} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                name="pkg"
-                value={name}
-                checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
-                onChange={() => togglePackage(name)}
-              />
-              {name}
-            </label>
-          )) : null}
         </div>
       </details>
+      {batteriesOn ? (
+        <details open className="border-t border-line pt-3">
+          <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+            Form factors
+            <span className="ml-2 font-normal">{batteryPackages.filter((name) => pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())).length} selected</span>
+          </summary>
+          <p className="mb-2 text-xs text-muted">Tick one or more cell formats. A battery matches when its form factor is one of them.</p>
+          <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+            {batteryPackages.map((name) => (
+              <label key={`cell-${name}`} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="pkg"
+                  value={name}
+                  checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
+                  onChange={() => togglePackage(name)}
+                />
+                {name}
+              </label>
+            ))}
+          </div>
+        </details>
+      ) : null}
+      {batteriesOn ? (
+        <details open className="border-t border-line pt-3">
+          <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+            Chemistries
+            <span className="ml-2 font-normal">{pickedChemistries.length} selected</span>
+          </summary>
+          <p className="mb-2 text-xs text-muted">Tick one or more chemistries. A battery matches when its chemistry is one of them.</p>
+          <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+            {chemistries.map((name) => (
+              <label key={name} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="chem"
+                  value={name}
+                  checked={pickedChemistries.some((item) => item.toLowerCase() === name.toLowerCase())}
+                  onChange={() => toggleChemistry(name)}
+                />
+                {name}
+              </label>
+            ))}
+          </div>
+        </details>
+      ) : null}
       <details open className="border-t border-line pt-3">
         <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
           Rating limits

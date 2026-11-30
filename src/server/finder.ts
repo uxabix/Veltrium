@@ -36,6 +36,7 @@ export type FinderQuery = {
   manufacturer: string;
   packageText: string;
   packageNames: string[];
+  chemistryNames: string[];
   stock: "any" | "in" | "out";
   includeArchived: boolean;
   includeBatteryModels: boolean;
@@ -215,6 +216,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
       const modelMatchesText = !needle || hay.includes(needle);
       if (manufacturerNeedle && !model.manufacturer.toLowerCase().includes(manufacturerNeedle)) continue;
       if (query.packageNames.length > 0 && !query.packageNames.some((name) => name.trim().toLowerCase() === model.formFactor.trim().toLowerCase())) continue;
+      if (query.chemistryNames.length > 0 && !query.chemistryNames.some((name) => name.trim().toLowerCase() === model.chemistry.trim().toLowerCase())) continue;
       const stored = batteryStoredValues(model, valuesByModel.get(model.id) ?? []);
       if (!matchesConstraints(batteryConstraints, stored, batteryDefinitionById)) continue;
       const specs: Record<number, string> = {};
