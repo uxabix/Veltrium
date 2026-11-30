@@ -24,12 +24,11 @@ export default async function PackagesPage({
     <PackageLibrary
       kind="component"
       title="Packages"
-      lede="Component footprints. Edit the size, comment, and reference images, or add a package that is not in the list."
+      lede="Component footprints. Open one to see its picture, size, and the parts that use it."
       returnTo={returnTo}
       query={queryText}
       notice={read("notice")}
       error={read("error")}
-      editId={read("edit")}
       profiles={profiles}
     />
   );

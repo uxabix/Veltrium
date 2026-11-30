@@ -1,10 +1,9 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { EmptyState, Field, Notice, PageHeader, TextInput } from "@/components/ui";
-import { Expandable } from "@/components/expandable";
 import { SubmitButton } from "@/components/submit-button";
 import { listInstrumentsDetailed } from "@/server/batteries";
-import { createInstrumentAction, deleteInstrumentAction, updateInstrumentAction } from "../batteries/actions";
+import { createInstrumentAction } from "../batteries/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -45,34 +44,20 @@ export default async function InstrumentsPage({
         <ul className="grid gap-2">
           {instruments.map((instrument) => (
             <li key={instrument.id} className="border border-line bg-panel">
-              <Expandable
-                initiallyOpen={read("edit") === String(instrument.id)}
-                summary={
-                  <span className="flex items-center gap-3">
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-medium">{instrument.name}</span>
-                      <span className="block truncate text-xs text-muted">{instrument.notes || "No notes"}</span>
-                    </span>
-                    <span className="font-mono text-xs text-muted">{instrument.testCount} tests</span>
-                  </span>
-                }
-              >
-                <form action={updateInstrumentAction} className="grid gap-2 md:grid-cols-[1fr_1.4fr_auto]">
-                    <input type="hidden" name="id" value={instrument.id} />
-                    <Field label="Name"><TextInput name="name" defaultValue={instrument.name} required /></Field>
-                    <Field label="Notes"><TextInput name="notes" defaultValue={instrument.notes} /></Field>
-                    <div className="flex items-end"><SubmitButton tone="quiet">Save</SubmitButton></div>
-                  </form>
-                  {instrument.testCount > 0 ? (
-                    <p className="text-xs text-muted">Recorded on {instrument.testCount} tests, so this instrument stays in the history and cannot be deleted.</p>
-                  ) : (
-                    <form action={deleteInstrumentAction} className="flex flex-wrap items-center gap-2 border-t border-line pt-3 text-sm">
-                      <input type="hidden" name="id" value={instrument.id} />
-                      <label className="flex items-center gap-1"><input type="checkbox" name="confirm" value="yes" /> Confirm delete</label>
-                      <SubmitButton tone="danger">Delete instrument</SubmitButton>
-                    </form>
-                  )}
-              </Expandable>
+              <Link href={`/instruments/${instrument.id}`} className="flex items-center gap-3 px-3 py-2 hover:bg-paper">
+                {instrument.images[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={instrument.images[0].url} alt="" className="h-10 w-10 border border-line bg-white object-contain" />
+                ) : (
+                  <span className="h-10 w-10 shrink-0 border border-dashed border-line" />
+                )}
+                <span className="min-w-0 flex-1">
+                  <span className="block font-medium">{instrument.name}</span>
+                  <span className="block truncate text-xs text-muted">{instrument.notes || "No notes"}</span>
+                </span>
+                <span className="font-mono text-xs text-muted">{instrument.testCount} tests</span>
+                <span className="text-xs text-muted">View</span>
+              </Link>
             </li>
           ))}
         </ul>
@@ -82,6 +67,8 @@ export default async function InstrumentsPage({
         <input type="hidden" name="returnTo" value="/instruments" />
         <Field label="Name"><TextInput name="name" required placeholder="YR1035+" /></Field>
         <Field label="Notes"><TextInput name="notes" placeholder="4-wire milliohm meter" /></Field>
+        <Field label="Image URL"><TextInput name="imageUrl" type="url" placeholder="https://" /></Field>
+        <Field label="Image caption"><TextInput name="imageCaption" placeholder="Front panel" /></Field>
         <div className="flex items-end"><SubmitButton>Add instrument</SubmitButton></div>
       </form>
     </div>

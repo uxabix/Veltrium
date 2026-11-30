@@ -224,6 +224,14 @@ export const testInstruments = pgTable("test_instruments", {
   createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
 });
 
+export const instrumentImages = pgTable("instrument_images", {
+  id: bigint("id", { mode: "number" }).generatedAlwaysAsIdentity().primaryKey(),
+  instrumentId: bigint("instrument_id", { mode: "number" }).notNull(),
+  url: text("url").notNull(),
+  caption: text("caption").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+});
+
 export const batteryTestInstruments = pgTable("battery_test_instruments", {
   testId: bigint("test_id", { mode: "number" }).notNull(),
   instrumentId: bigint("instrument_id", { mode: "number" }).notNull(),

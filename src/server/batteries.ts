@@ -10,6 +10,7 @@ import {
   batteryTests,
   storageLocations,
   testInstruments,
+  instrumentImages,
   batteryTestInstruments,
 } from "@/db/schema";
 import { AppError, ConflictError } from "./errors";
@@ -168,6 +169,7 @@ export async function getBattery(db: AppDatabase, id: number) {
     ? await db
         .select({
           testId: batteryTestInstruments.testId,
+          instrumentId: testInstruments.id,
           name: testInstruments.name,
         })
         .from(batteryTestInstruments)
@@ -175,18 +177,35 @@ export async function getBattery(db: AppDatabase, id: number) {
         .where(inArray(batteryTestInstruments.testId, tests.map((test) => test.id)))
         .orderBy(asc(testInstruments.name))
     : [];
+  const instrumentIds = [...new Set(links.map((link) => link.instrumentId))];
+  const pictures = instrumentIds.length
+    ? await db.select().from(instrumentImages).where(inArray(instrumentImages.instrumentId, instrumentIds)).orderBy(asc(instrumentImages.id))
+    : [];
+  const thumbByInstrument = new Map<number, string>();
+  for (const picture of pictures) {
+    if (!thumbByInstrument.has(picture.instrumentId)) thumbByInstrument.set(picture.instrumentId, picture.url);
+  }
   return {
     ...battery,
     tests: tests.map((test) => ({
       ...test,
-      instruments: links.filter((link) => link.testId === test.id).map((link) => link.name),
+      instruments: links.filter((link) => link.testId === test.id).map((link) => ({
+        name: link.name,
+        imageUrl: thumbByInstrument.get(link.instrumentId) ?? null,
+      })),
     })),
     photos,
   };
 }
 
 export async function listInstruments(db: AppDatabase) {
-  return db.select().from(testInstruments).orderBy(asc(testInstruments.name));
+  const instruments = await db.select().from(testInstruments).orderBy(asc(testInstruments.name));
+  if (instruments.length === 0) return [];
+  const images = await db.select().from(instrumentImages).orderBy(asc(instrumentImages.id));
+  return instruments.map((instrument) => ({
+    ...instrument,
+    images: images.filter((image) => image.instrumentId === instrument.id),
+  }));
 }
 
 export async function listInstrumentsDetailed(db: AppDatabase) {
@@ -200,6 +219,24 @@ export async function listInstrumentsDetailed(db: AppDatabase) {
     .groupBy(batteryTestInstruments.instrumentId);
   const byId = new Map(counts.map((row) => [row.instrumentId, Number(row.tests)]));
   return instruments.map((instrument) => ({ ...instrument, testCount: byId.get(instrument.id) ?? 0 }));
+}
+
+export async function listInstrumentActivity(db: AppDatabase, instrumentId: number) {
+  return db
+    .select({
+      testId: batteryTests.id,
+      testedAt: batteryTests.testedAt,
+      kind: batteryTests.kind,
+      voided: batteryTests.voided,
+      batteryId: batteries.id,
+      code: batteries.code,
+    })
+    .from(batteryTestInstruments)
+    .innerJoin(batteryTests, eq(batteryTests.id, batteryTestInstruments.testId))
+    .innerJoin(batteries, eq(batteries.id, batteryTests.batteryId))
+    .where(eq(batteryTestInstruments.instrumentId, instrumentId))
+    .orderBy(desc(batteryTests.testedAt))
+    .limit(12);
 }
 
 export async function updateInstrument(db: AppDatabase, id: number, name: string, notes: string) {
@@ -226,16 +263,35 @@ export async function deleteInstrument(db: AppDatabase, id: number) {
   if (Number(usage?.tests ?? 0) > 0) {
     throw new AppError("This instrument is recorded on battery tests, so it cannot be deleted. The test history keeps it.");
   }
-  await db.delete(testInstruments).where(eq(testInstruments.id, id));
+  await db.transaction(async (tx) => {
+    await tx.delete(instrumentImages).where(eq(instrumentImages.instrumentId, id));
+    await tx.delete(testInstruments).where(eq(testInstruments.id, id));
+  });
 }
 
-export async function createInstrument(db: AppDatabase, name: string, notes: string) {
+export async function addInstrumentImage(db: AppDatabase, instrumentId: number, url: string, caption: string) {
+  const trimmed = url.trim();
+  if (!trimmed) return;
+  if (!/^https?:\/\//i.test(trimmed)) throw new AppError("Instrument image URLs must start with http:// or https://.");
+  const [instrument] = await db.select().from(testInstruments).where(eq(testInstruments.id, instrumentId));
+  if (!instrument) throw new AppError("That instrument no longer exists.");
+  await db.insert(instrumentImages).values({ instrumentId, url: trimmed, caption: caption.trim() });
+}
+
+export async function removeInstrumentImage(db: AppDatabase, imageId: number) {
+  const removed = await db.delete(instrumentImages).where(eq(instrumentImages.id, imageId)).returning();
+  if (removed.length === 0) throw new AppError("That image no longer exists.");
+}
+
+export async function createInstrument(db: AppDatabase, name: string, notes: string, imageUrl = "", imageCaption = "") {
   const trimmed = name.trim();
   if (!trimmed) throw new AppError("Enter an instrument name.");
   const [existing] = await db.select().from(testInstruments).where(eq(testInstruments.name, trimmed));
   if (existing) return existing;
   const created = await db.insert(testInstruments).values({ name: trimmed, notes: notes.trim() }).returning();
-  return created[0];
+  const instrument = created[0];
+  if (instrument && imageUrl.trim()) await addInstrumentImage(db, instrument.id, imageUrl, imageCaption);
+  return instrument;
 }
 
 export async function addBatteryPhoto(db: AppDatabase, batteryId: number, url: string, caption: string) {

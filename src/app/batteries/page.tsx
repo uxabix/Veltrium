@@ -8,6 +8,7 @@ import { listLocations, locationPath } from "@/server/inventory";
 import { listPackageProfiles } from "@/server/packages";
 import { modelAttributesAction, saveCellAction, saveModelAction } from "./actions";
 import { PackageSuggest } from "@/components/package-suggest";
+import { Expandable } from "@/components/expandable";
 import { ParameterField } from "@/components/parameter-field";
 import { specTone } from "@/lib/spec-color";
 
@@ -186,17 +187,44 @@ export default async function BatteriesPage({
 
       <section className="grid gap-4">
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted">Models</h2>
-        {models.map((model) => (
-          <div id={`model-${model.id}`} key={model.id} className="grid gap-3 border border-line bg-panel p-4">
-            <form action={saveModelAction} className="grid gap-3 md:grid-cols-4">
-              <input type="hidden" name="id" value={model.id} />
-              <input type="hidden" name="version" value={model.version} />
-              <div className="md:col-span-4 flex flex-wrap items-baseline justify-between gap-2">
+        {models.map((model) => {
+          const picture = batteryPackages.find((profile) => profile.name.toLowerCase() === model.formFactor.trim().toLowerCase())?.images[0];
+          return (
+          <div id={`model-${model.id}`} key={model.id} className="border border-line bg-panel">
+            <div className="flex gap-3 p-4">
+              {picture ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={picture.url} alt="" className="h-16 w-16 border border-line bg-white object-contain" />
+              ) : null}
+              <div>
                 <p className="font-medium">{model.manufacturer} {model.model}</p>
                 <p className="font-mono text-xs text-muted">
                   {model.chemistry || "chemistry unset"} · {model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V (max {model.maxChargeVoltageV ?? "—"} V) · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
                 </p>
+                {model.notes ? <p className="mt-1 text-sm">{model.notes}</p> : null}
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {definitions.flatMap((definition) => {
+                    const current = attributes.get(model.id)?.find((value) => value.definitionId === definition.id);
+                    const text = definition.dataType === "number"
+                      ? [current?.valueNumber, definition.unit].filter(Boolean).join(" ")
+                      : definition.dataType === "boolean"
+                        ? current?.valueBoolean === true ? "Yes" : current?.valueBoolean === false ? "No" : ""
+                        : current?.valueText ?? "";
+                    if (!text) return [];
+                    return [(
+                      <li key={definition.id} className={`px-2 py-1 text-xs ${specTone(definition).chip}`}>
+                        <span className="opacity-70">{definition.label}</span> <span className="font-mono">{text}</span>
+                      </li>
+                    )];
+                  })}
+                </ul>
               </div>
+            </div>
+            <Expandable closedLabel="Edit" openLabel="Close editor" summary={<span className="text-sm font-medium">Edit this model</span>}>
+            <div className="grid gap-3">
+            <form action={saveModelAction} className="grid gap-3 md:grid-cols-4">
+              <input type="hidden" name="id" value={model.id} />
+              <input type="hidden" name="version" value={model.version} />
               <Field label="Manufacturer"><TextInput name="manufacturer" defaultValue={model.manufacturer} /></Field>
               <Field label="Model"><TextInput name="model" defaultValue={model.model} required /></Field>
               <Field label="Chemistry"><TextInput name="chemistry" defaultValue={model.chemistry} /></Field>
@@ -243,8 +271,11 @@ export default async function BatteriesPage({
                 <div className="flex items-end"><SubmitButton tone="quiet">Save extra specs</SubmitButton></div>
               </form>
             ) : null}
+            </div>
+            </Expandable>
           </div>
-        ))}
+          );
+        })}
 
         <form action={saveModelAction} className="grid gap-3 border border-line bg-panel p-4 md:grid-cols-3">
           <h2 className="md:col-span-3 text-sm font-semibold uppercase tracking-wide text-muted">Add a model</h2>

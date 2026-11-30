@@ -6,7 +6,7 @@ Cursor Cloud Agent Apps is the deployment target. Cursor hosts the web process, 
 
 ## Modules
 
-- Catalog (`src/server/catalog.ts`, `/catalog`) owns categories, component models, specification definitions, and specification search. It does not change quantities.
+- Catalog (`src/server/catalog.ts`, `/catalog`) owns categories, component models, and specification definitions. It does not change quantities. The navigation search is documented in `docs/search.md`.
 - Inventory (`src/server/inventory.ts`, `/inventory`) owns locations, quantity lots, individual items, and the movement ledger.
 - Battery lab (`src/server/batteries.ts`, `/batteries`) owns battery models, individual cells, and append-only tests.
 - Projects (`src/server/projects.ts`, `/projects`) owns projects, BOM lines, reservations, and consumption. Consumption goes through the inventory movement ledger. Optional BOM lines do not limit the assembly count. Reference designators, value, and footprint are stored so a later KiCad import can fill them without a new stock model.

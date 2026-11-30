@@ -6,8 +6,11 @@ import { Field, Notice, PageHeader, SelectInput, TextArea, TextInput, levelClass
 import { SubmitButton } from "@/components/submit-button";
 import { categoryPath, getComponent, listAttributeDefinitions, listCategories } from "@/server/catalog";
 import { listStockForComponent } from "@/server/inventory";
-import { listPackageProfiles } from "@/server/packages";
+import { specTone } from "@/lib/spec-color";
+import { specPlacement } from "@/lib/spec-groups";
+import { Expandable } from "@/components/expandable";
 import { deleteComponentAction, updateComponentAction } from "../actions";
+import { listPackageProfiles } from "@/server/packages";
 
 export const dynamic = "force-dynamic";
 
@@ -95,6 +98,34 @@ export default async function ComponentPage({
         )}
       </section>
 
+      <section className="border border-line bg-panel p-4">
+        <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">Specifications</h2>
+        {component.description ? <p className="mb-3 whitespace-pre-wrap text-sm">{component.description}</p> : null}
+        {component.notes ? <p className="mb-3 whitespace-pre-wrap text-sm text-muted">{component.notes}</p> : null}
+        {component.values.length === 0 ? <p className="text-sm text-muted">No specifications recorded yet.</p> : (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {component.values
+              .map((value) => {
+                const text = value.dataType === "number"
+                  ? [value.valueNumber, value.unit].filter(Boolean).join(" ")
+                  : value.dataType === "boolean"
+                    ? value.valueBoolean === true ? "Yes" : value.valueBoolean === false ? "No" : ""
+                    : value.valueText ?? "";
+                return { ...value, text, place: specPlacement(value) };
+              })
+              .filter((value) => value.text)
+              .sort((a, b) => a.place.sort - b.place.sort || a.label.localeCompare(b.label))
+              .map((value) => (
+                <li key={value.id} className={`px-3 py-2 text-sm ${specTone(value).chip}`}>
+                  <span className="block text-xs uppercase tracking-wide opacity-70">{value.label}</span>
+                  <span className="font-mono">{value.text}</span>
+                </li>
+              ))}
+          </ul>
+        )}
+      </section>
+
+      <Expandable initiallyOpen={Boolean(error)} closedLabel="Edit" openLabel="Close editor" summary={<span className="text-sm font-medium">Edit this part</span>}>
       <form action={updateComponentAction} className="grid gap-4">
         <input type="hidden" name="id" value={component.id} />
         <input type="hidden" name="version" value={component.version} />
@@ -158,7 +189,7 @@ export default async function ComponentPage({
         </div>
       </form>
 
-      <form action={deleteComponentAction} className="flex flex-wrap items-center justify-between gap-3 border border-danger/30 bg-panel p-4">
+      <form action={deleteComponentAction} className="flex flex-wrap items-center justify-between gap-3 border border-danger/30 bg-white p-4">
         <input type="hidden" name="id" value={component.id} />
         <div>
           <p className="text-sm font-medium text-danger">Delete component</p>
@@ -172,6 +203,7 @@ export default async function ComponentPage({
           <SubmitButton tone="danger">Delete</SubmitButton>
         </div>
       </form>
+      </Expandable>
     </div>
   );
 }

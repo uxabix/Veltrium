@@ -5,14 +5,16 @@ import { getDb } from "@/db/client";
 import { failureMessage, isNextRedirect } from "@/server/action";
 import {
   addBatteryPhoto,
+  addInstrumentImage,
   createInstrument,
+  deleteInstrument,
   recordBatteryTest,
   removeBatteryPhoto,
+  removeInstrumentImage,
   saveBattery,
   saveBatteryModel,
   saveBatteryModelAttributes,
   setBaselineTest,
-  deleteInstrument,
   updateInstrument,
   voidBatteryTest,
 } from "@/server/batteries";
@@ -66,11 +68,40 @@ export async function recordTestAction(formData: FormData) {
 export async function createInstrumentAction(formData: FormData) {
   const returnTo = String(formData.get("returnTo") || "/batteries");
   try {
-    await createInstrument(await getDb(), String(formData.get("name") || ""), String(formData.get("notes") || ""));
+    await createInstrument(
+      await getDb(),
+      String(formData.get("name") || ""),
+      String(formData.get("notes") || ""),
+      String(formData.get("imageUrl") || ""),
+      String(formData.get("imageCaption") || ""),
+    );
     redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}notice=Instrument+saved`);
   } catch (error) {
     if (isNextRedirect(error)) throw error;
     redirect(`${returnTo}${returnTo.includes("?") ? "&" : "?"}error=${encodeURIComponent(failureMessage(error))}`);
+  }
+}
+
+export async function addInstrumentImageAction(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  try {
+    await addInstrumentImage(await getDb(), Number(id), String(formData.get("imageUrl") || ""), String(formData.get("imageCaption") || ""));
+    redirect(`/instruments/${id}?notice=Image+saved`);
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`/instruments/${id}?error=${encodeURIComponent(failureMessage(error))}`);
+  }
+}
+
+export async function removeInstrumentImageAction(formData: FormData) {
+  const id = String(formData.get("id") || "");
+  try {
+    if (formData.get("confirm") !== "yes") throw new AppError("Confirm the checkbox before removing an image.");
+    await removeInstrumentImage(await getDb(), Number(formData.get("imageId")));
+    redirect(`/instruments/${id}?notice=Image+removed`);
+  } catch (error) {
+    if (isNextRedirect(error)) throw error;
+    redirect(`/instruments/${id}?error=${encodeURIComponent(failureMessage(error))}`);
   }
 }
 
@@ -82,10 +113,10 @@ export async function updateInstrumentAction(formData: FormData) {
       String(formData.get("name") || ""),
       String(formData.get("notes") || ""),
     );
-    redirect("/instruments?notice=Instrument+saved");
+    redirect(`/instruments/${formData.get("id")}?notice=Instrument+saved`);
   } catch (error) {
     if (isNextRedirect(error)) throw error;
-    redirect(`/instruments?edit=${encodeURIComponent(String(formData.get("id") || ""))}&error=${encodeURIComponent(failureMessage(error))}`);
+    redirect(`/instruments/${formData.get("id")}?edit=1&error=${encodeURIComponent(failureMessage(error))}`);
   }
 }
 
@@ -97,7 +128,7 @@ export async function deleteInstrumentAction(formData: FormData) {
     redirect("/instruments?notice=Instrument+deleted");
   } catch (error) {
     if (isNextRedirect(error)) throw error;
-    redirect(`/instruments?edit=${encodeURIComponent(id)}&error=${encodeURIComponent(failureMessage(error))}`);
+    redirect(`/instruments/${id}?edit=1&error=${encodeURIComponent(failureMessage(error))}`);
   }
 }
 

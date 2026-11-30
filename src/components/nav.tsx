@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { GlobalSearch } from "@/components/global-search";
 
 const links = [
   { href: "/catalog", label: "Catalog" },
+  { href: "/finder", label: "Finder" },
   { href: "/packages", label: "Packages" },
   { href: "/battery-packages", label: "Battery packages" },
   { href: "/inventory", label: "Inventory" },
@@ -17,7 +19,9 @@ const links = [
 export function Nav() {
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto border-b border-line bg-panel px-3 py-2 md:w-52 md:flex-col md:border-b-0 md:border-r md:py-4">
+    <nav className="border-b border-line bg-panel md:w-56 md:border-b-0 md:border-r">
+      <GlobalSearch />
+      <div className="flex gap-1 overflow-x-auto px-3 py-2 md:flex-col md:overflow-visible md:py-3">
       {links.map((link) => {
         const active =
           link.href === "/batteries"
@@ -33,6 +37,7 @@ export function Nav() {
           </Link>
         );
       })}
+      </div>
     </nav>
   );
 }

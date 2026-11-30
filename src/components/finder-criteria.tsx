@@ -1,0 +1,235 @@
+"use client";
+
+import { useMemo, useState, type ReactNode } from "react";
+import { Field, SelectInput, TextInput } from "@/components/ui";
+import { specTone } from "@/lib/spec-color";
+import { BATTERY_FIELDS } from "@/lib/battery-fields";
+
+type Category = { id: number; parentId: number | null; path: string };
+type Option = { id: number; value: string };
+type Definition = {
+  id: number;
+  code: string;
+  label: string;
+  unit: string | null;
+  dataType: string;
+  categoryId: number | null;
+  options: Option[];
+};
+type Constraint = { definitionId: number; min: string; max: string; text: string; enumValue: string; boolValue: string };
+
+function descendants(categories: Category[], rootId: number) {
+  const result = [rootId];
+  const queue = [rootId];
+  const seen = new Set([rootId]);
+  while (queue.length > 0) {
+    const parent = queue.shift();
+    for (const category of categories) {
+      if (category.parentId === parent && !seen.has(category.id)) {
+        seen.add(category.id);
+        result.push(category.id);
+        queue.push(category.id);
+      }
+    }
+  }
+  return result;
+}
+
+function RatingCard({ title, tone, children }: { title: string; tone: string; children: ReactNode }) {
+  return (
+    <div className={`flex h-full flex-col gap-2 border p-2 ${tone}`}>
+      <p className="line-clamp-2 min-h-10 text-xs font-medium uppercase leading-5 tracking-wide" title={title}>
+        {title}
+      </p>
+      <div className="mt-auto">{children}</div>
+    </div>
+  );
+}
+
+export function FinderCriteria({
+  categories,
+  definitions,
+  packages,
+  batteryPackages,
+  batteryDefinitions,
+  initialTypeIds,
+  initialPackages,
+  initialBatteryModels,
+  initialBatteryCells,
+  constraints,
+}: {
+  categories: Category[];
+  definitions: Definition[];
+  packages: string[];
+  batteryPackages: string[];
+  batteryDefinitions: Definition[];
+  initialTypeIds: number[];
+  initialPackages: string[];
+  initialBatteryModels: boolean;
+  initialBatteryCells: boolean;
+  constraints: Constraint[];
+}) {
+  const [selected, setSelected] = useState(initialTypeIds);
+  const [batteryModelsOn, setBatteryModelsOn] = useState(initialBatteryModels);
+  const [batteryCellsOn, setBatteryCellsOn] = useState(initialBatteryCells);
+  const [pickedPackages, setPickedPackages] = useState(initialPackages);
+  const allowed = useMemo(() => {
+    const ids = new Set<number>();
+    for (const id of selected) for (const descendant of descendants(categories, id)) ids.add(descendant);
+    return ids;
+  }, [categories, selected]);
+  const visible = definitions.filter((definition) => definition.code !== "package" && selected.length > 0 && (definition.categoryId === null || allowed.has(definition.categoryId)));
+  const groups = new Map<string, Definition[]>();
+  for (const definition of visible) {
+    const title = definition.categoryId === null ? "Shared by every type" : categories.find((category) => category.id === definition.categoryId)?.path || "Type";
+    const bucket = groups.get(title) ?? [];
+    bucket.push(definition);
+    groups.set(title, bucket);
+  }
+  const batteriesOn = batteryModelsOn || batteryCellsOn;
+  if (batteriesOn) groups.set("Batteries", [...BATTERY_FIELDS, ...batteryDefinitions]);
+
+  function toggle(id: number) {
+    setSelected((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+  }
+
+  function togglePackage(name: string) {
+    setPickedPackages((current) => current.some((item) => item.toLowerCase() === name.toLowerCase())
+      ? current.filter((item) => item.toLowerCase() !== name.toLowerCase())
+      : [...current, name]);
+  }
+
+  return (
+    <>
+      <details open className="border-t border-line pt-3">
+        <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+          Types
+          <span className="ml-2 font-normal">{selected.length} selected</span>
+        </summary>
+        <div className="grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
+          {categories.map((category) => (
+            <label key={category.id} className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="type" value={category.id} checked={selected.includes(category.id)} onChange={() => toggle(category.id)} />
+              {category.path}
+            </label>
+          ))}
+        </div>
+      </details>
+      <details open className="border-t border-line pt-3">
+        <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+          Batteries
+          <span className="ml-2 font-normal">{Number(batteryModelsOn) + Number(batteryCellsOn)} selected</span>
+        </summary>
+        <div className="grid gap-1 sm:grid-cols-2">
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="battery" value="models" checked={batteryModelsOn} onChange={() => setBatteryModelsOn((value) => !value)} />
+            Battery models
+          </label>
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="battery" value="cells" checked={batteryCellsOn} onChange={() => setBatteryCellsOn((value) => !value)} />
+            Battery cells
+          </label>
+        </div>
+      </details>
+      <details open className="border-t border-line pt-3">
+        <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+          Packages
+          <span className="ml-2 font-normal">{pickedPackages.length} selected</span>
+        </summary>
+        <p className="mb-2 text-xs text-muted">Tick one or more footprints. A part matches if its package is one of them.</p>
+        <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+          {packages.map((name) => (
+            <label key={name} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="pkg"
+                value={name}
+                checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
+                onChange={() => togglePackage(name)}
+              />
+              {name}
+            </label>
+          ))}
+          {batteriesOn ? batteryPackages.filter((name) => !packages.some((item) => item.toLowerCase() === name.toLowerCase())).map((name) => (
+            <label key={`cell-${name}`} className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="pkg"
+                value={name}
+                checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
+                onChange={() => togglePackage(name)}
+              />
+              {name}
+            </label>
+          )) : null}
+        </div>
+      </details>
+      <details open className="border-t border-line pt-3">
+        <summary className="mb-2 cursor-pointer list-none text-xs font-medium uppercase tracking-wide text-muted [&::-webkit-details-marker]:hidden">
+          Rating limits
+        </summary>
+        {selected.length === 0 && !batteriesOn ? (
+          <p className="text-sm text-muted">Tick a component type. Its ratings appear here, each with a minimum and a maximum. Leave a side blank when that end of the range does not matter.</p>
+        ) : (
+          [...groups.entries()].map(([title, fields]) => (
+            <details key={title} open className="mb-3 border border-line bg-white">
+              <summary className="cursor-pointer list-none px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                {title}
+                <span className="ml-2 text-xs font-normal text-muted">{fields.length}</span>
+              </summary>
+              <div className="grid items-stretch gap-2 border-t border-line p-2 sm:grid-cols-2 xl:grid-cols-3">
+                {fields.map((definition) => {
+                  const constraint = constraints.find((item) => item.definitionId === definition.id);
+                  const label = `${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`;
+                  const tone = specTone(definition).card;
+                  if (definition.dataType === "number") {
+                    return (
+                      <RatingCard key={definition.id} title={label} tone={tone}>
+                        <div className="grid grid-cols-2 gap-2">
+                          <Field label="Min">
+                            <TextInput name={`min_${definition.id}`} defaultValue={constraint?.min ?? ""} inputMode="decimal" className="font-mono" placeholder="At least" />
+                          </Field>
+                          <Field label="Max">
+                            <TextInput name={`max_${definition.id}`} defaultValue={constraint?.max ?? ""} inputMode="decimal" className="font-mono" placeholder="At most" />
+                          </Field>
+                        </div>
+                      </RatingCard>
+                    );
+                  }
+                  if (definition.dataType === "boolean") {
+                    return (
+                      <RatingCard key={definition.id} title={label} tone={tone}>
+                        <SelectInput name={`bool_${definition.id}`} defaultValue={constraint?.boolValue ?? ""}>
+                          <option value="">Any</option>
+                          <option value="yes">Yes</option>
+                          <option value="no">No</option>
+                        </SelectInput>
+                      </RatingCard>
+                    );
+                  }
+                  if (definition.dataType === "enum") {
+                    return (
+                      <RatingCard key={definition.id} title={label} tone={tone}>
+                        <SelectInput name={`enum_${definition.id}`} defaultValue={constraint?.enumValue ?? ""}>
+                          <option value="">Any</option>
+                          {definition.options.map((option) => (
+                            <option key={option.id} value={option.value}>{option.value}</option>
+                          ))}
+                        </SelectInput>
+                      </RatingCard>
+                    );
+                  }
+                  return (
+                    <RatingCard key={definition.id} title={label} tone={tone}>
+                      <TextInput name={`text_${definition.id}`} defaultValue={constraint?.text ?? ""} placeholder="Contains…" />
+                    </RatingCard>
+                  );
+                })}
+              </div>
+            </details>
+          ))
+        )}
+      </details>
+    </>
+  );
+}

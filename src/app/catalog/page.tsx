@@ -65,7 +65,7 @@ export default async function CatalogPage({
         lede="Component models and the specifications you filter on. Quantities live in Inventory."
         actions={
           <div className="flex flex-wrap gap-2">
-            <Link href="/packages" className="rounded border border-line px-3 py-1.5 text-sm">Packages</Link>
+            <Link href="/finder" className="rounded border border-line px-3 py-1.5 text-sm">Parametric search</Link>
             <Link href="/catalog/new" className="rounded bg-accent px-3 py-1.5 text-sm text-white">Add component</Link>
           </div>
         }

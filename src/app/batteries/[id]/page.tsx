@@ -248,7 +248,19 @@ export default async function BatteryPage({
                     <td className="px-3 py-2">{test.kind.replaceAll("_", " ")}</td>
                     <td className="px-3 py-2 font-mono">{formatTestValue(test)}</td>
                     <td className="px-3 py-2 text-xs">
-                      {test.instruments.length > 0 ? test.instruments.join(", ") : test.equipment || "—"}
+                      {test.instruments.length > 0 ? (
+                        <span className="flex flex-col gap-1">
+                          {test.instruments.map((instrument) => (
+                            <span key={instrument.name} className="inline-flex items-center gap-1.5">
+                              {instrument.imageUrl ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={instrument.imageUrl} alt="" className="h-6 w-6 border border-line bg-white object-contain" />
+                              ) : null}
+                              {instrument.name}
+                            </span>
+                          ))}
+                        </span>
+                      ) : test.equipment || "—"}
                     </td>
                     <td className="px-3 py-2 text-xs">{cond || "—"}</td>
                     <td className="px-3 py-2 text-xs">
@@ -313,6 +325,10 @@ export default async function BatteryPage({
               {instruments.map((instrument) => (
                 <label key={instrument.id} className="flex items-center gap-2 text-sm">
                   <input type="checkbox" name="instrumentId" value={instrument.id} />
+                  {instrument.images[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={instrument.images[0].url} alt="" className="h-8 w-8 border border-line bg-white object-contain" />
+                  ) : null}
                   {instrument.name}
                 </label>
               ))}

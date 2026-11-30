@@ -22,6 +22,7 @@ export default async function HomePage() {
   const low = stock.filter((lot) => lot.stockLevel !== "ok").length;
   const cards = [
     ["Catalog", "/catalog", `${componentCount} component models`],
+    ["Finder", "/finder", "Compare parts by rating"],
     ["Packages", "/packages", `${packages.filter((item) => item.kind === "component").length} component footprints`],
     ["Battery packages", "/battery-packages", `${packages.filter((item) => item.kind === "battery").length} cell formats`],
     ["Inventory", "/inventory", `${locationCount} locations, ${low} lots at or below minimum`],

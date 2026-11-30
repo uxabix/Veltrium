@@ -24,12 +24,11 @@ export default async function BatteryPackagesPage({
     <PackageLibrary
       kind="battery"
       title="Battery packages"
-      lede="Cell formats such as 18650, AA, and pouch. Edit the size, comment, and reference images, or add a format that is not in the list."
+      lede="Cell formats such as 18650, AA, and pouch. Open one to see its picture, size, and the cells that use it."
       returnTo={returnTo}
       query={queryText}
       notice={read("notice")}
       error={read("error")}
-      editId={read("edit")}
       profiles={profiles}
     />
   );

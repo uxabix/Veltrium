@@ -1,6 +1,15 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
-import { attributeDefinitions, componentAttributeValues, packageImages, packageProfiles } from "@/db/schema";
+import {
+  attributeDefinitions,
+  batteries,
+  batteryModels,
+  componentAttributeValues,
+  componentCategories,
+  components,
+  packageImages,
+  packageProfiles,
+} from "@/db/schema";
 import { AppError } from "./errors";
 
 export type PackageKind = "component" | "battery";
@@ -149,4 +158,55 @@ export async function savePackageHints(
       caption: hints.imageCaption?.trim() ?? "",
     });
   }
+}
+
+export async function getPackageProfile(db: AppDatabase, id: number) {
+  const [profile] = await db.select().from(packageProfiles).where(eq(packageProfiles.id, id));
+  if (!profile) return null;
+  const images = await db.select().from(packageImages).where(eq(packageImages.packageProfileId, id)).orderBy(asc(packageImages.id));
+  return { ...profile, images };
+}
+
+export async function listPackageUsage(db: AppDatabase, name: string, kind: PackageKind) {
+  const sameName = sql`lower(${name})`;
+  if (kind === "battery") {
+    const models = await db
+      .select({
+        id: batteryModels.id,
+        manufacturer: batteryModels.manufacturer,
+        model: batteryModels.model,
+        chemistry: batteryModels.chemistry,
+        nominalVoltageV: batteryModels.nominalVoltageV,
+        nominalCapacityMah: batteryModels.nominalCapacityMah,
+      })
+      .from(batteryModels)
+      .where(sql`lower(${batteryModels.formFactor}) = ${sameName}`)
+      .orderBy(asc(batteryModels.manufacturer), asc(batteryModels.model));
+    const cells = await db
+      .select({
+        id: batteries.id,
+        code: batteries.code,
+        model: batteryModels.model,
+      })
+      .from(batteries)
+      .innerJoin(batteryModels, eq(batteryModels.id, batteries.batteryModelId))
+      .where(sql`lower(${batteryModels.formFactor}) = ${sameName}`)
+      .orderBy(asc(batteries.code));
+    return { parts: [], models, cells };
+  }
+  const parts = await db
+    .select({
+      id: components.id,
+      name: components.name,
+      manufacturer: components.manufacturer,
+      manufacturerPartNumber: components.manufacturerPartNumber,
+      category: componentCategories.name,
+    })
+    .from(components)
+    .innerJoin(componentAttributeValues, eq(componentAttributeValues.componentId, components.id))
+    .innerJoin(attributeDefinitions, eq(attributeDefinitions.id, componentAttributeValues.attributeDefinitionId))
+    .leftJoin(componentCategories, eq(componentCategories.id, components.categoryId))
+    .where(and(eq(attributeDefinitions.code, "package"), sql`lower(${componentAttributeValues.valueText}) = ${sameName}`))
+    .orderBy(asc(components.name));
+  return { parts, models: [], cells: [] };
 }
