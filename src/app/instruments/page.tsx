@@ -2,7 +2,8 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
 import { Thumb } from "@/components/thumb";
-import { EmptyState, Field, Notice, PageHeader, TextInput } from "@/components/ui";
+import { EmptyState, Field, Notice, PageHeader, Pager, TextInput } from "@/components/ui";
+import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { listInstrumentsDetailed } from "@/server/batteries";
 import { createInstrumentAction } from "../batteries/actions";
@@ -23,6 +24,14 @@ export default async function InstrumentsPage({
     if (!query) return true;
     return `${instrument.name} ${instrument.notes}`.toLowerCase().includes(query);
   });
+  const paged = slicePage(instruments, readPage(searchParams.page));
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", read("q") ?? "");
+    if (target > 1) params.set("page", String(target));
+    const text = params.toString();
+    return `/instruments${text ? `?${text}` : ""}`;
+  };
 
   return (
     <div className="grid gap-5">
@@ -56,9 +65,9 @@ export default async function InstrumentsPage({
         <EmptyState>No instruments match this filter.</EmptyState>
       ) : (
         <ul className="grid gap-2">
-          {instruments.map((instrument) => (
+          {paged.rows.map((instrument) => (
             <li key={instrument.id} className="border border-line bg-panel">
-              <Link href={`/instruments/${instrument.id}`} className="flex items-center gap-3 px-3 py-2 hover:bg-paper">
+              <Link href={withFrom(`/instruments/${instrument.id}`, pageHref(paged.page))} className="flex items-center gap-3 px-3 py-2 hover:bg-paper">
                 <Thumb src={instrument.images[0]?.url} alt="" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">{instrument.name}</span>
@@ -70,6 +79,7 @@ export default async function InstrumentsPage({
           ))}
         </ul>
       )}
+      <Pager page={paged.page} totalPages={paged.totalPages} href={pageHref} />
     </div>
   );
 }

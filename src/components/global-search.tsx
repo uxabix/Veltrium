@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { searchLabAction } from "@/app/search/actions";
+import { matchAppCommands } from "@/components/app-commands";
 import type { SearchHit } from "@/server/search";
 import { controlClass } from "@/components/styles";
 
@@ -42,17 +43,24 @@ export function GlobalSearch() {
       setPending(false);
       return;
     }
+    setOpen(true);
+    setActive(0);
     const id = ++request.current;
     const timer = window.setTimeout(() => {
       setPending(true);
-      void searchLabAction(trimmed).then((next) => {
-        if (id !== request.current) return;
-        setHits(next.hits);
-        setInterpretation(next.interpretation);
-        setActive(0);
-        setOpen(true);
-        setPending(false);
-      });
+      void searchLabAction(trimmed)
+        .then((next) => {
+          if (id !== request.current) return;
+          setHits(next.hits);
+          setInterpretation(next.interpretation);
+          setPending(false);
+        })
+        .catch(() => {
+          if (id !== request.current) return;
+          setHits([]);
+          setInterpretation("");
+          setPending(false);
+        });
     }, 160);
     return () => window.clearTimeout(timer);
   }, [query]);
@@ -69,8 +77,10 @@ export function GlobalSearch() {
     return () => document.removeEventListener("mousedown", close);
   }, []);
 
+  const pages = matchAppCommands(query);
+  const shown: SearchHit[] = [...pages, ...hits];
   const allHref = `/search?q=${encodeURIComponent(query.trim())}`;
-  const choices = hits.length > 0 ? [...hits.map((hit) => hit.href), allHref] : [];
+  const choices = shown.length > 0 ? [...shown.map((hit) => hit.href), allHref] : [];
 
   function go(href: string) {
     setOpen(false);
@@ -126,10 +136,10 @@ export function GlobalSearch() {
       {open ? (
         <ul className="absolute left-0 z-30 mt-1 max-h-[70vh] w-full min-w-[18rem] overflow-auto rounded-md border border-line bg-panel">
           {interpretation ? <li className="px-3 py-2 text-xs text-muted">{interpretation}</li> : null}
-          {hits.length === 0 ? (
+          {shown.length === 0 ? (
             <li className="px-3 py-2 text-sm text-muted">{pending ? "Searching…" : "No matches"}</li>
           ) : (
-            hits.map((hit, index) => (
+            shown.map((hit, index) => (
               <li key={`${hit.kind}-${hit.href}-${hit.title}`}>
                 <Link
                   href={hit.href}
@@ -149,8 +159,8 @@ export function GlobalSearch() {
             <li>
               <Link
                 href={allHref}
-                onMouseEnter={() => setActive(hits.length)}
-                className={`block px-3 py-2 text-sm text-accent ${active === hits.length && hits.length > 0 ? "bg-paper" : ""}`}
+                onMouseEnter={() => setActive(shown.length)}
+                className={`block px-3 py-2 text-sm text-accent ${active === shown.length && shown.length > 0 ? "bg-paper" : ""}`}
               >
                 Show all results
               </Link>

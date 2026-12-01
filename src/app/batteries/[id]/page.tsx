@@ -1,6 +1,7 @@
 ﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
+import { backCrumb, withFrom } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { ChartSwitcher } from "@/components/chart-switch";
 import { Expandable } from "@/components/expandable";
@@ -21,6 +22,7 @@ import {
 } from "@/server/batteries";
 import { findChemistryByName } from "@/server/chemistries";
 import { listLocations, locationPath } from "@/server/inventory";
+import { listPackageProfiles, lookupPackageThumb, packageThumbByName } from "@/server/packages";
 import { addPhotoAction, removePhotoAction, saveCellAction, setBaselineAction, voidTestAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -37,12 +39,14 @@ export default async function BatteryPage({
   const db = await getDb();
   const battery = await getBattery(db, id);
   if (!battery) notFound();
-  const [locations, models, packs, instruments] = await Promise.all([
+  const [locations, models, packs, instruments, batteryPackages] = await Promise.all([
     listLocations(db),
     listBatteryModels(db),
     listPacks(db),
     listInstruments(db),
+    listPackageProfiles(db, "battery"),
   ]);
+  const packagePicture = lookupPackageThumb(packageThumbByName(batteryPackages), battery.formFactor);
   const analytics = computeBatteryAnalytics(battery.baselineTestId, battery.tests);
   const chemistry = await findChemistryByName(db, battery.chemistry);
 
@@ -54,20 +58,28 @@ export default async function BatteryPage({
       <PageHeader
         title={battery.code}
         lede={`${battery.manufacturer} ${battery.model} · ${battery.formFactor || "—"} · ${battery.nominalVoltageV ?? "—"} V · ${battery.nominalCapacityMah ?? "—"} mAh`}
-        crumbs={[{ href: "/batteries", label: "Cells" }, { label: battery.code }]}
+        crumbs={[backCrumb("Cells", "/batteries", searchParams.from), { label: battery.code }]}
         actions={<StatusBadge value={battery.status} />}
       />
       <Notice notice={notice} error={error} />
       {chemistry ? (
         <p className="text-sm">
-          <Link href={`/chemistries/${chemistry.id}`} className="text-accent underline">{chemistry.name}</Link>
+          <Link href={withFrom(`/chemistries/${chemistry.id}`, `/batteries/${battery.id}`)} className="text-accent underline">{chemistry.name}</Link>
           {chemistry.notes ? <span className="text-muted"> · {chemistry.notes}</span> : null}
         </p>
       ) : null}
 
       <section className="border border-line bg-panel p-4">
         <h2 className="mb-3 text-sm font-semibold">Photos</h2>
-        {battery.photos.length === 0 ? <p className="text-sm text-muted">No photos yet. Paste an https URL; files are not stored on the server.</p> : (
+        {battery.photos.length === 0 ? (
+          packagePicture ? (
+            <div className="mb-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={packagePicture} alt={battery.formFactor} className="h-24 w-36 border border-line bg-well object-contain" />
+              <p className="mt-1 text-xs text-muted">Package picture for {battery.formFactor}. This cell has no photo of its own.</p>
+            </div>
+          ) : <p className="mb-3 text-sm text-muted">No photos yet. Paste an https URL; files are not stored on the server.</p>
+        ) : (
           <ul className="mb-3 flex flex-wrap gap-3">
             {battery.photos.map((photo) => (
               <li key={photo.id} className="w-36 border border-line p-2">

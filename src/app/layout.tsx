@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Personal electronics inventory, projects, and battery testing.",
 };
 
-const themeScript = `(function(){try{var t=localStorage.getItem("veltrium-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem("veltrium-theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches))document.documentElement.classList.add("dark");var s=Number(localStorage.getItem("veltrium-ui-scale"));if(s>=80&&s<=150)document.documentElement.style.fontSize=s+"%";}catch(e){}})();`;
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const path = headers().get("x-veltrium-path") ?? "";

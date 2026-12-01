@@ -37,9 +37,9 @@ npm run typecheck
 
 1. Open Settings and download the JSON snapshot. Also download the CSV files if you want a spreadsheet copy.
 2. Keep those files outside the application and outside the Cursor host.
-3. To bring a snapshot back, open Settings, choose JSON snapshot, review the file, confirm, and apply.
+3. To bring a snapshot back, open Settings, choose JSON snapshot, and apply it. The dialog can download the current lab before the file replaces it.
 
-Review runs the import inside a transaction and rolls it back. Apply writes it. Existing battery tests with the same cell, time, and kind are kept and are not overwritten. Stock lines in a snapshot are extra receipts, so applying a snapshot onto a lab that already holds those parts increases quantity. It is a merge, not a replacement of the database. Project reservations and the material log are not inside the snapshot. Download a fresh snapshot after reservations or consumption if you need a new copy of the catalog and current balances.
+A version 2 snapshot is the whole lab: catalog, image links, package profiles, stock balances and movement history, cells, tests, projects, reservations, and the material log. Applying it deletes the current rows and writes the file. Review runs that replacement inside a transaction and rolls it back. A version 1 snapshot is refused, because it is not a complete copy.
 
 CSV imports:
 
@@ -64,7 +64,7 @@ Cursor sign-in then stands in front of a private app. The lab password is the ch
 - One shared dataset for everyone who knows the lab password. The Apps documentation does not describe a user id passed into the application.
 - No file uploads for datasheets or photos. Store an `https` URL.
 - No scheduled export. Download a snapshot yourself.
-- A JSON restore merges data. It does not rebuild reservations, the material log, or prior stock movements.
+- A JSON restore replaces the lab with that file. Work done after the snapshot was exported is not kept. CSV imports still merge.
 - Specification search loads the values for the chosen attribute and filters them in the application. That is appropriate for a personal catalog, not for a very large shared parts database.
 - Cursor does not document `pg_dump` or point-in-time recovery for Apps databases. On Enterprise, an app that stays unused through the retention window is unpublished and its database cannot be recovered.
 - The local PostgreSQL Windows service was not used automatically because this session has no database password. Set `DATABASE_URL` to use it.

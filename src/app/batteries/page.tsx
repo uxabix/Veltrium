@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
-import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, StatusBadge, TabLinks, TextArea, TextInput } from "@/components/ui";
+import { Thumb } from "@/components/thumb";
+import { DataTable, EmptyState, Field, Notice, PageHeader, Pager, SelectInput, StatusBadge, TabLinks, TextArea, TextInput } from "@/components/ui";
+import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
 import { listLocations, locationPath } from "@/server/inventory";
 import { listChemistries } from "@/server/chemistries";
-import { listPackageProfiles } from "@/server/packages";
+import { listPackageProfiles, lookupPackageThumb, packageThumbByName } from "@/server/packages";
 import { modelAttributesAction, saveCellAction, saveModelAction } from "./actions";
 import { ChemistrySuggest } from "@/components/chemistry-suggest";
 import { PackageSuggest } from "@/components/package-suggest";
@@ -35,6 +37,7 @@ export default async function BatteriesPage({
   const attributeRows = await Promise.all(models.map(async (model) => [model.id, await listModelAttributes(db, model.id)] as const));
   const attributes = new Map(attributeRows);
   const chemistryChoices = chemistries.map((chemistry) => ({ name: chemistry.name, notes: chemistry.notes }));
+  const batteryThumbs = packageThumbByName(batteryPackages);
   const packageChoices = batteryPackages.map((profile) => ({
     name: profile.name,
     dimensions: profile.dimensions,
@@ -53,6 +56,18 @@ export default async function BatteriesPage({
     if (packFilter && String(cell.packId ?? "") !== packFilter) return false;
     return true;
   });
+  const cellPage = slicePage(shownCells, readPage(searchParams.page));
+  const modelPage = slicePage(models, readPage(searchParams.page));
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams();
+    if (view === "models") params.set("view", "models");
+    if (view === "cells" && statusFilter) params.set("status", statusFilter);
+    if (view === "cells" && chemistryFilter) params.set("chemistry", chemistryFilter);
+    if (view === "cells" && packFilter) params.set("pack", packFilter);
+    if (target > 1) params.set("page", String(target));
+    const query = params.toString();
+    return `/batteries${query ? `?${query}` : ""}`;
+  };
 
   return (
     <div className="grid gap-6">
@@ -131,7 +146,7 @@ export default async function BatteriesPage({
                 </tr>
               </thead>
               <tbody>
-                {shownCells.map((cell) => {
+                {cellPage.rows.map((cell) => {
                   const a = cell.analytics;
                   return (
                     <tr key={cell.id} className="border-t border-line">
@@ -139,8 +154,13 @@ export default async function BatteriesPage({
                         <input type="checkbox" name="ids" value={cell.id} aria-label={`Compare ${cell.code}`} />
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
-                        <Link href={`/batteries/${cell.id}`} className="text-accent underline">{cell.code}</Link>
-                        <div className="text-muted">{cell.locationName ?? "—"}</div>
+                        <div className="flex items-center gap-2">
+                          <Thumb src={cell.photoUrl || lookupPackageThumb(batteryThumbs, cell.formFactor)} alt="" />
+                          <div>
+                            <Link href={withFrom(`/batteries/${cell.id}`, pageHref(cellPage.page))} className="text-accent underline">{cell.code}</Link>
+                            <div className="text-muted">{cell.locationName ?? "—"}</div>
+                          </div>
+                        </div>
                       </td>
                       <td className="px-3 py-2">
                         <div>{cell.manufacturer} {cell.model}</div>
@@ -188,6 +208,7 @@ export default async function BatteriesPage({
             </DataTable>
           </form>
         )}
+        <Pager page={cellPage.page} totalPages={cellPage.totalPages} href={pageHref} />
       <ActionPanel label="Add a cell" title="Add a cell" wide>
       <form action={saveCellAction} className="grid gap-3 md:grid-cols-2">
         <Field label="Code"><TextInput name="code" required className="font-mono" /></Field>
@@ -235,7 +256,7 @@ export default async function BatteriesPage({
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold">Models</h2>
         </div>
-        {models.map((model) => {
+        {modelPage.rows.map((model) => {
           const picture = batteryPackages.find((profile) => profile.name.toLowerCase() === model.formFactor.trim().toLowerCase())?.images[0];
           return (
           <div id={`model-${model.id}`} key={model.id} className="overflow-hidden rounded-lg border border-line bg-panel">
@@ -250,7 +271,7 @@ export default async function BatteriesPage({
                   {(() => {
                     const chemistry = chemistries.find((item) => item.name.toLowerCase() === model.chemistry.trim().toLowerCase());
                     return chemistry ? (
-                      <Link href={`/chemistries/${chemistry.id}`} className="underline" title={chemistry.notes}>{chemistry.name}</Link>
+                      <Link href={withFrom(`/chemistries/${chemistry.id}`, pageHref(modelPage.page))} className="underline" title={chemistry.notes}>{chemistry.name}</Link>
                     ) : (model.chemistry || "chemistry unset");
                   })()}
                   {" · "}{model.formFactor || "form factor unset"} · {model.nominalVoltageV ?? "—"} V (max {model.maxChargeVoltageV ?? "—"} V) · {model.nominalCapacityMah ?? "—"} mAh · {model.lifecycle}
@@ -331,6 +352,7 @@ export default async function BatteriesPage({
           );
         })}
 
+        <Pager page={modelPage.page} totalPages={modelPage.totalPages} href={pageHref} />
         <ActionPanel label="Add a model" title="Add a model" wide>
         <form action={saveModelAction} className="grid gap-3 md:grid-cols-2">
           <Field label="Manufacturer"><TextInput name="manufacturer" /></Field>

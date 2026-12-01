@@ -2,7 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { createEphemeralDatabase } from "@/db/client";
 import { applyMigrations } from "@/db/migrate";
-import { attributeDefinitions, batteryTests, componentCategories, components, projectMaterialEvents, stockLots } from "@/db/schema";
+import { attributeDefinitions, batteryTests, componentCategories, components, packageProfiles, projectMaterialEvents, stockLots } from "@/db/schema";
 import { computeBatteryAnalytics, getBatteriesForCompare, getBattery, recordBatteryTest, saveBattery, saveBatteryModel, setBaselineTest, voidBatteryTest } from "@/server/batteries";
 import { searchComponents, searchComponentsPaged, createCategory, createComponent, deleteComponent, getComponentsForCompare, saveComponentAttributes } from "@/server/catalog";
 import { applyStockMovement, createLocation, listMovements, listStock, listStockForComponent, setMinimumQuantity, updateLocation } from "@/server/inventory";
@@ -143,8 +143,9 @@ describe("battery tests", () => {
     const snapshot = await buildSnapshot(db);
     snapshot.batteryTests[0]!.voltageV = "9.99";
     await importRecords(db, "snapshot", snapshotToJson(snapshot));
-    const [kept] = await db.select().from(batteryTests).where(eq(batteryTests.id, test.id));
-    expect(kept?.voltageV).toBe("3.72");
+    const restored = await db.select().from(batteryTests);
+    expect(restored).toHaveLength(1);
+    expect(restored[0]?.voltageV).toBe("9.99");
   });
 });
 
@@ -190,6 +191,41 @@ describe("specification search", () => {
       includeArchived: false,
     });
     expect(matches.map((row) => row.manufacturerPartNumber)).toEqual(["R-10K"]);
+  });
+});
+
+describe("snapshot replace", () => {
+  it("round-trips the lab and drops records missing from the file", async () => {
+    const db = await database();
+    const before = await buildSnapshot(db);
+    const packageCount = before.packageProfiles.length;
+    expect(packageCount).toBeGreaterThan(0);
+    const [category] = await db.select().from(componentCategories).where(eq(componentCategories.name, "Resistors"));
+    const component = await createComponent(db, {
+      categoryId: String(category?.id ?? ""),
+      manufacturer: "Yageo",
+      manufacturerPartNumber: "GONE-1",
+      name: "Removed later",
+      description: "",
+      datasheetUrl: "",
+      imageUrl: "https://example.com/gone.png",
+      lifecycle: "active",
+    });
+    if (!component) throw new Error("setup failed");
+    const snapshot = await buildSnapshot(db);
+    const kept = snapshot.components.find((row) => row.manufacturerPartNumber === "GONE-1");
+    expect(kept?.imageUrl).toBe("https://example.com/gone.png");
+    snapshot.components = snapshot.components.filter((row) => row.manufacturerPartNumber !== "GONE-1");
+    await importRecords(db, "snapshot", snapshotToJson(snapshot));
+    const rows = await db.select().from(components);
+    expect(rows.map((row) => row.manufacturerPartNumber)).not.toContain("GONE-1");
+    const packages = await db.select().from(packageProfiles);
+    expect(packages).toHaveLength(packageCount);
+    const preview = await buildSnapshot(db);
+    preview.components = [];
+    const report = await previewRecords(db, "snapshot", snapshotToJson(preview));
+    expect(report.notes[0]).toMatch(/Replaced the lab/);
+    expect(await db.select().from(packageProfiles)).toHaveLength(packageCount);
   });
 });
 

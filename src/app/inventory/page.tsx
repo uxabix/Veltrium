@@ -5,11 +5,14 @@ import { ActionPanel, ConfirmButton } from "@/components/overlays";
 import { MovementForm } from "@/components/movement-form";
 import { PartPicker } from "@/components/part-picker";
 import { buttonClass } from "@/components/styles";
-import { DataTable, EmptyState, Field, FilterChips, PageHeader, SelectInput, StatusBadge, TabLinks, TextInput, levelClass } from "@/components/ui";
+import { Thumb } from "@/components/thumb";
+import { DataTable, EmptyState, Field, FilterChips, PageHeader, Pager, SelectInput, StatusBadge, TabLinks, TextInput, levelClass } from "@/components/ui";
+import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { formatWhen } from "@/lib/format";
 import { searchComponents } from "@/server/catalog";
 import { listLocations, listMovements, listPhysicalItems, listStock, locationPath, onHandByComponent } from "@/server/inventory";
+import { componentPackageThumbs } from "@/server/packages";
 import {
   createLocationAction,
   deleteLocationAction,
@@ -48,12 +51,12 @@ export default async function InventoryPage({
     label: component.manufacturerPartNumber || component.name,
     detail: component.name,
   }));
+  const packageThumbs = await componentPackageThumbs(db, stock.map((lot) => lot.componentId));
   const locationOptions = locations.map((location) => ({ id: location.id, path: locationPath(locations, location.id) }));
   const stockQuery = new URLSearchParams();
   if (q) stockQuery.set("q", q);
   if (locationFilter) stockQuery.set("location", String(locationFilter));
   if (levelFilter) stockQuery.set("level", levelFilter);
-  const stockReturn = `/inventory${stockQuery.toString() ? `?${stockQuery}` : ""}`;
 
   function childrenOf(parentId: number | null): typeof locations {
     return locations.filter((location) => (location.parentId ?? null) === parentId);
@@ -104,6 +107,23 @@ export default async function InventoryPage({
   }
 
   const ledger = kind ? movements.filter((movement) => movement.kind === kind) : movements;
+  const page = readPage(searchParams.page);
+  if (page > 1) stockQuery.set("page", String(page));
+  const stockReturn = `/inventory${stockQuery.toString() ? `?${stockQuery}` : ""}`;
+  const stockPage = slicePage(stock, page);
+  const ledgerPage = slicePage(ledger, page);
+  const itemPage = slicePage(items, page);
+  function pageHref(target: number) {
+    const params = new URLSearchParams();
+    if (tab !== "stock") params.set("tab", tab);
+    if (tab === "stock" && q) params.set("q", q);
+    if (tab === "stock" && locationFilter) params.set("location", String(locationFilter));
+    if (tab === "stock" && levelFilter) params.set("level", levelFilter);
+    if (tab === "ledger" && kind) params.set("kind", kind);
+    if (target > 1) params.set("page", String(target));
+    const query = params.toString();
+    return `/inventory${query ? `?${query}` : ""}`;
+  }
 
   return (
     <div className="grid gap-4">
@@ -209,11 +229,16 @@ export default async function InventoryPage({
                 </tr>
               </thead>
               <tbody>
-                {stock.map((lot) => (
+                {stockPage.rows.map((lot) => (
                   <tr key={lot.id} className="border-t border-line">
                     <td className="px-3 py-2" data-label="Part">
-                      <Link href={`/catalog/${lot.componentId}`} className="font-mono text-xs text-accent">{lot.manufacturerPartNumber || "—"}</Link>
-                      <div>{lot.componentName}</div>
+                      <div className="flex items-center gap-3">
+                        <Thumb src={lot.imageUrl || packageThumbs.get(lot.componentId)} alt="" />
+                        <div>
+                          <Link href={withFrom(`/catalog/${lot.componentId}`, pageHref(stockPage.page))} className="font-mono text-xs text-accent">{lot.manufacturerPartNumber || "—"}</Link>
+                          <div>{lot.componentName}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="px-3 py-2" data-label="Location">{lot.locationPath}</td>
                     <td className={`px-3 py-2 font-mono tabular-nums ${levelClass(lot.stockLevel)}`} data-label="Here">
@@ -235,6 +260,7 @@ export default async function InventoryPage({
               </tbody>
             </DataTable>
           )}
+          <Pager page={stockPage.page} totalPages={stockPage.totalPages} href={pageHref} />
         </section>
       ) : null}
 
@@ -271,7 +297,7 @@ export default async function InventoryPage({
                 </tr>
               </thead>
               <tbody>
-                {ledger.map((movement) => (
+                {ledgerPage.rows.map((movement) => (
                   <tr key={movement.id} className="border-t border-line">
                     <td className="px-3 py-2 text-xs">{formatWhen(movement.createdAt, true)}</td>
                     <td className="px-3 py-2 capitalize">{movement.kind}</td>
@@ -285,13 +311,14 @@ export default async function InventoryPage({
               </tbody>
             </DataTable>
           )}
+          <Pager page={ledgerPage.page} totalPages={ledgerPage.totalPages} href={pageHref} />
         </section>
       ) : null}
 
       {tab === "items" ? (
         items.length === 0 ? <EmptyState>No individually labeled items yet. Batteries are tracked in the battery lab.</EmptyState> : (
           <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-panel">
-            {items.map((item) => (
+            {itemPage.rows.map((item) => (
               <li key={item.id} className="flex flex-wrap items-baseline justify-between gap-3 px-3 py-2 text-sm">
                 <span className="font-medium">{item.label}</span>
                 <span className="text-xs text-muted">{item.serialNumber || "no serial"} · {item.locationName || "no location"} · {item.lifecycle}</span>
@@ -300,6 +327,7 @@ export default async function InventoryPage({
           </ul>
         )
       ) : null}
+      {tab === "items" ? <Pager page={itemPage.page} totalPages={itemPage.totalPages} href={pageHref} /> : null}
     </div>
   );
 }

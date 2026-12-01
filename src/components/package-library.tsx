@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { ActionPanel } from "@/components/overlays";
 import { Thumb } from "@/components/thumb";
-import { EmptyState, Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
+import { EmptyState, Field, Notice, PageHeader, Pager, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { savePackageAction } from "@/app/packages/actions";
+import { withFrom } from "@/lib/paging";
 import type { PackageKind } from "@/server/packages";
 
 type PackageCard = {
@@ -24,6 +25,9 @@ export function PackageLibrary({
   notice,
   error,
   profiles,
+  page,
+  totalPages,
+  pageHref,
 }: {
   kind: PackageKind;
   title: string;
@@ -33,6 +37,9 @@ export function PackageLibrary({
   notice?: string;
   error?: string;
   profiles: PackageCard[];
+  page: number;
+  totalPages: number;
+  pageHref: (page: number) => string;
 }) {
   const base = kind === "battery" ? "/battery-packages" : "/packages";
   return (
@@ -72,7 +79,7 @@ export function PackageLibrary({
             const thumb = profile.images[0];
             return (
               <li key={profile.id} className="overflow-hidden rounded-lg border border-line bg-panel">
-                <Link href={`${base}/${profile.id}`} className="flex gap-3 p-3 hover:bg-paper">
+                <Link href={withFrom(`${base}/${profile.id}`, pageHref(page))} className="flex gap-3 p-3 hover:bg-paper">
                   <Thumb src={thumb?.url} alt="" className="h-16 w-16" />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
@@ -87,6 +94,7 @@ export function PackageLibrary({
           })}
         </ul>
       )}
+      <Pager page={page} totalPages={totalPages} href={pageHref} />
     </div>
   );
 }

@@ -26,10 +26,8 @@ export async function importAction(_previous: ImportState, formData: FormData): 
       return { ok: true, message: describeReport(report) };
     }
     const report = await previewRecords(db, kind, text);
-    return {
-      ok: true,
-      message: `Preview only, nothing was written. ${describeReport(report)} Stock lines in a snapshot are extra receipts and increase on-hand quantity. Existing battery tests with the same cell, time, and kind are kept.`,
-    };
+    const scope = kind === "snapshot" ? "Applying a snapshot replaces the whole lab. Records that are not in the file are deleted." : "CSV import adds or updates matching rows and leaves the rest of the lab in place.";
+    return { ok: true, message: `Preview only, nothing was written. ${describeReport(report)} ${scope}` };
   } catch (error) {
     return { ok: false, error: failureMessage(error) };
   }

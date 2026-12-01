@@ -7,6 +7,7 @@ import { Menu } from "lucide-react";
 import { GlobalSearch } from "@/components/global-search";
 import { Nav } from "@/components/nav";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { UiScale } from "@/components/ui-scale";
 import { buttonClass } from "@/components/styles";
 
 export function AppShell({ lowStock, children }: { lowStock: number; children: React.ReactNode }) {
@@ -33,6 +34,7 @@ export function AppShell({ lowStock, children }: { lowStock: number; children: R
             Veltrium
           </Link>
           <GlobalSearch />
+          <UiScale />
           <ThemeToggle />
         </header>
         <main className="min-w-0 px-4 py-5 md:px-6">{children}</main>

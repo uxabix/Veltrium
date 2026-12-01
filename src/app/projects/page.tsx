@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
-import { DataTable, EmptyState, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput } from "@/components/ui";
+import { DataTable, EmptyState, Field, Notice, PageHeader, Pager, SelectInput, StatusBadge, TextArea, TextInput } from "@/components/ui";
+import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { listProjects, projectCoverage } from "@/server/projects";
 import { saveProjectAction } from "./actions";
@@ -15,6 +16,7 @@ export default async function ProjectsPage({
 }) {
   const db = await getDb();
   const [projects, coverage] = await Promise.all([listProjects(db), projectCoverage(db)]);
+  const paged = slicePage(projects, readPage(searchParams.page));
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
   return (
@@ -59,12 +61,12 @@ export default async function ProjectsPage({
             </tr>
           </thead>
           <tbody>
-            {projects.map((project) => {
+            {paged.rows.map((project) => {
               const counts = coverage.get(project.id) ?? { lines: 0, shortLines: 0, assemblies: null };
               return (
                 <tr key={project.id} className="border-t border-line">
                   <td className="px-3 py-2">
-                    <Link href={`/projects/${project.id}`} className="text-accent underline">{project.name}</Link>
+                    <Link href={withFrom(`/projects/${project.id}`, paged.page > 1 ? `/projects?page=${paged.page}` : "/projects")} className="text-accent underline">{project.name}</Link>
                     <div className="text-xs text-muted">{project.summary}</div>
                   </td>
                   <td className="px-3 py-2"><StatusBadge value={project.status} /></td>
@@ -77,6 +79,7 @@ export default async function ProjectsPage({
           </tbody>
         </DataTable>
       )}
+      <Pager page={paged.page} totalPages={paged.totalPages} href={(target) => (target > 1 ? `/projects?page=${target}` : "/projects")} />
     </div>
   );
 }

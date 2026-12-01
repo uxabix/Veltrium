@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { ChevronRight, Pencil, Search, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Pencil, Search, X } from "lucide-react";
 import { updateAttributeAction } from "@/app/catalog/actions";
 import { buttonClass } from "@/components/styles";
 import { Field, SelectInput, TextInput } from "@/components/ui";
@@ -52,6 +52,7 @@ export function SpecBrowser({
   const [dataType, setDataType] = useState("all");
   const [categoryId, setCategoryId] = useState<number | "all" | "shared">("all");
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
 
   const byId = useMemo(() => new Map(categories.map((category) => [category.id, category])), [categories]);
   const childIds = useMemo(() => {
@@ -92,8 +93,12 @@ export function SpecBrowser({
     return `${definition.label} ${definition.code} ${definition.unit ?? ""} ${definition.options} ${path}`.toLowerCase().includes(needle);
   });
 
+  const pageSize = 25;
+  const totalPages = Math.max(1, Math.ceil(visible.length / pageSize));
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const groups = new Map<string, SpecRow[]>();
-  for (const definition of visible) {
+  for (const definition of pageRows) {
     const title = definition.categoryId ? byId.get(definition.categoryId)?.path || "Category" : "Shared by every category";
     const bucket = groups.get(title) ?? [];
     bucket.push(definition);
@@ -126,7 +131,10 @@ export function SpecBrowser({
               <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
               <input
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
+                onChange={(event) => {
+                  setQuery(event.target.value);
+                  setPage(1);
+                }}
                 placeholder="Label, code, unit, or category"
                 aria-label="Search specifications"
                 className="w-full rounded-md border border-line bg-panel py-1.5 pl-8 pr-8 text-sm text-ink"
@@ -138,8 +146,8 @@ export function SpecBrowser({
               ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
-              <FilterSelect label="Applies to" value={subject} onChange={setSubject} options={[["all", "All"], ["component", "Components"], ["battery_model", "Batteries"]]} />
-              <FilterSelect label="Type" value={dataType} onChange={setDataType} options={[["all", "All types"], ["number", "Number"], ["text", "Text"], ["boolean", "Yes / no"], ["enum", "List"]]} />
+              <FilterSelect label="Applies to" value={subject} onChange={(value) => { setSubject(value); setPage(1); }} options={[["all", "All"], ["component", "Components"], ["battery_model", "Batteries"]]} />
+              <FilterSelect label="Type" value={dataType} onChange={(value) => { setDataType(value); setPage(1); }} options={[["all", "All types"], ["number", "Number"], ["text", "Text"], ["boolean", "Yes / no"], ["enum", "List"]]} />
               <label className="grid gap-1 text-xs text-muted">
                 Category
                 <select
@@ -147,6 +155,7 @@ export function SpecBrowser({
                   onChange={(event) => {
                     const value = event.target.value;
                     setCategoryId(value === "all" || value === "shared" ? value : Number(value));
+                    setPage(1);
                   }}
                   className="rounded-md border border-line bg-panel px-2 py-1.5 text-sm text-ink"
                 >
@@ -166,6 +175,7 @@ export function SpecBrowser({
                     setSubject("all");
                     setDataType("all");
                     setCategoryId("all");
+                    setPage(1);
                   }}
                 >
                   Clear
@@ -203,6 +213,9 @@ export function SpecBrowser({
               ))}
             </div>
           )}
+          {totalPages > 1 ? (
+            <SpecPager page={currentPage} totalPages={totalPages} onPage={setPage} />
+          ) : null}
         </>
       ) : (
         <CategoryTree categories={categories} definitions={definitions} onShow={showCategory} />
@@ -369,6 +382,27 @@ function CategoryTree({
         <span className="text-xs text-accent">{shared === 1 ? "1 specification" : `${shared} specifications`}</span>
       </button>
       {roots.length === 0 ? <p className="text-sm text-muted">No categories yet.</p> : nodes(null)}
+    </div>
+  );
+}
+
+function SpecPager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
+  const [draft, setDraft] = useState(String(page));
+  useEffect(() => setDraft(String(page)), [page]);
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+      <form className="flex items-center gap-2" onSubmit={(event) => { event.preventDefault(); onPage(Math.min(totalPages, Math.max(1, Math.trunc(Number(draft)) || 1))); }}>
+        <span className="text-xs text-muted">Page</span>
+        <input className="w-14 rounded-md border border-line bg-panel px-2 py-1 text-center text-xs" value={draft} inputMode="numeric" aria-label="Page number" onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, ""))} />
+        <span className="text-xs text-muted">of {totalPages}</span>
+        <button type="submit" className={buttonClass.quiet}>Go</button>
+      </form>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => onPage(1)}><ChevronsLeft className="h-3.5 w-3.5" /> First</button>
+        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => onPage(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /> Previous</button>
+        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => onPage(page + 1)}>Next <ChevronRight className="h-3.5 w-3.5" /></button>
+        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => onPage(totalPages)}>Last <ChevronsRight className="h-3.5 w-3.5" /></button>
+      </div>
     </div>
   );
 }

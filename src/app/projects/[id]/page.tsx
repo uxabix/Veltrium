@@ -5,6 +5,7 @@ import { PartPicker } from "@/components/part-picker";
 import { ConfirmButton } from "@/components/overlays";
 import { DataTable, Disclosure, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { backCrumb, withFrom } from "@/lib/paging";
 import { formatWhen } from "@/lib/format";
 import { searchComponents } from "@/server/catalog";
 import { getProject, shortageAmount } from "@/server/projects";
@@ -33,7 +34,7 @@ export default async function ProjectPage({
       <PageHeader
         title={project.name}
         lede={project.assemblies === null ? "Add a required BOM line to calculate how many assemblies you can build." : "Optional parts are not required for this count."}
-        crumbs={[{ href: "/projects", label: "Projects" }, { label: project.name }]}
+        crumbs={[backCrumb("Projects", "/projects", searchParams.from), { label: project.name }]}
         actions={
           <div className="text-right">
             <p className="font-mono text-3xl tabular-nums">{project.assemblies === null ? "—" : project.assemblies}</p>
@@ -101,7 +102,7 @@ export default async function ProjectPage({
           {project.lines.map((line) => (
             <tr key={line.id} className="border-t border-line align-top">
               <td className="px-3 py-2">
-                <Link href={`/catalog/${line.componentId}`} className="font-mono text-xs text-accent underline">{line.manufacturerPartNumber || "—"}</Link>
+                <Link href={withFrom(`/catalog/${line.componentId}`, typeof searchParams.from === "string" ? `/projects/${project.id}?from=${encodeURIComponent(searchParams.from)}` : `/projects/${project.id}`)} className="font-mono text-xs text-accent underline">{line.manufacturerPartNumber || "—"}</Link>
                 <div>{line.componentName}</div>
                 <div className="text-xs text-muted">{[line.partValue, line.footprint, line.referenceDesignators].filter(Boolean).join(" · ") || "No value, footprint, or designators"}</div>
                 {line.optional ? <StatusBadge value="planning" label="Optional" /> : null}

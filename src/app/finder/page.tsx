@@ -5,6 +5,7 @@ import { SavedSearches } from "@/components/saved-searches";
 import { Disclosure, DataTable, EmptyState, Field, PageHeader, Pager, SelectInput, SortLink, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonClass } from "@/components/styles";
+import { withFrom } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { categoryPath } from "@/server/catalog";
 import { findComponents } from "@/server/finder";
@@ -224,7 +225,7 @@ export default async function FinderPage({
           <tbody>
             {visibleRows.map((row) => (
               <tr key={`${row.kind}-${row.id}`} className="border-t border-line align-top">
-                <td className="px-3 py-2 font-medium"><Link href={row.href} className="text-accent">{row.name}</Link></td>
+                <td className="px-3 py-2 font-medium"><Link href={withFrom(row.href, pageHref(page))} className="text-accent">{row.name}</Link></td>
                 {showManufacturer ? <td className="px-3 py-2">{row.manufacturer}</td> : null}
                 {showPartNumber ? <td className="px-3 py-2 font-mono text-xs">{row.manufacturerPartNumber}</td> : null}
                 {showType ? <td className="px-3 py-2 text-xs">{row.category}</td> : null}

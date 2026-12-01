@@ -9,11 +9,12 @@ import { Thumb } from "@/components/thumb";
 import { ExternalLink, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput, levelClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/db/client";
+import { backCrumb } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { specPlacement } from "@/lib/spec-groups";
 import { categoryPath, getComponent, listAttributeDefinitions, listCategories } from "@/server/catalog";
 import { listLocations, listStockForComponent, locationPath } from "@/server/inventory";
-import { listPackageProfiles } from "@/server/packages";
+import { componentPackageThumbs, listPackageProfiles } from "@/server/packages";
 import { deleteComponentAction, updateComponentAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -30,6 +31,7 @@ export default async function ComponentPage({
   const db = await getDb();
   const component = await getComponent(db, id);
   if (!component) notFound();
+  const packageThumbs = await componentPackageThumbs(db, [id]);
   const [categories, definitions, stockInfo, packages, locations] = await Promise.all([
     listCategories(db),
     listAttributeDefinitions(db, "component"),
@@ -56,7 +58,7 @@ export default async function ComponentPage({
       <PageHeader
         title={component.name}
         lede={[component.manufacturer, component.manufacturerPartNumber].filter(Boolean).join(" ") || "Unspecified manufacturer"}
-        crumbs={[{ href: "/catalog", label: "Catalog" }, { label: component.name }]}
+        crumbs={[backCrumb("Catalog", "/catalog", searchParams.from), { label: component.name }]}
         actions={
           <>
             <StatusBadge value={component.lifecycle} />
@@ -74,7 +76,7 @@ export default async function ComponentPage({
       />
       <Notice notice={notice} error={error} />
       <section className="flex flex-wrap items-start gap-4 rounded-lg border border-line bg-panel p-4">
-        <Thumb src={component.imageUrl} alt={component.name} className="h-36 w-36" />
+        <Thumb src={component.imageUrl || packageThumbs.get(id)} alt={component.name} className="h-36 w-36" />
         <div className="flex flex-wrap gap-2">
           {component.datasheetUrl ? <ExternalLink href={component.datasheetUrl}>Datasheet</ExternalLink> : null}
           {component.supplierUrl ? <ExternalLink href={component.supplierUrl}>Supplier{component.supplierName ? ` · ${component.supplierName}` : ""}</ExternalLink> : null}

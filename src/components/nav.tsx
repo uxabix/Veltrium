@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navActive, navGroups, settingsItem } from "@/components/nav-data";
+import { navActive, navGroups } from "@/components/nav-data";
 
 export function Nav({ lowStock, open }: { lowStock: number; open: boolean }) {
   const pathname = usePathname();
-  const Icon = settingsItem.icon;
   return (
     <nav className={`${open ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 w-60 flex-col border-r border-line bg-panel md:static md:flex`}>
       <div className="flex-1 overflow-y-auto px-2 py-3">
@@ -32,15 +31,6 @@ export function Nav({ lowStock, open }: { lowStock: number; open: boolean }) {
             })}
           </div>
         ))}
-      </div>
-      <div className="border-t border-line p-2">
-        <Link
-          href={settingsItem.href}
-          className={`flex items-center gap-2 rounded-md px-3 py-2 text-sm ${navActive(settingsItem.href, pathname) ? "bg-accent text-on" : "text-ink hover:bg-paper"}`}
-        >
-          <Icon className="h-4 w-4" />
-          {settingsItem.label}
-        </Link>
       </div>
     </nav>
   );

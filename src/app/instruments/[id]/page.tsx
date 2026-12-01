@@ -5,6 +5,7 @@ import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { backCrumb } from "@/lib/paging";
 import { listInstrumentActivity, listInstrumentsDetailed } from "@/server/batteries";
 import { addInstrumentImageAction, deleteInstrumentAction, removeInstrumentImageAction, updateInstrumentAction } from "../../batteries/actions";
 
@@ -33,7 +34,7 @@ export default async function InstrumentPage({
       <PageHeader
         title={instrument.name}
         lede="Test instrument"
-        crumbs={[{ href: "/instruments", label: "Instruments" }, { label: instrument.name }]}
+        crumbs={[backCrumb("Instruments", "/instruments", searchParams.from), { label: instrument.name }]}
       />
       <Notice notice={read("notice")} error={read("error")} />
       <section className="grid gap-4 border border-line bg-panel p-4 md:grid-cols-[16rem_1fr]">

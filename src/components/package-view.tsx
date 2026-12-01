@@ -5,6 +5,7 @@ import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { deletePackageAction, removePackageImageAction, savePackageAction } from "@/app/packages/actions";
+import { withFrom } from "@/lib/paging";
 import type { PackageKind } from "@/server/packages";
 
 type Image = { id: number; url: string; caption: string };
@@ -33,7 +34,8 @@ export function PackageView({
   models: Model[];
   cells: Cell[];
 }) {
-  const self = kind === "battery" ? `/battery-packages/${profile.id}` : `/packages/${profile.id}`;
+  const base = kind === "battery" ? `/battery-packages/${profile.id}` : `/packages/${profile.id}`;
+  const self = listHref.includes("?") ? `${base}?from=${encodeURIComponent(listHref)}` : base;
   return (
     <div className="grid max-w-4xl gap-5">
       <PageHeader
@@ -74,7 +76,7 @@ export function PackageView({
             <ul className="divide-y divide-line border border-line bg-panel">
               {parts.map((part) => (
                 <li key={part.id}>
-                  <Link href={`/catalog/${part.id}`} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-paper">
+                  <Link href={withFrom(`/catalog/${part.id}`, self)} className="flex items-center justify-between gap-3 px-3 py-2 hover:bg-paper">
                     <span>
                       <span className="block font-medium">{part.name}</span>
                       <span className="text-xs text-muted">{[part.manufacturer, part.manufacturerPartNumber, part.category].filter(Boolean).join(" · ")}</span>
@@ -109,7 +111,7 @@ export function PackageView({
               <ul className="divide-y divide-line border border-line bg-panel">
                 {cells.map((cell) => (
                   <li key={cell.id}>
-                    <Link href={`/batteries/${cell.id}`} className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-paper">
+                    <Link href={withFrom(`/batteries/${cell.id}`, self)} className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-paper">
                       <span className="font-mono text-sm">{cell.code}</span>
                       <span className="text-xs text-muted">{cell.model}</span>
                     </Link>

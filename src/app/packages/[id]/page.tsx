@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { PackageView } from "@/components/package-view";
+import { backCrumb } from "@/lib/paging";
 import { getPackageProfile, listPackageUsage } from "@/server/packages";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,7 @@ export default async function PackagePage({
   return (
     <PackageView
       kind="component"
-      listHref="/packages"
+      listHref={backCrumb("Packages", "/packages", searchParams.from).href}
       notice={read("notice")}
       error={read("error")}
       editing={Boolean(read("edit") || read("error"))}

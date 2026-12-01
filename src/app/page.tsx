@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FlaskConical, PackagePlus, Plus } from "lucide-react";
-import { navGroups, settingsItem } from "@/components/nav-data";
+import { navGroups } from "@/components/nav-data";
 import { buttonClass } from "@/components/styles";
 import { getDb } from "@/db/client";
 import { formatWhen } from "@/lib/format";
@@ -98,7 +98,7 @@ export default async function HomePage() {
       </section>
 
       <section className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-        {navGroups.flatMap((group) => group.items).concat(settingsItem).map((item) => {
+        {navGroups.flatMap((group) => group.items).map((item) => {
           const Icon = item.icon;
           return (
             <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-lg border border-line bg-panel px-3 py-2 hover:border-accent">

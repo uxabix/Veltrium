@@ -214,6 +214,7 @@ export async function listStock(db: AppDatabase, filters?: StockFilters) {
       componentId: components.id,
       componentName: components.name,
       manufacturerPartNumber: components.manufacturerPartNumber,
+      imageUrl: components.imageUrl,
       locationId: storageLocations.id,
       locationName: storageLocations.name,
       parentId: storageLocations.parentId,

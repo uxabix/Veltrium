@@ -47,14 +47,11 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
       { href: "/catalog/attributes", label: "Specifications", icon: SlidersHorizontal, hint: "Attributes and categories" },
     ],
   },
+  {
+    label: "Application",
+    items: [{ href: "/settings", label: "Settings", icon: Settings, hint: "Export, import, and backups" }],
+  },
 ];
-
-export const settingsItem: NavItem = {
-  href: "/settings",
-  label: "Settings",
-  icon: Settings,
-  hint: "Export, import, and backups",
-};
 
 export function navActive(href: string, pathname: string) {
   if (href === "/catalog") {

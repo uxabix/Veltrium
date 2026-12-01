@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
 import {
   attributeDefinitions,
@@ -165,6 +165,45 @@ export async function getPackageProfile(db: AppDatabase, id: number) {
   if (!profile) return null;
   const images = await db.select().from(packageImages).where(eq(packageImages.packageProfileId, id)).orderBy(asc(packageImages.id));
   return { ...profile, images };
+}
+
+export function packageThumbByName(profiles: { name: string; images: { url: string }[] }[]) {
+  const thumbs = new Map<string, string>();
+  for (const profile of profiles) {
+    const url = profile.images[0]?.url;
+    if (url) thumbs.set(profile.name.trim().toLowerCase(), url);
+  }
+  return thumbs;
+}
+
+export function lookupPackageThumb(thumbs: Map<string, string>, name: string | null | undefined) {
+  const key = name?.trim().toLowerCase();
+  if (!key) return null;
+  return thumbs.get(key) ?? null;
+}
+
+/** First package-library image for each component whose package attribute matches a named footprint. */
+export async function componentPackageThumbs(db: AppDatabase, componentIds: number[]) {
+  const thumbs = new Map<number, string>();
+  const ids = [...new Set(componentIds.filter((id) => Number.isInteger(id)))];
+  if (ids.length === 0) return thumbs;
+  const [profiles, assigned] = await Promise.all([
+    listPackageProfiles(db, "component"),
+    db
+      .select({
+        componentId: componentAttributeValues.componentId,
+        valueText: componentAttributeValues.valueText,
+      })
+      .from(componentAttributeValues)
+      .innerJoin(attributeDefinitions, eq(attributeDefinitions.id, componentAttributeValues.attributeDefinitionId))
+      .where(and(inArray(componentAttributeValues.componentId, ids), eq(attributeDefinitions.code, "package"))),
+  ]);
+  const byName = packageThumbByName(profiles);
+  for (const row of assigned) {
+    const url = lookupPackageThumb(byName, row.valueText);
+    if (url) thumbs.set(row.componentId, url);
+  }
+  return thumbs;
 }
 
 export async function listPackageUsage(db: AppDatabase, name: string, kind: PackageKind) {

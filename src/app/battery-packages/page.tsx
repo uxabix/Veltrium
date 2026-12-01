@@ -1,5 +1,6 @@
 import { getDb } from "@/db/client";
 import { PackageLibrary } from "@/components/package-library";
+import { cardPageSize, readPage, slicePage } from "@/lib/paging";
 import { listPackageProfiles } from "@/server/packages";
 
 export const dynamic = "force-dynamic";
@@ -20,6 +21,14 @@ export default async function BatteryPackagesPage({
     if (!query) return true;
     return [profile.name, profile.dimensions, profile.notes].join(" ").toLowerCase().includes(query);
   });
+  const paged = slicePage(profiles, readPage(searchParams.page), cardPageSize);
+  const pageHref = (target: number) => {
+    const params = new URLSearchParams();
+    if (queryText) params.set("q", queryText);
+    if (target > 1) params.set("page", String(target));
+    const text = params.toString();
+    return `/battery-packages${text ? `?${text}` : ""}`;
+  };
   return (
     <PackageLibrary
       kind="battery"
@@ -29,7 +38,10 @@ export default async function BatteryPackagesPage({
       query={queryText}
       notice={read("notice")}
       error={read("error")}
-      profiles={profiles}
+      profiles={paged.rows}
+      page={paged.page}
+      totalPages={paged.totalPages}
+      pageHref={pageHref}
     />
   );
 }

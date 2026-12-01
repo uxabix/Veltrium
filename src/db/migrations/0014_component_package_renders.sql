@@ -1,0 +1,95 @@
+-- Component packages use local 3D-style renders. Battery photos are left unchanged.
+-- Relative URLs are served by this app, so the pictures do not depend on another site staying up.
+
+ALTER TABLE package_images DROP CONSTRAINT IF EXISTS package_images_url_check;
+ALTER TABLE package_images ADD CONSTRAINT package_images_url_check
+  CHECK (url ~* '^(https?://|/)');
+
+DELETE FROM package_images
+WHERE package_profile_id IN (SELECT id FROM package_profiles WHERE kind = 'component');
+
+INSERT INTO package_images (package_profile_id, url, caption)
+SELECT profile.id, image.url, image.caption
+FROM package_profiles AS profile
+JOIN (
+  VALUES
+    ('01005', '/package-renders/chip.svg', 'Chip package render'),
+    ('0201', '/package-renders/chip.svg', 'Chip package render'),
+    ('0402', '/package-renders/chip.svg', 'Chip package render'),
+    ('0603', '/package-renders/chip.svg', 'Chip package render'),
+    ('0805', '/package-renders/chip.svg', 'Chip package render'),
+    ('1206', '/package-renders/chip.svg', 'Chip package render'),
+    ('1210', '/package-renders/chip.svg', 'Chip package render'),
+    ('1812', '/package-renders/chip.svg', 'Chip package render'),
+    ('2010', '/package-renders/chip.svg', 'Chip package render'),
+    ('2512', '/package-renders/chip.svg', 'Chip package render'),
+    ('SOT-23', '/package-renders/sot23.png', 'SOT-23 3D render'),
+    ('SOT-23-5', '/package-renders/sot23.png', 'SOT-23 family 3D render'),
+    ('SOT-23-6', '/package-renders/sot23.png', 'SOT-23 family 3D render'),
+    ('SOT-323', '/package-renders/sot23.png', 'Small SOT 3D render'),
+    ('SOT-363', '/package-renders/sot363.png', 'SOT-363 3D render'),
+    ('SOT-666', '/package-renders/sot363.png', 'Six-pin SOT 3D render'),
+    ('SOT-89', '/package-renders/sot23.png', 'SOT power outline, shown as a gull-wing SOT'),
+    ('SOT-223', '/package-renders/sot23.png', 'SOT power outline, shown as a gull-wing SOT'),
+    ('SOD-123', '/package-renders/sod.svg', 'SOD diode render'),
+    ('SOD-323', '/package-renders/sod.svg', 'SOD diode render'),
+    ('SOD-523', '/package-renders/sod.svg', 'SOD diode render'),
+    ('SMA (DO-214AC)', '/package-renders/sma.svg', 'SMA diode render'),
+    ('SMB (DO-214AA)', '/package-renders/sma.svg', 'SMB uses the same outline family as SMA'),
+    ('SMC (DO-214AB)', '/package-renders/sma.svg', 'SMC uses the same outline family as SMA'),
+    ('DO-35', '/package-renders/axial.svg', 'Axial diode render'),
+    ('DO-41', '/package-renders/axial.svg', 'Axial diode render'),
+    ('MiniMELF', '/package-renders/melf.svg', 'MELF cylinder render'),
+    ('MELF', '/package-renders/melf.svg', 'MELF cylinder render'),
+    ('SOIC-8', '/package-renders/pkg-soic.jpg', 'SOIC render'),
+    ('SOIC-14', '/package-renders/pkg-soic.jpg', 'SOIC render'),
+    ('SOIC-16', '/package-renders/pkg-soic.jpg', 'SOIC render'),
+    ('SOIC-28', '/package-renders/pkg-soic.jpg', 'SOIC render'),
+    ('MSOP-8', '/package-renders/pkg-msop.jpg', 'MSOP render'),
+    ('MSOP-10', '/package-renders/pkg-msop.jpg', 'MSOP render'),
+    ('SSOP-16', '/package-renders/pkg-ssop.jpg', 'SSOP render'),
+    ('SSOP-20', '/package-renders/pkg-ssop.jpg', 'SSOP render'),
+    ('TSSOP-8', '/package-renders/pkg-tssop.jpg', 'TSSOP render'),
+    ('TSSOP-14', '/package-renders/pkg-tssop.jpg', 'TSSOP render'),
+    ('TSSOP-16', '/package-renders/pkg-tssop.jpg', 'TSSOP render'),
+    ('HTSSOP-16', '/package-renders/pkg-tssop.jpg', 'TSSOP with a thermal pad'),
+    ('DIP-8', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-14', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-16', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-20', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-24', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-28', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('DIP-40', '/package-renders/pkg-pdip.jpg', 'DIP render'),
+    ('PDIP-14', '/package-renders/pkg-pdip.jpg', 'Plastic DIP render'),
+    ('PLCC-28', '/package-renders/pkg-plcc.jpg', 'PLCC render'),
+    ('PLCC-44', '/package-renders/pkg-plcc.jpg', 'PLCC render'),
+    ('PLCC-68', '/package-renders/pkg-plcc.jpg', 'PLCC render'),
+    ('QFN-16', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('QFN-20', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('QFN-24', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('QFN-32', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('QFN-48', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('QFN-64', '/package-renders/pkg-qfn.jpg', 'QFN render'),
+    ('WSON-8', '/package-renders/pkg-qfn.jpg', 'No-lead package render'),
+    ('DFN-8', '/package-renders/pkg-dfn.jpg', 'DFN render'),
+    ('TQFP-32', '/package-renders/pkg-tqfp.jpg', 'TQFP render'),
+    ('TQFP-44', '/package-renders/pkg-tqfp.jpg', 'TQFP render'),
+    ('TQFP-64', '/package-renders/pkg-tqfp.jpg', 'TQFP render'),
+    ('TQFP-100', '/package-renders/pkg-tqfp.jpg', 'TQFP render'),
+    ('LQFP-48', '/package-renders/pkg-lqfp.jpg', 'LQFP render'),
+    ('LQFP-64', '/package-renders/pkg-lqfp.jpg', 'LQFP render'),
+    ('LQFP-100', '/package-renders/pkg-lqfp.jpg', 'LQFP render'),
+    ('LQFP-144', '/package-renders/pkg-lqfp.jpg', 'LQFP render'),
+    ('TO-252', '/package-renders/pkg-dpak.jpg', 'DPAK render'),
+    ('TO-263', '/package-renders/pkg-ddpak.jpg', 'D2PAK render'),
+    ('TO-220', '/package-renders/to220.svg', 'TO-220 render'),
+    ('TO-220AB', '/package-renders/to220.svg', 'TO-220 render'),
+    ('TO-247', '/package-renders/to220.svg', 'Larger tab package, shown as TO-220'),
+    ('TO-126', '/package-renders/to220.svg', 'Flat tab package, shown as TO-220'),
+    ('TO-92', '/package-renders/to92.svg', 'TO-92 render'),
+    ('TO-18', '/package-renders/to18.svg', 'Metal can render'),
+    ('HC-49', '/package-renders/hc49.svg', 'Crystal can render'),
+    ('3225', '/package-renders/xtal.svg', 'SMD crystal render'),
+    ('5032', '/package-renders/xtal.svg', 'SMD crystal render')
+) AS image(name, url, caption)
+  ON image.name = profile.name AND profile.kind = 'component';

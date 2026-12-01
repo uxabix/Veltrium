@@ -15,6 +15,9 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import { controlClass } from "@/components/styles";
+import { Pager } from "@/components/pager";
+
+export { Pager };
 
 export function PageHeader({
   title,
@@ -233,35 +236,6 @@ export function FilterChips({ chips }: { chips: { label: string; href: string }[
         </li>
       ))}
     </ul>
-  );
-}
-
-export function Pager({
-  page,
-  totalPages,
-  href,
-}: {
-  page: number;
-  totalPages: number;
-  href: (page: number) => string;
-}) {
-  if (totalPages <= 1) return null;
-  return (
-    <nav className="mt-4 flex items-center justify-between text-sm">
-      <span className="text-xs text-muted">Page {page} of {totalPages}</span>
-      <div className="flex gap-2">
-        {page > 1 ? (
-          <Link href={href(page - 1)} className="inline-flex items-center gap-1 rounded-md border border-line bg-panel px-3 py-1 text-xs">
-            <ChevronLeft className="h-3.5 w-3.5" /> Previous
-          </Link>
-        ) : null}
-        {page < totalPages ? (
-          <Link href={href(page + 1)} className="inline-flex items-center gap-1 rounded-md border border-line bg-panel px-3 py-1 text-xs">
-            Next <ChevronRight className="h-3.5 w-3.5" />
-          </Link>
-        ) : null}
-      </div>
-    </nav>
   );
 }
 

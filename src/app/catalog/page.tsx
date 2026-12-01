@@ -6,9 +6,11 @@ import { Thumb } from "@/components/thumb";
 import { DataTable, EmptyState, Field, FilterChips, PageHeader, Pager, SelectInput, StatusBadge, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/db/client";
+import { withFrom } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { categoryPath, listCategories, searchComponentsPaged } from "@/server/catalog";
 import { onHandByComponent } from "@/server/inventory";
+import { componentPackageThumbs } from "@/server/packages";
 import { catalogFilterSchema } from "@/server/validators";
 
 export const dynamic = "force-dynamic";
@@ -45,6 +47,7 @@ export default async function CatalogPage({
     onHandByComponent(db),
   ]);
   const { rows, total, page, totalPages, pageSize } = result;
+  const packageThumbs = await componentPackageThumbs(db, rows.map((row) => row.id));
 
   const pageHref = (targetPage: number, size = pageSize) => {
     const params = new URLSearchParams();
@@ -144,15 +147,15 @@ export default async function CatalogPage({
               </thead>
               <tbody>
                 {rows.map((row) => (
-                  <tr key={row.id} data-href={`/catalog/${row.id}`} className="cursor-pointer border-t border-line hover:bg-paper">
+                  <tr key={row.id} data-href={withFrom(`/catalog/${row.id}`, pageHref(page))} className="cursor-pointer border-t border-line hover:bg-paper">
                     <td className="px-3 py-2">
                       <input type="checkbox" name="ids" value={row.id} aria-label={`Compare ${row.name}`} />
                     </td>
                     <td className="px-3 py-2">
                       <div className="flex items-center gap-3">
-                        <Thumb src={row.imageUrl} alt="" className="h-10 w-10" />
+                        <Thumb src={row.imageUrl || packageThumbs.get(row.id)} alt="" className="h-10 w-10" />
                         <div>
-                          <Link href={`/catalog/${row.id}`} className="font-medium hover:underline">{row.name}</Link>
+                          <Link href={withFrom(`/catalog/${row.id}`, pageHref(page))} className="font-medium hover:underline">{row.name}</Link>
                           <div className="font-mono text-xs text-muted">{row.manufacturerPartNumber || "—"} · {row.manufacturer || "No manufacturer"}</div>
                         </div>
                       </div>

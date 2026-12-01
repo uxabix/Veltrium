@@ -5,6 +5,7 @@ import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
 import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
+import { backCrumb } from "@/lib/paging";
 import { getChemistry, listChemistryModels } from "@/server/chemistries";
 import { deleteChemistryAction, saveChemistryAction } from "../actions";
 
@@ -33,7 +34,7 @@ export default async function ChemistryPage({
       <PageHeader
         title={chemistry.name}
         lede="Battery chemistry"
-        crumbs={[{ href: "/chemistries", label: "Chemistries" }, { label: chemistry.name }]}
+        crumbs={[backCrumb("Chemistries", "/chemistries", searchParams.from), { label: chemistry.name }]}
       />
       <Notice notice={read("notice")} error={read("error")} />
       <section className="border border-line bg-panel p-4">
