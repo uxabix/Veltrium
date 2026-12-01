@@ -1,0 +1,30 @@
+[
+  {
+    "id": 68,
+    "attributes": { "diode_trr": "50000" }
+  },
+  {
+    "id": 73,
+    "attributes": { "diode_trr": "30000" }
+  },
+  {
+    "id": 78,
+    "attributes": { "diode_trr": "30000" }
+  },
+  {
+    "id": 79,
+    "attributes": { "diode_trr": "30000" }
+  },
+  {
+    "id": 197,
+    "attributes": { "diode_trr": "30000" }
+  },
+  {
+    "id": 198,
+    "attributes": { "diode_trr": "30000" }
+  },
+  {
+    "id": 199,
+    "attributes": { "diode_trr": "30000" }
+  }
+]

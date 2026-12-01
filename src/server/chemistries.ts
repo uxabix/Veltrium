@@ -1,6 +1,7 @@
 import { asc, eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
 import { batteries, batteryChemistries, batteryModels } from "@/db/schema";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError } from "./errors";
 
 export async function listChemistries(db: AppDatabase) {
@@ -58,11 +59,13 @@ export async function saveChemistry(db: AppDatabase, input: { id: number | null;
         .set({ chemistry: name, updatedAt: new Date() })
         .where(sql`lower(${batteryModels.chemistry}) = ${current.name.toLowerCase()}`);
     }
+    markLabWrite(db);
     return current.id;
   }
 
   if (clash) throw new AppError("A chemistry with this name already exists. Edit it in the list.");
   const created = await db.insert(batteryChemistries).values({ name, notes }).returning();
+  markLabWrite(db);
   return created[0]?.id ?? null;
 }
 
@@ -70,6 +73,7 @@ export async function deleteChemistry(db: AppDatabase, id: number) {
   const current = await getChemistry(db, id);
   if (!current) throw new AppError("That chemistry was not found.");
   await db.delete(batteryChemistries).where(eq(batteryChemistries.id, id));
+  markLabWrite(db);
 }
 
 export async function listChemistryModels(db: AppDatabase, name: string) {

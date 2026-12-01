@@ -1,0 +1,1 @@
+export { canonicalPackageName, normalizePackage, packageFromMpnBracket } from "../../src/lib/package-names";

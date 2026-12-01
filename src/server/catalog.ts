@@ -7,6 +7,7 @@ import {
   components,
 } from "@/db/schema";
 import type { AppDatabase } from "@/db/client";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError, ConflictError, errorMessage } from "./errors";
 import { compareNumbers } from "./numeric";
 import { onHandByComponent } from "./inventory";
@@ -129,6 +130,7 @@ export async function createCategory(
     .insert(componentCategories)
     .values({ name: trimmed, description: description.trim(), parentId: parentId ?? null })
     .returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -424,6 +426,7 @@ export async function createComponent(db: AppDatabase, input: unknown) {
       accentColor: parsed.accentOn && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor ?? "") ? parsed.accentColor! : null,
     })
     .returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -453,6 +456,7 @@ export async function updateComponent(db: AppDatabase, id: number, input: unknow
     .where(and(eq(components.id, id), eq(components.version, parsed.version)))
     .returning();
   if (updated.length === 0) throw new ConflictError();
+  markLabWrite(db);
   return updated[0];
 }
 
@@ -463,6 +467,7 @@ export async function deleteComponent(db: AppDatabase, id: number) {
       const deleted = await tx.delete(components).where(eq(components.id, id)).returning({ id: components.id });
       if (deleted.length === 0) throw new AppError("Component not found.");
     });
+    markLabWrite(db);
   } catch (error) {
     if (error instanceof AppError) throw error;
     const message = errorMessage(error);
@@ -502,7 +507,7 @@ export async function createAttributeDefinition(db: AppDatabase, input: unknown)
   if (parsed.dataType === "enum" && parsed.options.length === 0) {
     throw new AppError("Enter at least one option for an enumeration, separated by commas.");
   }
-  return db.transaction(async (tx) => {
+  const definition = await db.transaction(async (tx) => {
     const created = await tx
       .insert(attributeDefinitions)
       .values({
@@ -514,19 +519,21 @@ export async function createAttributeDefinition(db: AppDatabase, input: unknown)
         subject: parsed.subject,
       })
       .returning();
-    const definition = created[0];
-    if (!definition) throw new AppError("The specification could not be saved.");
+    const row = created[0];
+    if (!row) throw new AppError("The specification could not be saved.");
     if (parsed.dataType === "enum") {
       await tx.insert(attributeEnumOptions).values(
         parsed.options.map((value, index) => ({
-          attributeDefinitionId: definition.id,
+          attributeDefinitionId: row.id,
           value,
           sortOrder: index,
         })),
       );
     }
-    return definition;
+    return row;
   });
+  markLabWrite(db);
+  return definition;
 }
 
 export async function updateAttributeDefinition(db: AppDatabase, id: number, input: unknown) {
@@ -554,6 +561,7 @@ export async function updateAttributeDefinition(db: AppDatabase, id: number, inp
       );
     }
   });
+  markLabWrite(db);
 }
 
 export async function saveComponentAttributes(
@@ -591,6 +599,7 @@ export async function saveComponentAttributes(
         });
     }
   });
+  markLabWrite(db);
 }
 
 export function valuePayload(dataType: AttributeType, value: string, options: string[]) {

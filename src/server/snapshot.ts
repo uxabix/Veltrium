@@ -1017,6 +1017,8 @@ export async function importSnapshot(db: AppDatabase, snapshot: Snapshot): Promi
     snapshot.projects.length +
     snapshot.reservations.length +
     snapshot.materialEvents.length;
+  const { markLabWrite } = await import("@/server/lab-write");
+  markLabWrite(db);
   return {
     created,
     updated: 0,

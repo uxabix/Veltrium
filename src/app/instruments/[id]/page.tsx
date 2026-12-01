@@ -37,6 +37,21 @@ export default async function InstrumentPage({
         crumbs={[backCrumb("Instruments", "/instruments", searchParams.from), { label: instrument.name }]}
       />
       <Notice notice={read("notice")} error={read("error")} />
+      <Expandable initiallyOpen={Boolean(read("edit") || read("error"))} closedLabel="Edit" openLabel="Close editor" summary={<span className="text-sm font-medium">Edit this instrument</span>}>
+        <form action={updateInstrumentAction} className="grid gap-2 md:grid-cols-[1fr_1.4fr_auto]">
+          <input type="hidden" name="id" value={instrument.id} />
+          <Field label="Name"><TextInput name="name" defaultValue={instrument.name} required /></Field>
+          <Field label="Notes"><TextInput name="notes" defaultValue={instrument.notes} /></Field>
+          <div className="flex items-end"><SubmitButton tone="quiet">Save</SubmitButton></div>
+        </form>
+        {instrument.testCount > 0 ? (
+          <p className="text-xs text-muted">Recorded on {instrument.testCount} tests, so this instrument stays in the history and cannot be deleted.</p>
+        ) : (
+          <ConfirmButton action={deleteInstrumentAction} title={`Delete ${instrument.name}`} body="This instrument is not on a test yet, so the record can be removed." confirmLabel="Delete instrument" hidden={{ id: instrument.id }}>
+            Delete instrument
+          </ConfirmButton>
+        )}
+      </Expandable>
       <section className="grid gap-4 border border-line bg-panel p-4 md:grid-cols-[16rem_1fr]">
         {instrument.images.length > 0 ? (
           <div className="grid gap-3">
@@ -85,21 +100,6 @@ export default async function InstrumentPage({
           </ul>
         )}
       </section>
-      <Expandable initiallyOpen={Boolean(read("edit") || read("error"))} closedLabel="Edit" openLabel="Close editor" summary={<span className="text-sm font-medium">Edit this instrument</span>}>
-        <form action={updateInstrumentAction} className="grid gap-2 md:grid-cols-[1fr_1.4fr_auto]">
-          <input type="hidden" name="id" value={instrument.id} />
-          <Field label="Name"><TextInput name="name" defaultValue={instrument.name} required /></Field>
-          <Field label="Notes"><TextInput name="notes" defaultValue={instrument.notes} /></Field>
-          <div className="flex items-end"><SubmitButton tone="quiet">Save</SubmitButton></div>
-        </form>
-        {instrument.testCount > 0 ? (
-          <p className="text-xs text-muted">Recorded on {instrument.testCount} tests, so this instrument stays in the history and cannot be deleted.</p>
-        ) : (
-          <ConfirmButton action={deleteInstrumentAction} title={`Delete ${instrument.name}`} body="This instrument is not on a test yet, so the record can be removed." confirmLabel="Delete instrument" hidden={{ id: instrument.id }}>
-            Delete instrument
-          </ConfirmButton>
-        )}
-      </Expandable>
     </div>
   );
 }

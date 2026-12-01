@@ -179,7 +179,10 @@ function splitCsvLine(line: string): string[] {
 }
 
 export async function importRecords(db: AppDatabase, kind: "snapshot" | "components" | "stock", text: string) {
-  return db.transaction(async (tx) => executeImport(tx as unknown as AppDatabase, kind, text));
+  const report = await db.transaction(async (tx) => executeImport(tx as unknown as AppDatabase, kind, text));
+  const { notifyLabDataChanged } = await import("@/db/lab-guard");
+  notifyLabDataChanged(db);
+  return report;
 }
 
 export async function previewRecords(db: AppDatabase, kind: "snapshot" | "components" | "stock", text: string) {

@@ -10,6 +10,8 @@ import {
   packageImages,
   packageProfiles,
 } from "@/db/schema";
+import { withFrom } from "@/lib/paging";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError } from "./errors";
 
 export type PackageKind = "component" | "battery";
@@ -109,6 +111,7 @@ export async function savePackageProfile(
       caption: input.imageCaption.trim(),
     });
   }
+  markLabWrite(db);
 }
 
 export async function deletePackageProfile(db: AppDatabase, id: number, kind: PackageKind) {
@@ -118,6 +121,7 @@ export async function deletePackageProfile(db: AppDatabase, id: number, kind: Pa
     await tx.delete(packageImages).where(eq(packageImages.packageProfileId, id));
     await tx.delete(packageProfiles).where(eq(packageProfiles.id, id));
   });
+  markLabWrite(db);
 }
 
 export async function removePackageImage(db: AppDatabase, imageId: number, kind: PackageKind) {
@@ -126,6 +130,7 @@ export async function removePackageImage(db: AppDatabase, imageId: number, kind:
   const [profile] = await db.select().from(packageProfiles).where(eq(packageProfiles.id, image.packageProfileId));
   if (!profile || profile.kind !== kind) throw new AppError("That image does not belong to this list.");
   await db.delete(packageImages).where(eq(packageImages.id, imageId));
+  markLabWrite(db);
 }
 
 export async function savePackageHints(
@@ -158,6 +163,7 @@ export async function savePackageHints(
       caption: hints.imageCaption?.trim() ?? "",
     });
   }
+  markLabWrite(db);
 }
 
 export async function getPackageProfile(db: AppDatabase, id: number) {
@@ -180,6 +186,44 @@ export function lookupPackageThumb(thumbs: Map<string, string>, name: string | n
   const key = name?.trim().toLowerCase();
   if (!key) return null;
   return thumbs.get(key) ?? null;
+}
+
+export type PackageProfileCard = {
+  id: number;
+  name: string;
+  dimensions: string;
+  notes: string;
+  images: { url: string; caption: string }[];
+};
+
+export function findPackageProfileByName(profiles: PackageProfileCard[], name: string | null | undefined) {
+  const key = name?.trim().toLowerCase();
+  if (!key) return null;
+  return profiles.find((profile) => profile.name.trim().toLowerCase() === key) ?? null;
+}
+
+export type PackageRefData = {
+  name: string;
+  href: string;
+  dimensions: string;
+  notes: string;
+  imageUrl: string | null;
+  imageCaption: string;
+  kind: PackageKind;
+};
+
+export function packageRefData(profile: PackageProfileCard, kind: PackageKind, from?: string): PackageRefData {
+  const base = kind === "battery" ? `/battery-packages/${profile.id}` : `/packages/${profile.id}`;
+  const image = profile.images[0];
+  return {
+    name: profile.name,
+    href: from ? withFrom(base, from) : base,
+    dimensions: profile.dimensions,
+    notes: profile.notes,
+    imageUrl: image?.url ?? null,
+    imageCaption: image?.caption ?? "",
+    kind,
+  };
 }
 
 /** First package-library image for each component whose package attribute matches a named footprint. */

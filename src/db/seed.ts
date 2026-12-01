@@ -11,7 +11,11 @@ const exampleNote = "Example record included so the lab is not empty on first la
 export async function seedIfEmpty(db: AppDatabase) {
   const result = await db.execute(sql`select count(*)::int as count from components`);
   const rows = Array.isArray(result) ? result : result.rows;
-  if (Number(rows[0]?.count ?? 0) > 0) return;
+  const count = Number(rows[0]?.count ?? 0);
+  if (count > 0) return;
+
+  const { hasAnyLabBackup } = await import("./lab-guard");
+  if (hasAnyLabBackup()) return;
 
   // ── look up categories that were already created by the migration ──────────
   const allCategories = await db.select().from(componentCategories);

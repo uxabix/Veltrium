@@ -13,6 +13,7 @@ import {
   instrumentImages,
   batteryTestInstruments,
 } from "@/db/schema";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError, ConflictError } from "./errors";
 import { percentRatio } from "./numeric";
 import { listAttributeDefinitions, valuePayload } from "./catalog";
@@ -66,9 +67,11 @@ export async function saveBatteryModel(db: AppDatabase, id: number | null, input
       .where(and(eq(batteryModels.id, id), eq(batteryModels.version, parsed.version)))
       .returning();
     if (updated.length === 0) throw new ConflictError();
+    markLabWrite(db);
     return updated[0];
   }
   const created = await db.insert(batteryModels).values(values).returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -378,9 +381,11 @@ export async function saveBattery(db: AppDatabase, id: number | null, input: unk
       .where(and(eq(batteries.id, id), eq(batteries.version, parsed.version)))
       .returning();
     if (updated.length === 0) throw new ConflictError();
+    markLabWrite(db);
     return updated[0];
   }
   const created = await db.insert(batteries).values(values).returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -400,6 +405,7 @@ export async function setBaselineTest(db: AppDatabase, batteryId: number, testId
     .where(eq(batteries.id, batteryId))
     .returning();
   if (updated.length === 0) throw new AppError("Battery cell not found.");
+  markLabWrite(db);
   return updated[0];
 }
 
@@ -459,6 +465,7 @@ export async function recordBatteryTest(db: AppDatabase, input: unknown) {
       await db.insert(batteryTestInstruments).values(rows.map((instrument) => ({ testId: test.id, instrumentId: instrument.id })));
     }
   }
+  markLabWrite(db);
   return test;
 }
 
@@ -491,6 +498,7 @@ export async function voidBatteryTest(db: AppDatabase, testId: number, reason: s
     .where(and(eq(batteryTests.id, testId), eq(batteryTests.voided, false)))
     .returning();
   if (updated.length === 0) throw new AppError("That test is already voided or no longer exists.");
+  markLabWrite(db);
   return updated[0];
 }
 

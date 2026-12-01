@@ -6,15 +6,16 @@ import { Expandable } from "@/components/expandable";
 import { ActionPanel, ConfirmButton } from "@/components/overlays";
 import { MovementForm } from "@/components/movement-form";
 import { Thumb } from "@/components/thumb";
-import { AccentField, ExternalLink, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput, levelClass } from "@/components/ui";
+import { AccentField, ExternalLink, Field, Notice, PageHeader, Pager, SelectInput, StatusBadge, TextArea, TextInput, levelClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/db/client";
-import { backCrumb } from "@/lib/paging";
+import { backCrumb, mergeSearchHref, readPage, slicePage } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { specPlacement } from "@/lib/spec-groups";
 import { categoryPath, getComponent, listAttributeDefinitions, listCategories } from "@/server/catalog";
 import { listLocations, listStockForComponent, locationPath } from "@/server/inventory";
-import { componentPackageThumbs, listPackageProfiles } from "@/server/packages";
+import { PackageRefLink } from "@/components/package-ref-link";
+import { componentPackageThumbs, findPackageProfileByName, listPackageProfiles, packageRefData } from "@/server/packages";
 import { deleteComponentAction, updateComponentAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -52,6 +53,11 @@ export default async function ComponentPage({
     })
     .filter((value) => value.text)
     .sort((a, b) => a.place.sort - b.place.sort || a.label.localeCompare(b.label));
+  const detailPath = `/catalog/${id}`;
+  const stockPage = slicePage(stockInfo.lots, readPage(searchParams.page));
+  const packageSpec = specs.find((value) => value.code === "package");
+  const packageProfile = findPackageProfileByName(packages, packageSpec?.text);
+  const packageLink = packageProfile ? packageRefData(packageProfile, "component", detailPath) : null;
 
   return (
     <div className="grid gap-5">
@@ -84,37 +90,6 @@ export default async function ComponentPage({
             Manage in Inventory
           </Link>
         </div>
-      </section>
-      <section className="rounded-lg border border-line bg-panel p-4">
-        <h2 className="mb-2 text-sm font-semibold">Stock · {stockInfo.total} {stockInfo.unit}</h2>
-        {stockInfo.lots.length === 0 ? <p className="text-sm text-muted">No stock lots recorded yet.</p> : (
-          <ul className="divide-y divide-line text-sm">
-            {stockInfo.lots.map((lot) => (
-              <li key={lot.id} className="flex items-center justify-between py-1.5">
-                <span>{lot.locationPath}</span>
-                <span className="flex items-center gap-2">
-                  <span className={`font-mono tabular-nums ${levelClass(lot.stockLevel)}`}>{lot.quantity} {lot.unit}</span>
-                  <StatusBadge value={lot.stockLevel} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section className="rounded-lg border border-line bg-panel p-4">
-        <h2 className="mb-3 text-sm font-semibold">Specifications</h2>
-        {component.description ? <p className="mb-3 whitespace-pre-wrap text-sm">{component.description}</p> : null}
-        {component.notes ? <p className="mb-3 whitespace-pre-wrap text-sm text-muted">{component.notes}</p> : null}
-        {specs.length === 0 ? <p className="text-sm text-muted">No specifications recorded yet.</p> : (
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {specs.map((value) => (
-              <li key={value.id} className={`rounded-md px-3 py-2 text-sm ${specTone(value).chip}`}>
-                <span className="block text-xs text-muted">{value.label}</span>
-                <span className="font-mono tabular-nums">{value.text}</span>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
       <Expandable initiallyOpen={Boolean(error)} closedLabel="Edit" summary={<span className="text-sm font-medium">Edit this part</span>}>
         <form action={updateComponentAction} className="grid gap-4">
@@ -178,6 +153,48 @@ export default async function ComponentPage({
           Delete
         </ConfirmButton>
       </Expandable>
+      <section className="rounded-lg border border-line bg-panel p-4">
+        <h2 className="mb-2 text-sm font-semibold">Stock · {stockInfo.total} {stockInfo.unit}</h2>
+        {stockInfo.lots.length === 0 ? <p className="text-sm text-muted">No stock lots recorded yet.</p> : (
+          <>
+          <ul className="divide-y divide-line text-sm">
+            {stockPage.rows.map((lot) => (
+              <li key={lot.id} className="flex items-center justify-between py-1.5">
+                <span>{lot.locationPath}</span>
+                <span className="flex items-center gap-2">
+                  <span className={`font-mono tabular-nums ${levelClass(lot.stockLevel)}`}>{lot.quantity} {lot.unit}</span>
+                  <StatusBadge value={lot.stockLevel} />
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Pager
+            page={stockPage.page}
+            totalPages={stockPage.totalPages}
+            href={(target) => mergeSearchHref(detailPath, searchParams, { page: target }, ["page"])}
+          />
+          </>
+        )}
+      </section>
+      <section className="rounded-lg border border-line bg-panel p-4">
+        <h2 className="mb-3 text-sm font-semibold">Specifications</h2>
+        {component.description ? <p className="mb-3 whitespace-pre-wrap text-sm">{component.description}</p> : null}
+        {component.notes ? <p className="mb-3 whitespace-pre-wrap text-sm text-muted">{component.notes}</p> : null}
+        {specs.length === 0 ? <p className="text-sm text-muted">No specifications recorded yet.</p> : (
+          <ul className="grid gap-2 sm:grid-cols-2 overflow-visible">
+            {specs.map((value) => (
+              <li key={value.id} className={`rounded-md px-3 py-2 text-sm ${specTone(value).chip}`}>
+                <span className="block text-xs text-muted">{value.label}</span>
+                {value.code === "package" && packageLink ? (
+                  <PackageRefLink data={packageLink} className="font-mono tabular-nums" />
+                ) : (
+                  <span className="font-mono tabular-nums">{value.text}</span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

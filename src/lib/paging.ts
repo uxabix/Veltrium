@@ -33,6 +33,38 @@ export function readPage(value: string | string[] | undefined) {
   return Number.isInteger(page) && page > 0 ? page : 1;
 }
 
+export function readNamedPage(
+  searchParams: Record<string, string | string[] | undefined>,
+  key = "page",
+) {
+  const value = searchParams[key];
+  return readPage(value);
+}
+
+/** Build a detail-page URL, keeping unrelated query keys and applying page patches. */
+export function mergeSearchHref(
+  path: string,
+  searchParams: Record<string, string | string[] | undefined>,
+  patch: Record<string, string | number | undefined>,
+  omit: string[] = [],
+) {
+  const params = new URLSearchParams();
+  const reserved = new Set([...omit, ...Object.keys(patch)]);
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (reserved.has(key)) continue;
+    const raw = Array.isArray(value) ? value[0] : value;
+    if (raw) params.set(key, raw);
+  }
+  for (const [key, value] of Object.entries(patch)) {
+    if (value === undefined || value === "") continue;
+    const isPageKey = key === "page" || key.endsWith("Page");
+    if (isPageKey && Number(value) <= 1) continue;
+    params.set(key, String(value));
+  }
+  const qs = params.toString();
+  return `${path}${qs ? `?${qs}` : ""}`;
+}
+
 export function slicePage<T>(rows: T[], requestedPage: number, size = pageSize) {
   const totalPages = Math.max(1, Math.ceil(rows.length / size));
   const page = Math.min(requestedPage, totalPages);

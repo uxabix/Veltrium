@@ -1,0 +1,1010 @@
+[
+    {
+        "id":  67,
+        "descriptionEn":  "Single-digit red seven-segment display for simple readouts such as a counter, a mode number or output-state debugging. Drive every segment through its own series resistor, and find out whether it is common anode or common cathode with a multimeter in diode mode before you lay out the circuit. One digit needs about eight MCU pins; for several digits move to a 74HC595 shift register or a MAX7219 driver."
+    },
+    {
+        "id":  68,
+        "descriptionEn":  "Heavy-duty rectifier diode in an R-6 package with leads for through-hole or wired mounting. Suited to mains rectifiers, big linear supplies and reverse-polarity protection in high-current paths. It is a mains-frequency part, not a fast switching diode, so keep it out of switch-mode stages. Under sustained load let the leads carry the heat away and leave air around the body."
+    },
+    {
+        "id":  69,
+        "descriptionEn":  "High-voltage NPN switch in TO-126 for mains-powered switching circuits: old chargers, electronic ballasts, standby supplies. Fine for repairs and flyback experiments, but a MOSFET is the better pick for new designs. Fit a small heatsink once the dissipation is noticeable. Unbranded parts often have worse gain and breakdown than advertised, so bench-test them first."
+    },
+    {
+        "id":  70,
+        "descriptionEn":  "A 13003 variant in the SOT-32 case (essentially the same plastic body with a screw hole), common in cheap Chinese chargers and CFL drivers. Use it as a repair replacement in flyback and half-bridge stages where budget matters. The 43 marking says nothing reliable about the gain bin, so sort samples by measurement and do not run it heatsink-free in a loaded stage."
+    },
+    {
+        "id":  71,
+        "descriptionEn":  "13003 with the B suffix in SOT-32, usually selected for higher gain and a good fit for low-power flybacks and lamp drivers. A sensible compact high-voltage switch for power-supply repair. Give it a heatsink for continuous load, and when replacing keep the same letter index so storage time does not change."
+    },
+    {
+        "id":  72,
+        "descriptionEn":  "Power high-voltage NPN in TO-220 for ATX supplies, ballasts and flyback converters. Pick it when a 13003 runs out of current and the circuit is designed around a bipolar switch with transformer base drive. An insulated heatsink mount is mandatory; for new designs a MOSFET is more practical, and the base drive must supply enough turn-off current."
+    },
+    {
+        "id":  73,
+        "descriptionEn":  "The classic general-purpose rectifier diode in DO-41, the default choice for bridges and half-wave rectifiers on mains voltage. Good for adapters, line filters, reverse-polarity protection and relay-coil flyback clamping. It recovers slowly, so at high switching frequencies use fast diodes or Schottkys instead."
+    },
+    {
+        "id":  76,
+        "descriptionEn":  "General-purpose fast signal diode in a glass DO-35 body for logic, clamps, detectors and isolation in low-current circuits. Works well for diode logic, MCU input protection and damping small relay coils. It is not for power paths or mains rectification because both current and dissipation are small. The glass is fragile, so do not bend the leads right at the body."
+    },
+    {
+        "id":  74,
+        "descriptionEn":  "Switching signal diode in the leadless cylindrical LL-34 (MiniMELF) package for surface mounting. Use it when you want the familiar 1N4148 behaviour on an automated-assembly board: logic, clamps, detectors and signal-line protection. The round body rolls around during hand soldering, so hold it with tweezers and check polarity by the ring on the cathode end."
+    },
+    {
+        "id":  77,
+        "descriptionEn":  "Miniature fast signal diode in SOD-323 for dense surface-mount boards. Handy for signal-line protection, diode logic, detectors and small switching paths in compact gear. The tiny body dissipates much less than leaded versions, so leave margin on higher currents and in warm board areas."
+    },
+    {
+        "id":  75,
+        "descriptionEn":  "Through-hole 1N4148 fast signal diode in glass, the familiar part for prototyping and repair. Easy to solder onto a breadboard or perfboard for diode logic, input protection and simple detectors. Do not use it in power circuits or rectifiers, since current and dissipation are small. Watch polarity: the cathode is the end with the dark band on the glass."
+    },
+    {
+        "id":  78,
+        "descriptionEn":  "Medium-current rectifier diode in DO-201AD with solder leads, larger and tougher than a 1N4007. Suits moderate-power mains rectifiers, amplifier supplies and chargers, and it copes well with the inrush when mains capacitors charge. It is too slow for high-frequency converters, where fast diodes are needed."
+    },
+    {
+        "id":  79,
+        "descriptionEn":  "Higher-current rectifier diode in DO-201AD, often found in bridges and big amplifier supplies. Good for mains rectification, power charging circuits and reverse-polarity protection at serious currents. It rides through surges well but is too slow for high switching frequencies. Under long load the leads carry heat away, so keep them short."
+    },
+    {
+        "id":  80,
+        "descriptionEn":  "Popular through-hole Schottky diode in DO-41 with a low forward drop. Good in low-voltage rectifiers, reverse-polarity protection, power OR-ing and small buck or flyback converters. It has the usual Schottky drawbacks: noticeable leakage that grows with heat, and a limited reverse rating, so keep it out of mains circuits."
+    },
+    {
+        "id":  81,
+        "descriptionEn":  "Higher-current through-hole Schottky in DO-201AD for buck DC-DC converters, output rectifiers and reverse-polarity protection. The low forward drop cuts heat and losses compared with ordinary diodes. A good freewheeling diode for LM2596-style regulators. Watch leakage when hot and never exceed the reverse-voltage rating."
+    },
+    {
+        "id":  82,
+        "descriptionEn":  "Large I2C EEPROM in DIP-8, useful for calibration tables, logs and settings when the MCU\u0027s internal EEPROM is too small. Writes go in pages, so batch your data accordingly. Set the address with the A pins, and pull-ups on SDA and SCL are required. Write endurance is high but finite, so avoid hammering the same cells."
+    },
+    {
+        "id":  83,
+        "descriptionEn":  "Classic general-purpose NPN in TO-92 for relay drivers, LED switching and weak-signal amplification. Choose it for breadboards and teaching circuits when you need more current than a 2N3904 offers. Its complement is the 2N2907A. Mind the thermal limit near maximum current, and check the pinout because some makers reverse the lead order."
+    },
+    {
+        "id":  84,
+        "descriptionEn":  "A 2N2222 carrying a 1P mark, which on SMD parts normally indicates a 2N2222A. It is listed here in TO-92, so verify the pinout with a tester before placing it on a breadboard. Use it for low-power switches and relay drivers; a 2N2907A makes the matching PNP for a push-pull stage."
+    },
+    {
+        "id":  85,
+        "descriptionEn":  "Classic general-purpose PNP in TO-92 for relay switches, drivers and low-current amplifiers. Use it as the complement to the 2N2222A in push-pull and bridge stages. Pinouts differ between manufacturers, so check before soldering; for SMD boards use the MMBT2907."
+    },
+    {
+        "id":  86,
+        "descriptionEn":  "The most common small-signal NPN in TO-92 for switches, logic buffers and amplifiers. Reach for it when you need quick level matching or an LED driven from a microcontroller pin. Current capability is modest, so use a BC337 or 2N2222 for heavier loads; the complement is the 2N3906."
+    },
+    {
+        "id":  87,
+        "descriptionEn":  "The most common small-signal PNP in TO-92 for high-side switches, buffers and amplifiers. A good fit for breadboards and teaching circuits, particularly paired with the 2N3904. For loads in the hundreds of milliamps use a 2N2907A or BC327."
+    },
+    {
+        "id":  88,
+        "descriptionEn":  "High-voltage, low-current PNP in TO-92 for elevated-voltage stages, display drivers and current sources. Take it when you need a complement for the 2N5551. Not suitable for power loads; the SMD equivalent is the MMBT5401."
+    },
+    {
+        "id":  89,
+        "descriptionEn":  "High-voltage, low-current NPN in TO-92 for display drivers, high-voltage current sources and video amplifiers. Choose it when a 2N3904 or BC547 fails on voltage rating. It is not for power loads, and the matching PNP is the 2N5401."
+    },
+    {
+        "id":  90,
+        "descriptionEn":  "Low-power sensitive-gate thyristor (SCR), with the M suffix indicating the high-voltage grade. For simple regulators, crowbar protection, alarm circuits and switching a small load from a weak signal. A short gate pulse turns it on, and it only turns off when the current drops below the holding level. Treat the ratings as indicative and verify them against the marking."
+    },
+    {
+        "id":  91,
+        "descriptionEn":  "Four-digit multiplexed seven-segment block: like segments of all digits are tied together and each digit is enabled by its own common pin. Run the scan fast enough to avoid visible flicker, and put resistors on the segment lines, not on the digit lines. Because each digit only lights part of the time, drive the digit commons with transistor switches if you want bright output."
+    },
+    {
+        "id":  92,
+        "descriptionEn":  "Quad CMOS analog switch (HC4066) with modest on-resistance, in SOIC-14. It passes analog and digital signals within the supply range and is controlled by logic levels. Good for switching ADC inputs, sample-and-hold circuits and sensor multiplexing. Keep the signal inside the supply rails, and respect the chip\u0027s supply window."
+    },
+    {
+        "id":  93,
+        "descriptionEn":  "Eight-bit shift register with output latch: three MCU wires give you eight outputs, and several chips daisy-chain. Ideal for LED bars, seven-segment displays and relays through drivers. Outputs source only a small current, so heavier loads need a ULN2003 or transistors. Do not forget to tie OE low and SRCLR high."
+    },
+    {
+        "id":  94,
+        "descriptionEn":  "Low-power linear regulator for small 5 V rails, taking a wide input range. Fine for sensors and logic fed from small battery packs with small consumption. It heats when the input-to-output gap is large, so leave dissipation margin near its current limit. Add small ceramic capacitors on the input and output."
+    },
+    {
+        "id":  95,
+        "descriptionEn":  "PNP in SOT-23 marked 2T1 for SMD boards: low-current high-side switches and drivers. A practical stand-in for the S9012 on dense boards. Its complement is the 9013 marked J3. Thermal headroom is limited."
+    },
+    {
+        "id":  96,
+        "descriptionEn":  "NPN in SOT-23 marked J3 for SMD boards: low-current switches and LED drivers. A practical replacement for the S9013 in tight layouts. The tiny package limits heat removal, and the complementary pair is the 9012 marked 2T1."
+    },
+    {
+        "id":  97,
+        "descriptionEn":  "Low-noise PNP in TO-92 for audio preamplifiers, sensor front ends and low-current switching. The complement of the C1815, often used as a pair in push-pull stages. For SMD boards use the SOT-23 version."
+    },
+    {
+        "id":  98,
+        "descriptionEn":  "A1015 in SOT-23 for boards that need a low-noise, high-gain PNP. Suited to preamplifiers and high-side switches. The partner is the C1815 in SOT-23; dissipation is lower than the TO-92 version."
+    },
+    {
+        "id":  99,
+        "descriptionEn":  "High-voltage NPN in a surface-mount package (equivalent to the MMBTA42) for high-voltage stages: display drivers, low-power mains-side circuits and current sources. Choose it as the board-level cousin of the 2N5551 when you need more voltage headroom than an MMBT5551. Do not confuse it with the A92, which is the PNP complement."
+    },
+    {
+        "id":  100,
+        "descriptionEn":  "High-voltage PNP in a surface-mount package (equivalent to the MMBTA92) for display drivers, current sources and high-side switches at elevated voltage. The complement is the A42. Not for heavy currents, and watch the power limit of the SOT-23 case."
+    },
+    {
+        "id":  101,
+        "descriptionEn":  "ADS1115 ADC module with four inputs (or two differential pairs), a programmable-gain amplifier and I2C. Use it for precise, slow voltage, sensor and shunt measurements when the MCU\u0027s own ADC is not enough. The address is selected by wiring ADDR to GND, VDD, SDA or SCL, and the board already carries I2C pull-ups. Inputs must not exceed the supply, so the widest ranges are unreachable on 3.3 V. Use the ALERT/RDY pin to wait for conversions instead of polling blindly."
+    },
+    {
+        "id":  102,
+        "descriptionEn":  "Fixed low-voltage LDO in SOT-223, good for FPGA core and low-voltage logic fed from a 3.3 V rail. It needs a proper output capacitor with some ESR (tantalum or similar), otherwise it may oscillate. Current is limited by heat: with a large input-to-output gap dissipation climbs quickly, so give it a generous copper pour."
+    },
+    {
+        "id":  103,
+        "descriptionEn":  "AMS1117 fixed-output linear regulator in SOT-223, used for logic and memory rails derived from 3.3 V or 5 V. Account for the dropout and for the heat, which equals the voltage gap times the load current. The output capacitor must be large enough or the regulator self-oscillates, and on homemade boards it is hard to reach the quoted current because of limited heat sinking."
+    },
+    {
+        "id":  104,
+        "descriptionEn":  "AMS1117 LDO for a 1.8 V rail in SOT-223, feeding MCU cores, SDRAM and low-voltage interface chips. Quiescent current is a few milliamps, so it is a poor choice for battery gear. It does not like just any output capacitor: use an electrolytic or tantalum with real ESR instead of pure low-ESR ceramics."
+    },
+    {
+        "id":  105,
+        "descriptionEn":  "AMS1117 for a 2.5 V rail in SOT-223, suited to analog circuits, ADC references, some logic and intermediate rails. Dropout is around a volt, so the input must be comfortably above the output. Under load the difference is burned as heat, so use a copper-pour heatsink at higher currents."
+    },
+    {
+        "id":  106,
+        "descriptionEn":  "The most common 3.3 V LDO in SOT-223 for powering microcontrollers, sensors and radio modules from 5 V. Quiescent current is high, so battery-powered devices are better served by an MCP1700-class part. ESP32 and Wi-Fi modules draw current bursts, so use a generous output capacitor; clone parts often deliver less current than advertised."
+    },
+    {
+        "id":  107,
+        "descriptionEn":  "AMS1117 LDO for a 5 V rail in SOT-223, regulating 5 V from higher inputs to power Arduino-style logic and sensors. Losses grow with the voltage difference, so from a much higher input even a modest load produces more heat than a SOT-223 can shed. For large gaps use a switching converter."
+    },
+    {
+        "id":  108,
+        "descriptionEn":  "Adjustable AMS1117 whose output is set by two resistors around the reference between OUT and ADJ. Handy for nonstandard rails when you need up to about an amp. Use a low-value resistor on the reference side and a decent output capacitor; other limitations match the fixed AMS1117 parts."
+    },
+    {
+        "id":  109,
+        "descriptionEn":  "Tiny N-channel switch in SOT-23 for light loads driven straight from an MCU pin: short LED strips, small fans, relays and power rails on boards. The gate opens from logic level, so a separate driver is usually unnecessary. Heat leaves only through the board, so give the drain pin a copper pour for continuous loads. Cheap batches often fall short of the datasheet, so test at your real current before volume builds."
+    },
+    {
+        "id":  110,
+        "descriptionEn":  "P-channel partner to the AO3400 in SOT-23, placed in the high side to switch the positive rail, protect against reverse polarity and soft-start battery-powered blocks. Pull the gate to the source to turn it off and drive it below the source to turn it on, which suits single-supply designs. Do not push real power through it without copper under the drain, and watch the gate-source limit, which is low for this family."
+    },
+    {
+        "id":  3,
+        "descriptionEn":  "ATmega328P in a TQFP-32 SMD package, the same die as on the Arduino UNO and Nano. For standalone use add a crystal with load capacitors, a RESET pull-up and ceramic decoupling on every VCC/GND pair and AVCC. A blank chip is programmed over ISP/SPI, and set the clock-source fuses before writing, otherwise it stops responding without a crystal."
+    },
+    {
+        "id":  111,
+        "descriptionEn":  "Second-generation tinyAVR in SOIC-14 with a PGA-equipped ADC, multiple serial ports, SPI and I2C. It is programmed over the single-wire UPDI pin using a USB-UART adapter with a small resistor between TX and RX (SerialUPDI mode), not classic ISP. Good as a compact I2C sensor node, PWM controller or shunt-based current meter. Use the UPDI pin as a GPIO only deliberately, because it blocks reprogramming."
+    },
+    {
+        "id":  112,
+        "descriptionEn":  "AVR128DA28 in SOIC-28, a step up from the ATmega328P when you need more memory and richer peripherals. It is programmed over UPDI, and the Arduino core is DxCore. Maximum clock speed is only available at higher supply voltage, with a lower limit at low voltage. You need a SOIC adapter for breadboarding, and the PF6 pin defaults to RESET, so avoid using it as an output or loading it heavily."
+    },
+    {
+        "id":  113,
+        "descriptionEn":  "The same AVR128DA28 but in a through-hole PDIP-28 package, which drops straight into a breadboard or socket. The pinout differs from the ATmega328P, so Arduino UNO boards and sketches do not carry over directly; use the DxCore Arduino core. The UPDI programmer connects to its dedicated pin through a small resistor, and a shared ground with the adapter is essential or UPDI communication will not start."
+    },
+    {
+        "id":  114,
+        "descriptionEn":  "Arduino Leonardo built on the ATmega32U4 with native USB, so it can enumerate as a keyboard, mouse or virtual COM port without a separate bridge. Serial is USB-CDC, while the hardware UART on pins 0 and 1 is Serial1; I2C sits on pins 2 and 3 rather than A4 and A5 as on the UNO. If a sketch hangs the USB, double-tap RESET to invoke the bootloader. It is a 5 V logic board."
+    },
+    {
+        "id":  115,
+        "descriptionEn":  "Compact Pro Micro on the ATmega32U4 in the 5 V variant, a small Leonardo substitute for homemade keyboards, macro pads and USB gadgets. There is no USB-UART chip; it programs over USB-CDC, and if a sketch locks up, short RST to GND twice in a row to enter the bootloader. Before buying or soldering, verify the voltage/frequency variant, since cheap boards often mislabel the 3.3 V and 5 V versions."
+    },
+    {
+        "id":  116,
+        "descriptionEn":  "Classic Arduino UNO on the ATmega328P with 5 V logic, the workhorse for quick checks of sensors, relays and libraries. Clones use a CH340 bridge instead of the ATmega16U2, so a driver is needed and the port shows up under a different name. Keep per-pin and total pin currents modest, feed the Vin pin from a proper adapter, and connect 3.3 V modules through a level shifter."
+    },
+    {
+        "id":  117,
+        "descriptionEn":  "Medium-current PNP in TO-126 for audio and driver stages, complement to the D669. Choose it in low-power push-pull output stages. For any serious load fit a heatsink."
+    },
+    {
+        "id":  118,
+        "descriptionEn":  "Popular PNP in TO-126 for motor drivers, audio amplifiers and low-voltage high-side switches. The complement is the D882. Without a heatsink keep the load limited; it also works well in simple linear regulators."
+    },
+    {
+        "id":  119,
+        "descriptionEn":  "Small dual Schottky diode in SOT-23 with a common anode. Handy for signal-line protection, diode-OR power selection, fast detectors and level clamps in compact gear. The very low forward drop helps in weak-signal paths. Current is small, so it cannot supply loads, and leakage matters at high temperature."
+    },
+    {
+        "id":  120,
+        "descriptionEn":  "Small dual Schottky diode in SOT-23 connected in series: the anode of one diode ties to the cathode of the other. Widely used to protect signal lines from spikes and static (the midpoint goes to the line, the ends to the supply rails) and in RF detectors. Current is small, so it is not a power diode. Check the pinout against the datasheet so you do not confuse it with common-anode or common-cathode versions."
+    },
+    {
+        "id":  121,
+        "descriptionEn":  "Dual small-signal diode in SOT-23 with very low leakage, wired in series. Good for protecting high-impedance inputs and sensor lines from surges (tied to the supply rails) and in measurement circuits where leakage would distort the signal. Recovery time is long, so do not use it as a fast switch. Solder carefully, since the small package is sensitive to overheating."
+    },
+    {
+        "id":  122,
+        "descriptionEn":  "Dual fast switching diode in SOT-23 with a common cathode, replacing two separate diodes on the board. Used for diode-OR, power selection, clamps and signal-line protection. Convenient when you want to save space in automated assembly. Currents are small, so it is not for power circuits; confirm the pinout against the manufacturer\u0027s datasheet."
+    },
+    {
+        "id":  123,
+        "descriptionEn":  "Dual fast diode in SOT-23 wired in series (the anode of one meets the cathode of the other). The classic ESD and surge protector for signal lines: the midpoint goes to the line, the outer pins to the supply rail and ground. Fits data lines, ADC inputs and control buses. Not for power use, and always verify the orientation on the board."
+    },
+    {
+        "id":  124,
+        "descriptionEn":  "General-purpose PNP in TO-92 for high-side switches, drivers and amplifiers when you need more current than a BC557 gives. The complement of the BC337. Gain depends on the group suffix; the SMD equivalent is the BC807."
+    },
+    {
+        "id":  125,
+        "descriptionEn":  "General-purpose NPN in TO-92 with a healthy current capability for relay drivers, LEDs and small motors; gain depends on the group suffix. Choose it when a BC547 is too weak but a BD139 is overkill. The PNP complement is the BC327, and the SMD version is the BC817."
+    },
+    {
+        "id":  126,
+        "descriptionEn":  "Small-signal NPN in TO-92 for amplifiers, sensors and low-current switches. A staple consumable for breadboards and teaching circuits, especially when high gain is wanted. Pair it with the BC557, and for loads above about a hundred milliamps use a BC337. Watch the group suffix (A, B, C) when matching pairs."
+    },
+    {
+        "id":  127,
+        "descriptionEn":  "Small-signal PNP in TO-92 for amplifiers, sensors and low-current switches. The complement of the BC547, suitable for push-pull and differential pairs. For heavier loads take a BC327."
+    },
+    {
+        "id":  128,
+        "descriptionEn":  "SMD version of the BC327 in SOT-23: a PNP for high-side switches and drivers on boards. Choose it over an MMBT3906 when you need more current. Power handling is lower than the TO-92 part; the complement is the BC817."
+    },
+    {
+        "id":  129,
+        "descriptionEn":  "SMD version of the BC337 in SOT-23 for medium-density boards: load switches, LED drivers and buffers. Choose it over an MMBT3904 when you need more current. The package dissipates noticeably less than a TO-92, and the PNP partner is the BC807."
+    },
+    {
+        "id":  130,
+        "descriptionEn":  "PNP in TO-126 for driver stages, high-side switches and low-power amplifiers. The complement of the BD135; if you need extra voltage margin, go for the BD140. Use a heatsink under continuous load."
+    },
+    {
+        "id":  131,
+        "descriptionEn":  "Medium-power NPN in TO-126 for audio driver stages, regulators and mid-size load switches. Pick it when a BC337 is a bit weak but a TIP41 is overkill. Its complement is the BD140. Fit a heatsink for any real dissipation, and remember the plastic body does not isolate the mounting tab from the collector."
+    },
+    {
+        "id":  132,
+        "descriptionEn":  "PNP complement of the BD139 in TO-126 for audio drivers and push-pull output stages. Use it as a high-side switch for medium currents. A heatsink is needed once power is noticeable, and the plastic case does not insulate the tab."
+    },
+    {
+        "id":  133,
+        "descriptionEn":  "NPN in TO-126 for drivers and linear output stages that need more current than a BD139. A good choice in small push-pull amplifiers and regulators. The matching PNP is the BD236, which is not in the catalog (only the BD238 pairs with the BD237). Always use a heatsink under continuous load."
+    },
+    {
+        "id":  134,
+        "descriptionEn":  "NPN in TO-126 with a higher working-voltage grade, close in use to the BD235. Suited to output-stage drivers and switches on loads with voltage headroom. Pair it with the BD238; fit a heatsink for noticeable power, and choose replacements by the letter or grade index."
+    },
+    {
+        "id":  135,
+        "descriptionEn":  "PNP in TO-126 in a higher-voltage grade, the complement of the BD237. Suited to output-stage drivers and high-side switches with voltage headroom. It needs a heatsink under continuous load; match replacements by index."
+    },
+    {
+        "id":  136,
+        "descriptionEn":  "PNP in TO-126 with a higher current capability than the BD136 and BD140, meant for power drivers and linear stages. Use it for loads in the ampere range at low voltage. A heatsink is required, and the NPN complement is the BD437."
+    },
+    {
+        "id":  137,
+        "descriptionEn":  "BT134 triac (normally the high-voltage grade) with a sensitive gate in TO-126, for small loads. Good for dimming mains-powered fans and small heaters and for switching via an opto-triac. Inductive loads need a snubber, and at its real rated current it needs a heatsink."
+    },
+    {
+        "id":  138,
+        "descriptionEn":  "BTB08-600C triac with a sensitive gate. Suitable for dimmers, heater controllers and mains load switching when the gate is driven by a microcontroller through an opto-triac. Use a heatsink beyond a couple of amps and add a snubber for inductive loads. The marking on this sample carries an extra letter, so treat the parameters as those of the BTB08 series."
+    },
+    {
+        "id":  139,
+        "descriptionEn":  "High-voltage NPN in TO-220F, described in the catalog as a horizontal-deflection and flyback switch. Datasheet data for this marking is hard to find, so check gain and breakdown with a tester before relying on it. Use it for repairs as an in-place substitute for the original device and mount it on a heatsink without extra insulation."
+    },
+    {
+        "id":  140,
+        "descriptionEn":  "C106 thyristor in TO-126 with a sensitive gate, usually the mid-voltage grade. Good for chargers, DC regulators, protection circuits and simple thyristor switches. The suffix letter sets the voltage grade, and with unmarked samples it is wise to verify the voltage rating by testing."
+    },
+    {
+        "id":  141,
+        "descriptionEn":  "Low-noise high-frequency NPN in SOT-23 for RF stages, preamplifiers and weak-signal amplifiers. Take it when you want C1815-class quality in miniature rather than a general-purpose switch. It is not for power use, and you get the best results with careful layout and short leads."
+    },
+    {
+        "id":  142,
+        "descriptionEn":  "Trusty low-noise NPN in TO-92 for microphone and preamplifier stages, sensors and low-current switches. Preferred in high-gain audio circuits where noise matters. The complement is the A1015, and for SMD boards use the SOT-23 version."
+    },
+    {
+        "id":  143,
+        "descriptionEn":  "SMD version of the C1815 in SOT-23 for boards that need a low-noise, high-gain NPN. Fits preamplifiers and sensors in place of an MMBT3904 when noise matters more than current. Thermal headroom is below the TO-92 part; the partner is the A1015 in the same package."
+    },
+    {
+        "id":  144,
+        "descriptionEn":  "General-purpose NPN in TO-92, common in audio and radio work for amplifiers, oscillators and low-current switches. Good on a breadboard thanks to decent gain and easy availability. Slightly better than a C1815 for RF tasks; the complement is the A733, and an SMD C945 exists in SOT-23."
+    },
+    {
+        "id":  145,
+        "descriptionEn":  "SMD variant of the C945 in SOT-23 for space-limited boards: amplifiers, oscillators and low-current switches. Pick it as a repair replacement where a transistor with 945 in its marking was fitted. Maximum dissipation is lower than in TO-92."
+    },
+    {
+        "id":  146,
+        "descriptionEn":  "CMOS decade counter/divider with ten decoded outputs for chasing lights, sequencers and step generators. The next output goes high on every clock. Outputs are weak, so drive LEDs through transistors or a buffer; use the RESET and CLOCK INHIBIT inputs to restart or pause the sequence."
+    },
+    {
+        "id":  147,
+        "descriptionEn":  "CMOS BCD-to-decimal decoder (one of ten) for selecting display lines, multiplexing, addressing and driving lamps or LEDs from a binary code. Outputs are weak, so loads need transistors; for the unused input codes all outputs stay low."
+    },
+    {
+        "id":  148,
+        "descriptionEn":  "Analog 8-channel multiplexer/demultiplexer for CMOS systems with moderate channel resistance. Lets one ADC input read up to eight sensors, selected by three address lines. Input signals must stay within the supply rails (use VEE for signals below ground), and since the channel has real resistance, the source should be low-impedance or buffered."
+    },
+    {
+        "id":  149,
+        "descriptionEn":  "Dual 4-channel analog multiplexer (two independent channels of four inputs sharing one address). Good for switching pairs of signals: stereo audio, differential sensors, or two circuits at once. Like the CD4051 it limits signal swing to the supply rails and has noticeable on-resistance."
+    },
+    {
+        "id":  150,
+        "descriptionEn":  "Mini board with the RISC-V CH32V003, very cheap and suited to simple control tasks and learning projects. It is programmed over the single-wire SWIO interface with a WCH-LinkE programmer; an ST-Link clone will not do, so confirm before buying that SWIO is brought out to a header. RAM is tiny, and large buffers or string work in Arduino-style wrappers use it up fast."
+    },
+    {
+        "id":  151,
+        "descriptionEn":  "Bare CH32V003F4P6 in TSSOP-20, the same chip as on the mini board, for custom boards in place of an ATtiny. All it needs is a decoupling capacitor, an NRST pull-up and access to the SWIO pin for WCH-LinkE programming; it runs from the internal oscillator with a PLL, so no crystal is required. The fine pin pitch calls for a TSSOP adapter on a breadboard and is hard to solder without flux and magnification."
+    },
+    {
+        "id":  152,
+        "descriptionEn":  "Carrier board with a CH340 USB-UART bridge into which an ESP32-CAM plugs, so you can flash the camera without a separate adapter or jumper wires. It provides power over Micro-USB and automatic boot-mode entry via DTR/RTS; if the automation fails, short IO0 to GND during flashing. Do not power the camera from a weak USB port, because Wi-Fi startup draws large bursts that cause resets. The board has no MCU of its own, so the parameters in the database refer to the installed ESP32-CAM module."
+    },
+    {
+        "id":  2,
+        "descriptionEn":  "Samsung X5R MLCC in 0805, a typical general-purpose ceramic for the parts bin: MCU supply smoothing, RF suppression on rails and local decoupling. Do not rely on it as the only bulk capacitor at a DC-DC input, and remember that X5R parts lose a good share of their capacitance under DC bias."
+    },
+    {
+        "id":  153,
+        "descriptionEn":  "Medium-current NPN in TO-126 for driver and amplifier stages in audio and switching gear. Works well as a complementary pair with the B649. Useful in adjustable supplies and moderate-power switches; at higher dissipation it needs a heatsink."
+    },
+    {
+        "id":  154,
+        "descriptionEn":  "Popular NPN in TO-126 for small motor drivers, audio amplifiers and low-power linear regulators. Take it when you need amp-level current at modest voltage. The complement is the B772; without a heatsink dissipate only very little power."
+    },
+    {
+        "id":  155,
+        "descriptionEn":  "16-bit voltage-output DAC with an SPI interface in SOP-8. Used for precise reference and calibration voltages, source control and measurement circuits. It needs an external reference and an op-amp on the output to drive loads; linearity is good provided the reference is low-noise."
+    },
+    {
+        "id":  156,
+        "descriptionEn":  "Dual fast switching diode from ROHM in a miniature surface-mount package. Suited to small-signal circuits: diode logic, input protection, level clamping and switching weak signals on compact boards. Current and power are small, so power circuits are beyond it. Check the pin connection against the datasheet before use, since pinouts differ between package variants."
+    },
+    {
+        "id":  157,
+        "descriptionEn":  "ESP32-C6 development board with Wi-Fi 6, Bluetooth LE and the 802.15.4 radio (Zigbee and Thread), a good pick for Matter and mesh experiments. It usually has two USB-C ports, one through a UART bridge and one native USB Serial/JTAG, and either can power it. Logic is strictly 3.3 V and the pins do not tolerate 5 V. Chip support exists only in newer Arduino-ESP32 and ESP-IDF releases."
+    },
+    {
+        "id":  158,
+        "descriptionEn":  "Tiny ESP32-C6 super mini with a single USB-C, where only some GPIOs are brought out to save space. The on-board regulator is weak and radio startup causes brief current spikes, so place a bulk capacitor next to the supply for stable operation. To enter the bootloader, hold BOOT while powering up. The USB-C is the native USB Serial/JTAG, so the port name changes when the mode changes."
+    },
+    {
+        "id":  159,
+        "descriptionEn":  "Wemos S2 mini-style board with a single-core ESP32-S2: Wi-Fi without Bluetooth and native USB OTG, so it can act as an HID keyboard, CDC device or mass storage without a bridge. To enter the bootloader hold button 0, tap RST and release 0; after flashing the COM port number changes. Logic is 3.3 V, two DAC channels are on dedicated pins, and in Arduino enable USB CDC On Boot or Serial output will not appear."
+    },
+    {
+        "id":  160,
+        "descriptionEn":  "ESP32-S3 in the minimal super mini format with USB-C: dual cores, Wi-Fi, Bluetooth LE and vector instructions for light machine learning. Native USB serves both for flashing and HID; in Arduino IDE enable USB CDC On Boot or Serial.print will not reach the console. It exposes fewer pins than full-size S3 boards, so plan SPI and I2C assignments before laying out your circuit, not after."
+    },
+    {
+        "id":  161,
+        "descriptionEn":  "ESP32-S3 camera board with a large flash, octal PSRAM and a microSD slot for video streaming and machine-vision work. In Arduino select the OPI PSRAM mode and the matching flash size, otherwise the memory is invisible and the camera will not initialize. Pins used by octal PSRAM must stay unconnected, and video streaming draws large current peaks, so use a short cable and a solid 5 V source."
+    },
+    {
+        "id":  162,
+        "descriptionEn":  "General-purpose board on the ESP32-S3-WROOM-1 module with two USB-C ports, one via a UART bridge and one native, which makes it convenient as a main board for debugging, USB-HID and OTA. Flash and PSRAM size depend on the variant, so they are not listed in the database; check the module marking. Pins taken by flash and PSRAM are off limits, and on the octal-PSRAM variants a few more are occupied."
+    },
+    {
+        "id":  163,
+        "descriptionEn":  "Classic ESP32-WROOM-32 board with two cores, Wi-Fi and Bluetooth Classic/LE, the most widespread IoT platform. Some pins are input-only, the second ADC does not work while Wi-Fi is active, and the strapping pins affect boot, so do not pull them hard high or low with external circuits. Flashing sometimes needs BOOT held, and the 3.3 V supply must have ample current margin, otherwise transmit bursts cause resets."
+    },
+    {
+        "id":  164,
+        "descriptionEn":  "Small ESP32-C3 super mini board with a RISC-V core, Wi-Fi and Bluetooth LE for compact wireless sensors. Many units have a weak built-in antenna, and reliable links come from lowering transmit power in code and using a stable supply. Native USB Serial/JTAG keeps flashing simple; hold BOOT during power-up to enter the bootloader. Only a small number of GPIOs are exposed, and some are shared with the button and LED."
+    },
+    {
+        "id":  165,
+        "descriptionEn":  "ESP32-CAM with an OV2640 camera, microSD and Wi-Fi/Bluetooth on the classic ESP32, which is Xtensa LX6 rather than RISC-V. There is no USB interface, so flashing needs an FTDI/CH340 adapter or a carrier board, and IO0 is grounded to enter download mode. Few pins remain free: one drives the flash LED and the SD card occupies several others. Power it from a stable 5 V source or brown-out protection will trigger at current peaks."
+    },
+    {
+        "id":  166,
+        "descriptionEn":  "WeAct e-paper module with SPI: the image stays without power, so the panel suits tags, weather stations and battery sensors. Besides SPI you need DC, RST and BUSY lines, and always wait for BUSY to clear before a new command. A full refresh flashes the screen and takes a couple of seconds; partial refresh is faster but run a full one every so often to clear ghosting. Logic is 3.3 V only."
+    },
+    {
+        "id":  167,
+        "descriptionEn":  "Dual ultrafast rectifier diode with a common cathode in TO-220 for switch-mode supplies. Used in secondary rectifiers of flyback and forward converters and in mid-power switching stages where ordinary diodes are too slow. Mount it on a heatsink with an insulating pad if the middle pin is tied into the circuit, and do not exceed the allowed junction temperature."
+    },
+    {
+        "id":  168,
+        "descriptionEn":  "Tang Nano 9K board with a Gowin FPGA, USB-C, HDMI, an LCD connector, LEDs and a built-in programmer. Works with Gowin EDA or with open tools such as Yosys, nextpnr-gowin and openFPGALoader; SRAM loading vanishes at power-off, while permanent writes go to flash. I/O is 3.3 V and power comes from USB. The microcontroller category is nominal: you program logic configuration, not code."
+    },
+    {
+        "id":  169,
+        "descriptionEn":  "Fast rectifier diode in DO-41 for switch-mode converters and snubber circuits where an ordinary 1N4007 is too slow. Suits mains flyback supplies, damping spikes across transistor switches and higher-frequency rectifiers. Recovery is much quicker than standard diodes but still slower than Schottky or ultrafast types, so for the fastest circuits pick something else."
+    },
+    {
+        "id":  170,
+        "descriptionEn":  "Higher-current fast rectifier diode in DO-15 for mains switch-mode supplies and inverters. Good in snubber circuits, mid-power secondary rectifiers and inductive-load stages where fast turn-off matters. Choose it over standard diodes when the converter frequency is well above mains. At significant current let the leads and short traces carry the heat away."
+    },
+    {
+        "id":  171,
+        "descriptionEn":  "USB-UART adapter on the FT232RL for flashing and console access on boards such as Arduino Pro Mini, ESP-01 and UART-bootloader STM32. A jumper selects the voltage on the TX/RX lines and the power pin, and always set it to match the target board, or a 3.3 V MCU will be damaged. Cross TX to RX, share ground, and be aware that cheap boards sometimes carry cloned chips that refuse to work with new FTDI drivers, so test the adapter before putting it into a project."
+    },
+    {
+        "id":  172,
+        "descriptionEn":  "A3144 Hall sensor with a digital output and hysteresis: it switches on one magnet pole and suits tachometers, revolution counters and position sensing. The output is open-collector, so it needs a pull-up to the logic supply. Switching distance with a neodymium magnet depends on polarity, so do the first test with a magnet whose pole you know."
+    },
+    {
+        "id":  173,
+        "descriptionEn":  "Hall sensor marked 41F (close to an SS41F latching type): the output flips with one pole and stays that way until the opposite pole arrives. Handy for position sensing and brushless-motor commutation, but in a simple counter without alternating poles the state will not reset. An output pull-up is required, and verify the behavior (latch or unipolar) with a quick test: present the magnet one way, then the other, and watch the waveform."
+    },
+    {
+        "id":  174,
+        "descriptionEn":  "Linear Hall sensor 49E (equivalent to the SS49E): the output voltage follows field strength and sits around half the supply at rest. Used for magnet position, distance, contactless current sensing and joysticks. The signal is small, so it needs amplification or an ADC with more than ten bits of resolution. Decouple the supply well, remember the output can drive only a tiny load, and expect temperature drift."
+    },
+    {
+        "id":  175,
+        "descriptionEn":  "Hi-Link LD2410 mmWave presence radar: unlike PIR sensors it detects not just motion but also a still person via micro-movements. It runs from 5 V, its UART and OUT pin are 3.3 V logic so a 5 V MCU needs a divider, and the default UART speed is high. Range is split into distance gates, and sensitivity and thresholds are tuned with the HLKRadarTool app. Keep metal sheets and noise sources away; the radar sees through thin non-metallic walls."
+    },
+    {
+        "id":  176,
+        "descriptionEn":  "INA219 high-side current and power monitor: measures shunt voltage, bus voltage, current and power over I2C. The board carries a small shunt that covers a few amps; for larger currents swap the shunt and recompute the library calibration. Put the shunt in series with the load\u0027s positive lead, share ground between the source and the MCU, and change the I2C address with the A0 and A1 jumpers."
+    },
+    {
+        "id":  177,
+        "descriptionEn":  "INA226 power monitor with higher accuracy: 16-bit measurements of bus voltage and shunt current over I2C, plus an ALERT output. A typical module with the stock shunt covers only a modest current range, so for battery charging and heavy loads choose a board with a much smaller shunt or change the resistor. Averaging and conversion time are set in registers, and the address jumpers let you put many sensors on one bus."
+    },
+    {
+        "id":  178,
+        "descriptionEn":  "Classic power N-channel switch in TO-220 for low-voltage power circuits: buck and boost converters, battery spot welding, brushed-motor control and small inverters. It needs a proper gate driver to open fully, since a microcontroller pin alone leaves it partly on. Use a heatsink even at moderate currents, and since fakes are common, measure channel resistance on the bench."
+    },
+    {
+        "id":  179,
+        "descriptionEn":  "Power P-channel transistor in TO-220 for the high side without extra charge-pump circuitry: electronic fuses, reverse-polarity protection, power-source OR-ing and motor bridges. A convenient replacement for an N-channel plus driver when simplicity matters. Like all P-channel parts, losses are higher than a comparable N-channel and it needs a heatsink under continuous load. Pull the gate to the source with a resistor to turn it off."
+    },
+    {
+        "id":  180,
+        "descriptionEn":  "P-channel switch in TO-220 with a higher voltage rating for the high side in power supplies, chargers and motor bridges. Choose it when you need voltage headroom at moderate current; its on-resistance is much higher than low-voltage relatives. It does not open at logic level, so give the gate adequate drive and a pull-up. For reverse-polarity protection in heavy circuits it is a poor choice because of loss and heating."
+    },
+    {
+        "id":  181,
+        "descriptionEn":  "All-round N-channel switch in TO-220 that has circulated in hobby builds for years: PWM motor and heater controllers, low-voltage switching supplies, inverter switches. For full turn-on it needs a gate driver or at least a decent gate drive; driving it directly from an MCU pin leaves it in the linear region, and it heats up. Do not confuse it with the IRLZ44N, which is the logic-level version."
+    },
+    {
+        "id":  182,
+        "descriptionEn":  "N-channel power switch in TO-220 with very low on-resistance and logic-level gate drive: suitable for heavy low-voltage switches, motor PWM, electronic loads and battery power distribution. Stronger on current than many relatives, but the real limit is set by the heatsink and trace width. Its large gate capacitance calls for a driver rather than an MCU pin for fast switching. Solder and cool it carefully."
+    },
+    {
+        "id":  183,
+        "descriptionEn":  "Compact N-channel switch in TO-252 for surface-mount boards: synchronous buck converters, CPU and FPGA supplies, and heavy switches at low voltage. It opens well at logic level and gives low conduction loss in a small footprint. Heat leaves through the copper pour under the drain, so design the board with plenty of copper or you will have to derate the current."
+    },
+    {
+        "id":  184,
+        "descriptionEn":  "Popular logic-level N-channel switch in TO-220, a favourite of Arduino users: it opens from an MCU pin at normal logic supply and handles motors, LED strips, heaters and relays. Noticeably easier than an IRFZ44N in simple circuits without a driver. It is dated for switch-mode converters in terms of speed and losses; fit a heatsink under load and a pull-down on the gate."
+    },
+    {
+        "id":  185,
+        "descriptionEn":  "WARNING: the samples from this lot are confirmed fake, verified on the bench: the transistor breaks down at a fairly low voltage, far below what the case claims. Use only as a low-voltage switch in safe tests, and never in mains or high-voltage circuits. A genuine IRPF460 is a high-voltage switch in TO-247 for off-line converters, inverters and welders; for replacements source a verified batch from a trusted supplier."
+    },
+    {
+        "id":  186,
+        "descriptionEn":  "Soviet KT605BM NPN transistor in a TO-126-style case, manufactured in 1986, a typical flyback and horizontal-deflection switch in old TVs. Keep it for repairing legacy equipment; in new power supplies MJE13007 or MJE13009 are more sensible. Before installing measure gain and the real breakdown, since age and overheating often erode the voltage margin."
+    },
+    {
+        "id":  187,
+        "descriptionEn":  "Positive linear regulator for an industrial-style supply rail in TO-220 with current and thermal protection. Used for relays, fans and analog circuits fed from a higher input. It needs a heatsink: with a large input-to-output gap dissipation exceeds several watts at moderate current. Use small capacitors on the input and output."
+    },
+    {
+        "id":  188,
+        "descriptionEn":  "Adjustable linear regulator in TO-220, the classic for lab power supplies and chargers. The output is set by a resistor divider with a potentiometer, and it can also be configured as a current source. It needs a heatsink, a minimum load and a sufficient gap between input and output; a capacitor on ADJ improves ripple rejection."
+    },
+    {
+        "id":  189,
+        "descriptionEn":  "Four independent op-amps in a DIP-14 running from a single supply. The output is not rail-to-rail: inputs work down to ground, but the top swing falls well short of the positive rail. Fine for sensors, buffers, simple filters and comparators on slow signals; for 3.3 V systems and fast signals pick an MCP6xxx part."
+    },
+    {
+        "id":  190,
+        "descriptionEn":  "High-current adjustable regulator in TO-220, the big brother of the LM317 for heavy lab supplies and chargers. It needs a large heatsink because dissipation reaches tens of watts, plus a bigger input-to-output gap. The output divider is the same as for the LM317, keeping in mind the minimum load requirement."
+    },
+    {
+        "id":  191,
+        "descriptionEn":  "Quad comparator in DIP-14 with open-collector outputs. For level detectors, battery monitors, zero-crossing detectors and simple relaxation oscillators; several outputs can be wired together as a wired-OR. Remember the pull-up resistor, and add hysteresis with positive feedback, otherwise slow signals cause chatter."
+    },
+    {
+        "id":  192,
+        "descriptionEn":  "Dual low-power op-amp for single-supply use, the go-to part for sensor signal amplifiers, low-pass filters and power-supply feedback loops. The input reaches ground but the output does not reach the rails, so on a 3.3 V supply the swing margin is small. It has class-B crossover distortion and is poor for audio and fast circuits."
+    },
+    {
+        "id":  193,
+        "descriptionEn":  "Low-power audio amplifier with adjustable gain (set via pins 1 and 8). Used for small speakers, intercoms, portable speakers and breadboards with a DAC or MCU. Use a large output coupling capacitor and an input capacitor; at higher supply voltage use a speaker of proper impedance and a small copper-pad heatsink."
+    },
+    {
+        "id":  194,
+        "descriptionEn":  "Ten-LED linear bar driver that turns an analog voltage into a bar or a moving dot (mode chosen by a pin). LED current is set by a single resistor, and the divider and reference are on the chip. Ideal for level meters and battery-state indicators; chain several chips for a longer scale."
+    },
+    {
+        "id":  195,
+        "descriptionEn":  "Dual open-collector comparator in DIP-8 with very low supply current. Typical jobs: voltage and temperature monitoring, mains zero-cross detection through an optocoupler, and receiving Hall-sensor and encoder pulses. It works from ground without a negative supply; the output needs a pull-up resistor, and adding hysteresis keeps it stable."
+    },
+    {
+        "id":  196,
+        "descriptionEn":  "Module on the LM66200, a dual ideal diode with power multiplexing: of two inputs (for example USB and a battery) the selected one feeds the load while reverse current is blocked with almost no loss. The input voltage window is low, so higher voltages must never be applied, and load current is limited. Mode is set by the ON pin and the ST output shows the active input; consult the datasheet truth table and check it with a multimeter before connecting important circuits."
+    },
+    {
+        "id":  197,
+        "descriptionEn":  "Surface-mount rectifier diode in SMA, equivalent to the through-hole 1N4001. The low-voltage member of the series: fine for reverse-polarity protection, small rectifiers at low AC voltage and damping coil spikes. It may fall short on voltage for mains use, where you should pick the higher-voltage series members. Solder to wide pads for better heat removal."
+    },
+    {
+        "id":  198,
+        "descriptionEn":  "Rectifier diode in SMA, the SMD equivalent of the 1N4004. Suited to rectifiers at low to medium AC voltage, reverse-polarity protection and damping inductive spikes in compact devices. Choose it when low-voltage circuits need extra reverse-voltage margin. For direct mains rectification still use the highest-voltage series member."
+    },
+    {
+        "id":  199,
+        "descriptionEn":  "High-voltage surface-mount rectifier diode in SMA, the SMD equivalent of the 1N4007. The main choice for mains rectifiers in small adapters, LED drivers and standby supplies where compactness counts. It is not fast, so keep it out of high-frequency stages. Solder to broad copper pads, otherwise it runs hot under continuous load."
+    },
+    {
+        "id":  200,
+        "descriptionEn":  "Eight-bit parallel-load, serial-out shift register (PISO) that reads up to eight buttons or switches with three MCU lines. Daisy-chain several chips to add more inputs. Pull the inputs to a defined level with resistors, and note that data is latched on the load edge of SH/LD."
+    },
+    {
+        "id":  201,
+        "descriptionEn":  "I2S class-D amplifier module, labelled MAX98457A in the listing but in form and use an ordinary MAX98357A module, so check the chip marking. It drives a small speaker directly from the digital stream with no external DAC, taking BCLK, LRC and DIN straight from an ESP32 or RP2040. Gain is set with the GAIN pin (left unconnected gives the default), and the SD pin handles shutdown and channel selection. Outputs are bridged, so never connect the speaker to ground."
+    },
+    {
+        "id":  202,
+        "descriptionEn":  "Dual power Schottky diode with a common cathode in the insulated TO-220F package. Used in secondary rectifiers of computer and industrial switch-mode supplies and in heavy DC-DC converters. The insulated body lets you bolt it to a shared heatsink without a mica pad, though thermal resistance is higher. At the limit of its current rating make sure heat removal is good."
+    },
+    {
+        "id":  203,
+        "descriptionEn":  "Dual power Schottky diode with a common cathode in TO-220AB, a typical choice for output rectifiers in low-voltage switch-mode supplies. Cuts losses and heating compared with ordinary fast diodes. It needs a heatsink, and the metal tab is tied to the cathode, so use an insulating pad on a shared heatsink. Leakage grows when hot, so include it in your thermal calculation."
+    },
+    {
+        "id":  204,
+        "descriptionEn":  "Heavy-duty dual Schottky diode with a common cathode in TO-220 and a higher reverse rating. Used in secondary rectifiers of mid-voltage switch-mode supplies, chargers and automotive converters. Choose it where ordinary low-voltage Schottkys cannot take the reverse voltage. Mount on a heatsink, remembering that the tab is electrically connected to the cathode."
+    },
+    {
+        "id":  205,
+        "descriptionEn":  "Single-channel non-inverting low-side MOSFET gate driver with a 3.3 V-compatible input. It recharges the gates of power MOSFETs quickly in converters and PWM switches that an MCU pin cannot drive directly. Place a bypass capacitor right at the supply pins, keep the gate trace short, and add a small series resistor in the gate path."
+    },
+    {
+        "id":  206,
+        "descriptionEn":  "Precision voltage reference in TO-92 with good initial accuracy and low temperature drift. Fits as a reference for ADCs and DACs and for comparators. Put a small capacitor on the output and keep the load current low, otherwise accuracy suffers."
+    },
+    {
+        "id":  207,
+        "descriptionEn":  "Precision voltage reference with a round-number output, convenient for 12-bit ADCs where one count equals one millivolt. Good accuracy and low drift in TO-92. Output current is limited to a few milliamps, put a capacitor on the output, and note it does not work from a 3.3 V supply."
+    },
+    {
+        "id":  208,
+        "descriptionEn":  "Synchronous boost converter in SOT-23 with microamp-level quiescent current and the ability to start from a very low input. Suited to making 3.3 V or 5 V from a single AA cell and to powering low-power sensors. It needs an inductor and input and output capacitors, and load current is limited, especially at low input."
+    },
+    {
+        "id":  209,
+        "descriptionEn":  "Step-down converter with an adjustable output set by a divider, in MSOP-8. A good replacement for linear regulators on higher-voltage rails when about ninety percent efficiency matters. It needs an inductor, a Schottky diode and capacitors; the MSOP-8 package needs careful soldering and an adapter for breadboarding."
+    },
+    {
+        "id":  210,
+        "descriptionEn":  "Synchronous boost converter with a fixed 5 V output in MSOP-8. It works from a single Li-Ion cell or two AA cells, giving stable 5 V for USB peripherals, servos and modules. It needs careful layout: short power traces, a proper inductor and good capacitors on both input and output."
+    },
+    {
+        "id":  211,
+        "descriptionEn":  "This is not an op-amp but a boost DC-DC converter with an integrated switch in SOT-23-5: from a Li-Ion cell or 5 V you can make a high voltage for backlights, varactors, PIN diodes and anode supplies. The output is set by a divider, and available current is small at high boost ratios. It needs an inductor and a Schottky diode. The entry is filed under Op-amps by mistake; the attributes describe a switching regulator, so move it to the switching-regulators category if you like."
+    },
+    {
+        "id":  212,
+        "descriptionEn":  "High-input-voltage LDO for a 3.3 V rail in SOT-223. Good for powering logic from industrial or automotive buses without an intermediate converter. Current is modest, and at high input voltage dissipation becomes significant, so a copper pour is a must; use input and output capacitors."
+    },
+    {
+        "id":  213,
+        "descriptionEn":  "Hybrid synchronous buck controller with gate drivers and a built-in PIC microcontroller, in QFN-28. It is configurable in software: current limit, soft-start and I2C telemetry. For power buck regulators and chargers; the external switches and inductor are chosen for the load, and the QFN needs a hot-air station or a ready-made board."
+    },
+    {
+        "id":  214,
+        "descriptionEn":  "12-bit successive-approximation ADC with eight single-ended or four differential inputs and an SPI interface. Good for adding analog inputs to an MCU and for sensor measurements. The reference voltage is supplied separately, and its cleanliness sets the accuracy."
+    },
+    {
+        "id":  215,
+        "descriptionEn":  "24-bit delta-sigma ADC with an internal reference, several differential or single-ended inputs and SPI. Suited to precision measurements of scales, temperatures and currents. It demands careful layout, separate grounds and decoupling capacitors, and output rate and resolution depend on the oversampling setting."
+    },
+    {
+        "id":  216,
+        "descriptionEn":  "Digital potentiometer with analog terminals that tolerate elevated voltage, controlled over SPI. The logic runs from a normal supply. Replaces a trimmer in programmable amplifiers, sources and feedback networks at higher voltage; wiper current is limited to a few milliamps and resistance accuracy is modest."
+    },
+    {
+        "id":  217,
+        "descriptionEn":  "Dual digital potentiometer with SPI in TSSOP-14. Two independent channels in one package for stereo volume control, a pair of programmable dividers or offset trimming. The volatile wiper resets at power-up, so the MCU must set the starting position; watch the allowed voltage on the resistor terminals."
+    },
+    {
+        "id":  218,
+        "descriptionEn":  "Ready-made MCP4725 DAC module with a 12-bit output from zero to the supply over I2C, with internal EEPROM storing the startup value. Good for generating control voltages, a simple current source and fine adjustment of power supplies. Output current is small, so add an op-amp buffer for loads; accuracy depends directly on the module\u0027s supply."
+    },
+    {
+        "id":  219,
+        "descriptionEn":  "Eight-channel 12-bit voltage-output DAC with non-volatile settings memory and I2C, in TSSOP-20. Use it when you need many control voltages: multi-channel sources, calibration, and amplifier offset control. Startup output values are stored in EEPROM, and the reference can be the supply or an internal one."
+    },
+    {
+        "id":  220,
+        "descriptionEn":  "Dual rail-to-rail op-amp for low-voltage supplies with very low quiescent current, built for use from a single Li-Ion cell or two AA cells. Good for ADC buffers, sensor signal amplification and active filters in portable gear. Bandwidth is narrow, so for faster signals use an MCP602 or MCP6024. Cheap and convenient in DIP-8 on a breadboard."
+    },
+    {
+        "id":  221,
+        "descriptionEn":  "Dual CMOS op-amp, faster than the MCP6002 yet still frugal. The output is rail-to-rail, but the input reaches the lower rail and not the upper, so in non-inverting followers on 3.3 V watch the input range. Good for active filters, photodiode transimpedance amplifiers and ADC buffers."
+    },
+    {
+        "id":  222,
+        "descriptionEn":  "Quad rail-to-rail op-amp in DIP-14 with good bandwidth for its class. Convenient when you need four channels at once: multi-channel sensor conditioning, high-order Sallen-Key filters and buffers for a multi-channel ADC. Low input leakage lets it handle high-impedance sources; do not exceed its low supply limit."
+    },
+    {
+        "id":  223,
+        "descriptionEn":  "Quad nano-power open-drain comparator, drawing only a trace of current per channel. For devices that run for years from a single cell: voltage monitors, touch and light detectors, MCU wake-up. Speed is modest, so for current protection and fast signals use the MCP6569. Each output needs its own pull-up resistor."
+    },
+    {
+        "id":  224,
+        "descriptionEn":  "Fast quad open-drain comparator in SOIC-14 with very short propagation delay. Suited to current protection in switching converters, zero-crossing detectors, IR reception and DIY ADCs using a ramp. It consumes more than the MCP6549 but reacts far faster. For breadboarding you need a SOIC-to-DIP adapter."
+    },
+    {
+        "id":  225,
+        "descriptionEn":  "Precision zero-drift high-side current-sense amplifier with a fixed gain, in SOT-23. It connects across a shunt on the supply rail and outputs a voltage proportional to current. Good for monitoring consumption and for protection; choose the shunt so the output never exceeds the supply swing."
+    },
+    {
+        "id":  226,
+        "descriptionEn":  "Precision auto-zero op-amp with offset and drift in the microvolt range. Meant for amplifying small signals from current shunts, strain-gauge bridges and thermocouples where a standard op-amp adds visible error. Zero-drift amplifiers can show noise spikes at the chopping frequency, so an RC filter after the amplifier is useful."
+    },
+    {
+        "id":  227,
+        "descriptionEn":  "Four precision auto-zero op-amps that can run at high supply voltage: a rare mix of high voltage capability and microvolt offset. Suited to measuring currents on industrial-voltage rails, 4-20 mA sensors and industrial bridge circuits. The SOIC-14 has tight pin spacing, so use an adapter for breadboarding; the values in the attributes are approximate, so check the datasheet."
+    },
+    {
+        "id":  228,
+        "descriptionEn":  "Linear single-cell Li-Ion/LiPo charge controller in SOT-23-5 with the current set by one resistor. It implements constant-current/constant-voltage charging and preconditioning of a deeply discharged cell, powered from USB. It is not a switching converter: excess voltage becomes heat, so at higher charge current the package gets noticeably warm. Over-discharge protection must be added separately."
+    },
+    {
+        "id":  229,
+        "descriptionEn":  "BiCMOS current-mode PWM controller (a UC3845-type) in DIP-8 with a 50 percent duty limit. A basis for flyback and forward supplies in the tens-of-watts range. Its low start-up current lets you feed it from a mains resistor and then from an auxiliary winding; its output drives an external MOSFET gate, and current is sensed with a shunt."
+    },
+    {
+        "id":  230,
+        "descriptionEn":  "BiCMOS current-mode PWM controller (a UC3843-type) in SOIC-8 with a strengthened gate driver and duty up to full. Suits flyback and boost supplies, and the strong output can drive large MOSFETs. The low start-up threshold helps with battery operation, but the SOIC-8 package needs an adapter for breadboarding."
+    },
+    {
+        "id":  231,
+        "descriptionEn":  "Micropower 3.3 V LDO with a wide input range in MSOP-8 with an enable pin. Very low quiescent current makes it fit for battery gear fed from higher rails and for permanently powering an MCU in sleep. Dropout is small at full current, and the output needs a ceramic or tantalum capacitor of a couple of microfarads or more."
+    },
+    {
+        "id":  232,
+        "descriptionEn":  "SMD version of the 2N2222 in SOT-23 for relay, LED and low-current switches on boards. Use it instead of an MMBT3904 when you need more current. Dissipation is lower than in TO-92, and the PNP pair is the MMBT2907."
+    },
+    {
+        "id":  233,
+        "descriptionEn":  "SMD version of the 2N2907A in SOT-23: a PNP for high-side switches and drivers on boards. The complement of the MMBT2222. Do not exceed its rated current, because the small package cannot take it."
+    },
+    {
+        "id":  234,
+        "descriptionEn":  "General-purpose SMD NPN in SOT-23 for low-current switches, buffers and amplifiers. Use it for logic-level matching and LED control on dense boards. The complement is the MMBT3906; above a hundred milliamps pick the MMBT2222 instead."
+    },
+    {
+        "id":  235,
+        "descriptionEn":  "MMBT3904 marked 1AM in SOT-23: the same small-signal NPN for switches and amplifiers that fills SMD boards conveniently. The 1AM marking helps tell it from other transistors on the board. Do not load it to the limit; the complement is the MMBT3906 marked 2A."
+    },
+    {
+        "id":  236,
+        "descriptionEn":  "General-purpose SMD PNP in SOT-23 for low-current switches and amplifiers. Use it for level matching and high-side switching. The complement is the MMBT3904; for larger currents pick the MMBT4403."
+    },
+    {
+        "id":  237,
+        "descriptionEn":  "MMBT3906 marked 2A in SOT-23: the same small-signal PNP for switches and amplifiers. The marking helps identify it on the board. Pair it with the MMBT3904 marked 1AM."
+    },
+    {
+        "id":  238,
+        "descriptionEn":  "SMD version of the 2N4403 in SOT-23: a PNP for high-side switches and drivers when you need more current than an MMBT3906. The complement of the MMBT2222. Power is modest, so do not overload it."
+    },
+    {
+        "id":  239,
+        "descriptionEn":  "High-voltage SMD PNP in SOT-23 for display drivers, current sources and stages at elevated voltage. The complement of the MMBT5551. Not for large power."
+    },
+    {
+        "id":  240,
+        "descriptionEn":  "MMBT5401 marked 2L in SOT-23: a high-voltage, low-current PNP for drivers and level shifting. The 2L mark makes identification easier. Pair it with the MMBT5551 marked G1."
+    },
+    {
+        "id":  241,
+        "descriptionEn":  "High-voltage SMD NPN in SOT-23 for display drivers, current sources and circuits at elevated voltage. Choose it when the MMBT3904 has too little voltage rating. The PNP partner is the MMBT5401; for large currents it is unsuitable because of the small package."
+    },
+    {
+        "id":  242,
+        "descriptionEn":  "MMBT5551 marked G1 in SOT-23: a high-voltage, low-current NPN for drivers, level shifting and analog stages. The G1 mark eases identification on the board. Match it with the MMBT5401 marked 2L."
+    },
+    {
+        "id":  243,
+        "descriptionEn":  "Low-current N-channel switch in SOT-23 for logic interfacing, line pull-downs, level shifting on buses such as I2C, and switching small loads like LEDs and relays through signal-level circuits. Cheap and simple, but current and power are very modest, so it is no good for motors or long LED strips. Protect the gate against static during assembly and always use a gate resistor."
+    },
+    {
+        "id":  244,
+        "descriptionEn":  "Inertial module with an accelerometer, gyroscope and magnetometer (MPU-9250) or its compass-less sibling (MPU-6500), over I2C and SPI. To tell which chip you have, read the WHO_AM_I register; sellers often pass off the six-axis version as nine-axis. Use 3.3 V logic (the board may carry a regulator), I2C pull-ups are required, and the compass is sensitive to nearby magnets and currents, so calibrate it in place."
+    },
+    {
+        "id":  245,
+        "descriptionEn":  "BTB08-700BW triac in the snubberless W series. Intended for mains loads, heaters, dimmers and power regulators. In TO-220 it needs a heatsink at currents above a few amps; it tolerates inductive loads without an extra RC network, but a varistor is still a good idea."
+    },
+    {
+        "id":  246,
+        "descriptionEn":  "MT9700-N power-switch module with current limiting and reverse-current protection: it feeds peripherals on command and shuts them off on overload or short circuit. Good for protecting USB ports and breadboard modules and for soft-starting capacitive loads. Limits for this unit are unconfirmed, so check the trip threshold on a current-limited bench supply, measure the drop across the switch, and make sure the output does not stay live when it is off."
+    },
+    {
+        "id":  247,
+        "descriptionEn":  "Dual H-bridge motor driver for small DC motors, controlled by four inputs (two per motor, PWM on one of them sets speed) and happy with 3.3 V logic. Voltage drop across the switches is far lower than in an L298N, so the board runs cooler and works from a single Li-ion cell. Avoid leaving both inputs of a channel high at the same time, which brakes rather than stops, and allow for start-up current surges."
+    },
+    {
+        "id":  248,
+        "descriptionEn":  "Low-noise dual op-amp for audio, able to drive heavy loads including low-impedance ones. For preamplifiers, mixers, active filters and line drivers. It wants a dual supply and will not work from a single battery without an artificial midpoint; input currents are large, so buffer high-impedance sources."
+    },
+    {
+        "id":  249,
+        "descriptionEn":  "Classic bipolar 555 timer: monostable, oscillator, PWM and RC delay circuits. Output current is enough to light LEDs and drive small relays directly. It draws current spikes during switching, so decouple the supply well; for low-power circuits the CMOS TLC555 is better."
+    },
+    {
+        "id":  250,
+        "descriptionEn":  "Nucleo-L476RG board with an ST-LINK/V2-1 debugger and a low-power Cortex-M4F. Over USB you get a virtual COM port, a mass-storage drive for copying firmware and debugging; the IDD jumper lets you put an ammeter in line to measure real consumption in Stop and Standby. The Arduino and Morpho headers fit 3.3 V shields, and only some pins tolerate 5 V, so check the datasheet."
+    },
+    {
+        "id":  251,
+        "descriptionEn":  "Narrow 0.91 inch OLED on an SSD1306 with I2C, handy as a compact status indicator where the larger 0.96 inch screen will not fit the enclosure. The address is usually 0x3C, the board carries SDA/SCL pull-ups and a regulator for supply flexibility. Select the 128x32 resolution in the library or the picture will be stretched or cropped, and static bright text burns in over time, so blank the screen on a timer."
+    },
+    {
+        "id":  252,
+        "descriptionEn":  "The most common 0.96 inch OLED on an SSD1306 with I2C for debug messages, menus and simple graphs on Arduino, ESP32 and STM32. Colors vary: white, blue and yellow-blue (the top band is yellow), so check the type for your specific board. A full frame buffer takes a noticeable chunk of RAM, which hurts on small AVRs; raise the I2C bus speed for quick animation."
+    },
+    {
+        "id":  253,
+        "descriptionEn":  "A 1.3 inch OLED on the SH1106 controller (listed as SSH1106, but it is an SH1106) with I2C. It looks like an SSD1306 but its video memory is wider, so an SSD1306 driver shifts the image by a couple of pixels and leaves a junk column at the edge; choose SH1106 in the library (U8g2 or Adafruit_SH110X). The address is usually 0x3C, and some boards have an I2C/SPI selection jumper whose position you should check before wiring."
+    },
+    {
+        "id":  254,
+        "descriptionEn":  "Ready-made stereo class-D amplifier module on the PAM8403 with decent power per channel from a 5 V supply. Handy for portable speakers, toys and ESP32 projects with analog audio, powered from USB or Li-Ion. Outputs must never be tied to ground, input capacitors and shielded wire help against noise, and a weak supply causes dropouts."
+    },
+    {
+        "id":  255,
+        "descriptionEn":  "Universal single-channel phototransistor optocoupler in DIP-4 with high isolation. Used to isolate logic from power circuits, in zero-crossing detectors and in supply feedback loops. LED current is typically in the milliamp range; the transfer ratio depends strongly on the grade and on the aging of the die, and speed is low."
+    },
+    {
+        "id":  1,
+        "descriptionEn":  "Yageo thick-film SMD resistor in 0805 with one-percent tolerance. Keep it in the lab as a working default for pull-ups, dividers and RC filters. For precision measurement and precision amplifiers use a separate batch of metal-film resistors with tighter tolerance."
+    },
+    {
+        "id":  256,
+        "descriptionEn":  "Ultra-compact RP2040-Zero board with USB-C and castellated pins for mounting on other boards: a dual-core Cortex-M0+ with plenty of RAM and flash. To load firmware hold BOOT at power-up and copy a UF2 file to the drive that appears; the board has a WS2812 addressable LED and a RESET button. Logic is 3.3 V and only a limited number of GPIOs are exposed. Power comes through its own regulator, so feed heavy loads separately."
+    },
+    {
+        "id":  257,
+        "descriptionEn":  "N-channel switch in TO-220 with low on-resistance, found on the power side of buck DC-DC modules and heavy power boards. Fine as a replacement in such modules and for experiments with synchronous converters, battery switches and heavy low-voltage loads. It is less common than the IRF series, so check parameters against the manufacturer\u0027s datasheet before use, and under load remember the heatsink and good soldering of the power pins."
+    },
+    {
+        "id":  258,
+        "descriptionEn":  "Raspberry Pi Pico on the RP2040, the main teaching board for MicroPython, CircuitPython and the C/C++ SDK, with programmable PIO blocks for custom protocols. Firmware is loaded over USB in BOOTSEL mode (hold the button while connecting) and debugging runs over SWD through three pads on the edge. GPIO is 3.3 V and does not tolerate 5 V; the ADC is available on a few pins, the on-board LED hangs on a GPIO, and VSYS is combined with VBUS through a diode."
+    },
+    {
+        "id":  259,
+        "descriptionEn":  "Red 8x8 LED matrix without a driver: sixteen pins for eight rows and eight columns, with the image built by continuous scanning. For scrolling text and icons it is easier to add a MAX7219 or a pair of shift registers with switches, otherwise the MCU does nothing but refresh. Find row and column polarity with a continuity test, and place the current-limiting resistors on the lines that carry an individual LED\u0027s current."
+    },
+    {
+        "id":  260,
+        "descriptionEn":  "Medium-power NPN in TO-92, popular in Chinese electronics for load drivers, small motors and audio stages. Take it when the S9013 or BC337 runs short on current. The complement is the S8550; keep the package\u0027s power limit in mind."
+    },
+    {
+        "id":  262,
+        "descriptionEn":  "S8050 marked J3Y in SOT-23: the same medium-power NPN in an SMD package for boards. Suited to relay drivers, LEDs and small motors. Thermal headroom is much lower than the TO-92 version, and the complement is the S8550 marked 2TY."
+    },
+    {
+        "id":  261,
+        "descriptionEn":  "S8050 in a SOT-23 SMD case: a transistor for boards that need more current than an MMBT3904 provides. Equivalent in switching duties to the TO-92 version but with lower dissipation. Its partner is the S8550 in SOT-23."
+    },
+    {
+        "id":  264,
+        "descriptionEn":  "Medium-power PNP in TO-92 for high-side switches and drivers in Chinese electronics. The complement of the S8050 and good in low-power push-pull stages. Keep the package\u0027s power limit in mind."
+    },
+    {
+        "id":  265,
+        "descriptionEn":  "S8550 marked 2TY in SOT-23: a medium-power PNP for SMD boards. Suited to high-side switches and drivers for light loads. The complement is the S8050 marked J3Y; thermal headroom is limited."
+    },
+    {
+        "id":  263,
+        "descriptionEn":  "S8550 in a SOT-23 SMD case: a PNP for boards that need more current than an MMBT3906. Equivalent in duties to the TO-92 version but with lower power capability. Its partner is the S8050 in SOT-23."
+    },
+    {
+        "id":  267,
+        "descriptionEn":  "General-purpose PNP in TO-92 for low-current high-side switches and amplifiers. The complement of the S9013, suitable for breadboards and teaching circuits. For SMD boards take the SOT-23 version."
+    },
+    {
+        "id":  266,
+        "descriptionEn":  "S9012 in SOT-23: the SMD version of the general-purpose PNP for high-side switches and low-current amplifiers. Replaces parts marked 2T1 in repair work. Its pair is the S9013 in SOT-23."
+    },
+    {
+        "id":  269,
+        "descriptionEn":  "General-purpose NPN in TO-92 for switches, LED drivers and low-power amplifiers. Good for breadboards and teaching circuits when a fraction of an amp is enough. The complement is the S9012; use the SOT-23 version on SMD boards."
+    },
+    {
+        "id":  268,
+        "descriptionEn":  "S9013 in SOT-23: the SMD version of the popular NPN for low-current switches and amplifiers. Choose it for replacing parts marked J3 when repairing boards. Dissipation is lower than in TO-92, and the complement is the S9012 in SOT-23."
+    },
+    {
+        "id":  270,
+        "descriptionEn":  "Low-noise small-signal NPN in TO-92 for weak-signal amplifiers and sensors. Good for high-gain input stages where the S9013 is too noisy. The complement is the S9015; for SMD boards choose the SOT-23 variant."
+    },
+    {
+        "id":  272,
+        "descriptionEn":  "S9014 marked J6 in SOT-23: the SMD version of the low-noise NPN for sensors, preamplifiers and low-current circuits. Works well on dense boards in place of a BC847. Its pair is the S9015 marked M6; watch the thermal budget because of the small case."
+    },
+    {
+        "id":  271,
+        "descriptionEn":  "S9014 in a SOT-23 case for boards that need a low-noise NPN with high gain. Suited to input stages and microphone amplifiers. Gain differs strongly between groups, so match pairs by measurement; the complement is the S9015 in SOT-23."
+    },
+    {
+        "id":  274,
+        "descriptionEn":  "Small-signal PNP in TO-92 for weak-signal amplifiers and low-current switches. The complement of the S9014, suitable for input stages. For SMD boards take the SOT-23 version."
+    },
+    {
+        "id":  275,
+        "descriptionEn":  "S9015 marked M6 in SOT-23: the SMD version of the low-noise PNP for sensors and preamplifiers. Pair it with the S9014 marked J6. Keep an eye on thermal limits."
+    },
+    {
+        "id":  273,
+        "descriptionEn":  "S9015 in an SMD SOT-23 case: a PNP for boards that need a low-noise transistor with good gain. The complement is the S9014 in SOT-23. Select by gain group."
+    },
+    {
+        "id":  277,
+        "descriptionEn":  "High-frequency NPN in TO-92 for RF amplifiers, local oscillators and generators in radio receivers. Take it for VHF and circuits needing a high transition frequency where an S9014 will not cope. No complement is needed; pay attention to layout, since the small capacitances are sensitive to wiring."
+    },
+    {
+        "id":  278,
+        "descriptionEn":  "S9018 marked J8 in SOT-23: the SMD version of the RF transistor for receivers and oscillators. Choose it for compact high-frequency stages that need plenty of frequency headroom. Power is small and assembly demands very short routing."
+    },
+    {
+        "id":  276,
+        "descriptionEn":  "S9018 in an SMD SOT-23 case for RF stages: amplifiers, local oscillators and generators. Fits instead of the TO-92 version on dense boards. The small case limits power, so do not use it as a switch with a noticeable load."
+    },
+    {
+        "id":  279,
+        "descriptionEn":  "Push-pull PWM controller in DIP-16 with two out-of-phase outputs and adjustable dead time, an internal reference, soft start and synchronization. A basis for low-voltage-to-mains inverters, bridge and push-pull supplies. Outputs are modest, so power switches need drivers; frequency is set by RT and CT."
+    },
+    {
+        "id":  280,
+        "descriptionEn":  "Single power Schottky diode in TO-220AC with a higher reverse rating. Used in output rectifiers and correctors of switch-mode supplies, chargers and heavy DC-DC converters. The low forward drop helps cut heating. Put it on a heatsink and remember the metal tab is tied to the cathode, so insulate it on a shared heatsink."
+    },
+    {
+        "id":  281,
+        "descriptionEn":  "Surface-mount Schottky diode in SMA, the SMD equivalent of the 1N5819. Suited to reverse-polarity protection, power OR-ing, small buck converters and output rectifiers in compact supplies. The low forward drop reduces heating. Provide wide copper pads for heat removal and allow for leakage growth when hot."
+    },
+    {
+        "id":  282,
+        "descriptionEn":  "SS8050 marked Y1 in SOT-23: a medium-power NPN for drivers, LEDs and small loads on SMD boards. The preferred replacement for an S8050 in dense assembly. The complement is the SS8550 marked Y2; keep an eye on the thermal budget."
+    },
+    {
+        "id":  283,
+        "descriptionEn":  "SS8550 marked Y2 in SOT-23: a medium-power PNP, the complement of the SS8050. Good for push-pull stages and high-side switches on SMD boards. Thermal headroom is limited."
+    },
+    {
+        "id":  284,
+        "descriptionEn":  "Chinese ST-Link V2 in a dongle case for programming and debugging STM32 over SWD and STM8 over SWIM from STM32CubeIDE, STM32CubeProgrammer or OpenOCD. For SWD three wires are enough: SWDIO, SWCLK and GND. Powering the target from its 3.3 V pin is acceptable only at small current, and when the board is powered from USB do not join the power lines. Keep wires short, and on a target not found error try Connect under reset or clear read protection."
+    },
+    {
+        "id":  285,
+        "descriptionEn":  "Blue Pill board on the STM32F103C8T6, a Cortex-M3. Nominally the small flash variant, but clones often have more or carry CKS/GD chips, so check the device ID. Flash it with an ST-Link over SWD or through the UART bootloader on PA9/PA10 with BOOT0 high. The USB connector goes straight to the MCU, and some boards have a wrong pull-up on D+ that breaks enumeration. Most pins are 5 V-tolerant, but confirm FT pins in the datasheet."
+    },
+    {
+        "id":  286,
+        "descriptionEn":  "Shortened Blue Pill on the STM32F103C8T6 with a CH340 bridge for UART console and loading through USART1 without a separate adapter. UART flashing means setting BOOT0 high, pressing RESET, loading the image with STM32CubeProgrammer or stm32flash, then returning BOOT0 low; an ST-Link is faster and more convenient. Find out where the USB port is wired: if it goes to the CH340, the MCU\u0027s native USB may not reach the connector."
+    },
+    {
+        "id":  287,
+        "descriptionEn":  "Black Pill board on the STM32F401, a Cortex-M4F with USB-C and BOOT0 and NRST buttons. To enter the DFU bootloader hold BOOT0, tap NRST and flash over USB with STM32CubeProgrammer, no ST-Link needed; the Arduino core is STM32duino. The hardware FPU helps with filters and digital signal processing, and the LED sits on PC13 with active-low drive."
+    },
+    {
+        "id":  288,
+        "descriptionEn":  "Black Pill board on the STM32F411, a Cortex-M4F that is faster and roomier than the F401 version, good for DSP, audio, motor controllers and graphics. USB-C works natively, DFU is entered by holding BOOT0 while pressing NRST, and an ST-Link over four wires is enough for development. Logic is 3.3 V, and with several SPI ports you can put a display, SD card and sensors on one board without bus conflicts."
+    },
+    {
+        "id":  289,
+        "descriptionEn":  "Vishay P-channel power switch in TO-252 (DPAK), originally entered by mistake as a Schottky diode. Handy for the high side, battery switching and reverse-polarity protection when its leakage is acceptable. The gate needs real swing relative to the source, so with 3.3 V logic plan a driver or charge pump in advance."
+    },
+    {
+        "id":  290,
+        "descriptionEn":  "Character LCD, 16 columns by 2 rows, on an HD44780-type controller with backlight. For text output in Arduino and STM32 projects over the parallel bus (four or eight bits) or through an I2C backpack on a PCF8574. The entry is filed under Thyristors by mistake, since this is not a thyristor and has no thyristor-specific attributes; contrast is set with a trimmer on the V0 pin."
+    },
+    {
+        "id":  291,
+        "descriptionEn":  "Cheap four-channel bidirectional level shifter built from BSS138-type transistors, with an HV/LV pair and pull-ups on each line, good for I2C and slow GPIO between 3.3 V and 5 V. Supply both voltages and a common ground or the channel will not work. Speed is limited by pull-ups and capacitance, so for fast SPI and WS2812 strips use another circuit. It is reliable for UART at standard baud rates, but the outputs are weak and cannot be loaded."
+    },
+    {
+        "id":  292,
+        "descriptionEn":  "Color TFT with an ILI9341 controller, a resistive touch panel and a microSD slot sharing one SPI bus. The screen, touch and card have separate CS lines (plus IRQ for touch), logic is 3.3 V only, so connect it to a 5 V Arduino through dividers or a level shifter. For smooth graphics use hardware SPI at a high clock and a library like TFT_eSPI or LovyanGFX, and the backlight can be PWM-driven through a transistor."
+    },
+    {
+        "id":  293,
+        "descriptionEn":  "Color TFT on an ST7735 with SPI and a microSD slot for inexpensive menus, graphs and image viewing. Different batches need a different initialization type (red, green or black tab in Adafruit_ST7735), and a wrong choice gives noise stripes and a shifted image at the edge. The card uses its own CS on the same SPI bus, so do not talk to the display while accessing the SD, and keep all lines at 3.3 V logic."
+    },
+    {
+        "id":  294,
+        "descriptionEn":  "Small IPS display on an ST7735S used in wearables and on ESP boards instead of an OLED when color is wanted. The glass is smaller than the controller\u0027s frame memory, so the driver needs an offset or part of the picture falls off the edge. Logic is 3.3 V; measure backlight current with an ammeter, as on some boards the limiting resistor sits right on the module."
+    },
+    {
+        "id":  295,
+        "descriptionEn":  "Simple color 1.8 inch display on an ST7735S with no SD slot and about eight pins: VCC, GND, CS, RESET, DC, MOSI, SCK and backlight. Some boards are meant for 3.3 V and some carry a regulator for 5 V, so check for an LDO on the board before powering it, or you may damage the backlight and controller. If edges show noise or the image is shifted, adjust the column and row start offsets in the driver, and set orientation through the MADCTL register."
+    },
+    {
+        "id":  296,
+        "descriptionEn":  "Wide-viewing-angle IPS display on an ST7789 with RGB565 color, handy for ESP32 and RP2040. The glass width is smaller than the controller\u0027s built-in memory, so the driver needs an X offset; without it you get a black band and a shifted image. The SPI bus runs fast, especially with DMA, logic is 3.3 V, and the backlight pin BL takes PWM well."
+    },
+    {
+        "id":  297,
+        "descriptionEn":  "Large TFT on an ST7796S with SPI; the catalog lists a smaller resolution, but most modules of this size on this controller are natively larger, so verify the resolution on first start. For decent speed use fast SPI and DMA, since a full RGB565 frame at this size is too big for the RAM of weak MCUs. The backlight draws a fair amount of current, so feed it from the main 5 V rail and keep the SPI lines at 3.3 V logic."
+    },
+    {
+        "id":  298,
+        "descriptionEn":  "Power general-purpose NPN in TO-220 for linear regulators, audio amplifiers and relay drivers. Take it when you need ampere-level loads and a simple circuit. The complement is the TIP42C; always use a heatsink and allow for saturation losses."
+    },
+    {
+        "id":  299,
+        "descriptionEn":  "Power general-purpose PNP in TO-220, the complement of the TIP41C. Take it for audio amplifiers, linear regulators and high-side switches. It needs a heatsink; do not forget saturation losses."
+    },
+    {
+        "id":  300,
+        "descriptionEn":  "Programmable shunt reference in TO-92 whose output is set by a divider. The basis of feedback in switch-mode supplies (with an optocoupler) and also of simple references, voltage detectors and comparators. It needs a minimum cathode current, and it is sensitive to capacitive loads, so check stability."
+    },
+    {
+        "id":  301,
+        "descriptionEn":  "A second TL431 listing with the 431 marking in TO-92, the same programmable reference. Pinouts differ between manufacturers (REF-ANODE-CATHODE or the reverse), so verify with a multimeter or the specific datasheet before installing. Good for adjustable sources and feedback in power supplies."
+    },
+    {
+        "id":  302,
+        "descriptionEn":  "Classic dual-channel PWM controller in DIP-16 with two error amplifiers, a reference and adjustable dead time. Used in computer power supplies, inverters and regulators: single-ended and push-pull designs up to a few hundred kilohertz. Output transistors are modest, so power switches need drivers."
+    },
+    {
+        "id":  303,
+        "descriptionEn":  "CMOS 555 timer in DIP-8 with very low supply current. It runs at higher frequency and does not make a current spike when switching, so it beats the NE555 in battery devices and circuits with a sensitive analog section. Output current is lower than the bipolar version, and the inputs are sensitive to static."
+    },
+    {
+        "id":  304,
+        "descriptionEn":  "Four-digit seven-segment display with a TM1637 driver and a two-wire CLK/DIO bus that looks like I2C but has no address and no pull-ups. It takes only two MCU pins, does its own scanning, supports brightness steps and shows a colon for clocks. Do not put it on a shared I2C bus with other sensors, and with long wires lower the exchange speed in the library."
+    },
+    {
+        "id":  305,
+        "descriptionEn":  "Low-current N-channel switch in TO-92 with a very low turn-on threshold, convenient to wire to modern logic and FPGA ports with no extra stages. Good on breadboards for LEDs, relays, signal circuits and level shifting. Power is small and the case is not meant for a heatsink, so do not load it near its limit. Genuine Microchip parts are more reliable than anonymous equivalents."
+    },
+    {
+        "id":  306,
+        "descriptionEn":  "High-voltage P-channel FET in TO-92 for high-side switching in nixie and gas-discharge display supplies, lamp anode drivers and level shifting against a high rail. Current is small, but the drain voltage rating allows use where ordinary P-channel parts fail. Protect the gate with a zener or resistor, and at high voltage observe board clearances and safety practice."
+    },
+    {
+        "id":  308,
+        "descriptionEn":  "Dual-channel synchronous buck controller for notebook 5 V and 3.3 V rails, in QFN-20. It drives external MOSFETs, has built-in LDOs for standby power and an Eco-mode for light loads. Suited to repairing laptop and motherboard boards; current depends on the external switches, and the QFN needs a hot-air station."
+    },
+    {
+        "id":  307,
+        "descriptionEn":  "A second listing of the same dual-channel TPS51225C controller in QFN-20 (the QFN-20 tag distinguishes samples and source). It forms the 5 V and 3.3 V rails for laptop boards; external MOSFETs and inductors set the current. When testing a chip pulled from a board, compare the marking and check the condition of the QFN pads."
+    },
+    {
+        "id":  309,
+        "descriptionEn":  "Eight-channel bidirectional level translator with automatic direction sensing for SPI, UART and GPIO between low and high logic rails. The OE input must be pulled to the A-side supply or all pins stay high-impedance. It is a poor match for I2C because its edge accelerators conflict with the bus pull-ups. External pull-ups on its lines should not be too strong, and heavy loads are not allowed, or direction sensing fails and spikes appear."
+    },
+    {
+        "id":  310,
+        "descriptionEn":  "Legendary single op-amp in DIP-8 for a dual supply. Slow, with large offset and input currents, but nearly indestructible, with short-circuit protection and offset-null pins. Useful for teaching circuits, repairing old equipment and rebuilding classic designs; in new projects an LM358 or a modern CMOS op-amp is better."
+    },
+    {
+        "id":  311,
+        "descriptionEn":  "Array of Darlington transistors in DIP-16 with clamp diodes on the COM pin: a driver for relays, lamps and stepper motors such as the 28BYJ-48. The outputs sink to ground with open collectors, the load goes to the positive rail, and COM is tied to that same rail so the clamp diodes work. The on-state drop is sizeable and total package dissipation limits the sum of channel currents; with 3.3 V logic the input drive margin is small."
+    },
+    {
+        "id":  312,
+        "descriptionEn":  "Toshiba eight-channel driver in DIP-18 with clamp diodes on each output, suited to relay boards, LED bars and MCU-driven solenoids. Each channel carries a good current, but package dissipation is limited, so cut the per-channel current when several channels are on. Inputs are meant for 5 V TTL/CMOS; from 3.3 V at higher currents the output drop grows, and MOSFET switches become the better choice."
+    },
+    {
+        "id":  313,
+        "descriptionEn":  "Motor shield for the Arduino UNO built on L293D chips (two per board, like Motor Shield v1): several brushed motors or a couple of steppers plus servo headers. The motor supply range is wide, but current is small without a heatsink, so it fits small motors and teaching robots. Outputs go through a shift register rather than straight from MCU pins."
+    },
+    {
+        "id":  314,
+        "descriptionEn":  "Digital potentiometer module on the X9C103S with a hundred wiper positions and three-wire control (U/D, INC, CS). The wiper position is stored in non-volatile memory, so it suits volume, brightness and bias adjustment with no ADC. It runs from about 5 V, wiper current is tiny, accuracy and linearity are modest; the database lists the resolution in bits as roughly seven."
+    },
+    {
+        "id":  315,
+        "descriptionEn":  "Ideal-diode module built on a controller of the LM74610 family (the database says XL74610L, so check the chip and MOSFET markings). It replaces a Schottky diode for reverse-polarity protection and source combining with a drop of tens of millivolts instead of several hundred. Wire it as source positive to the input (anode), load to the output (cathode), common ground; maximum current is set by the installed MOSFET, not the controller, so test it under load and watch temperature. The controller needs a minimum voltage to start, so protection may not engage when a single Li-ion cell is deeply discharged."
+    }
+]

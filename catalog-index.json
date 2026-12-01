@@ -1,0 +1,1514 @@
+[
+  {
+    "id": 69,
+    "mpn": "13003",
+    "name": "13003",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 70,
+    "mpn": "13003 43",
+    "name": "13003 43",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 71,
+    "mpn": "13003b",
+    "name": "13003b",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 72,
+    "mpn": "13007",
+    "name": "13007",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 83,
+    "mpn": "2N2222",
+    "name": "2N2222",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 84,
+    "mpn": "2N2222 (1P)",
+    "name": "2N2222 (1P)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 86,
+    "mpn": "2N3904",
+    "name": "2N3904",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 89,
+    "mpn": "2N5551",
+    "name": "2N5551",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 96,
+    "mpn": "9013 (J3)",
+    "name": "9013 (J3)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 99,
+    "mpn": "A42",
+    "name": "A42",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 125,
+    "mpn": "BC337",
+    "name": "BC337",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 126,
+    "mpn": "BC547",
+    "name": "BC547",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 129,
+    "mpn": "BC817",
+    "name": "BC817",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 131,
+    "mpn": "BD139",
+    "name": "BD139",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 133,
+    "mpn": "BD235",
+    "name": "BD235",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 134,
+    "mpn": "BD237",
+    "name": "BD237",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 139,
+    "mpn": "BU3150",
+    "name": "BU3150",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 141,
+    "mpn": "C1623",
+    "name": "C1623",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 142,
+    "mpn": "C1815",
+    "name": "C1815",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 143,
+    "mpn": "C1815 [SOT-23]",
+    "name": "C1815",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 144,
+    "mpn": "C945",
+    "name": "C945",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 145,
+    "mpn": "C945 [SOT-23]",
+    "name": "C945",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 153,
+    "mpn": "D669",
+    "name": "D669",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 154,
+    "mpn": "D882",
+    "name": "D882",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 186,
+    "mpn": "KT605BM (КТ605БМ, date code 86)",
+    "name": "KT605BM (КТ605БМ, date code 86)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 232,
+    "mpn": "MMBT2222",
+    "name": "MMBT2222",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 234,
+    "mpn": "MMBT3904",
+    "name": "MMBT3904",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 235,
+    "mpn": "MMBT3904 (1AM)",
+    "name": "MMBT3904 (1AM)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 241,
+    "mpn": "MMBT5551",
+    "name": "MMBT5551",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 242,
+    "mpn": "MMBT5551 (G1)",
+    "name": "MMBT5551 (G1)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 260,
+    "mpn": "S8050",
+    "name": "S8050",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 262,
+    "mpn": "S8050 (J3Y)",
+    "name": "S8050 (J3Y)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 261,
+    "mpn": "S8050 [SOT-23]",
+    "name": "S8050",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 269,
+    "mpn": "S9013",
+    "name": "S9013",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 268,
+    "mpn": "S9013 [SOT-23]",
+    "name": "S9013",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 270,
+    "mpn": "S9014",
+    "name": "S9014",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 272,
+    "mpn": "S9014 (J6)",
+    "name": "S9014 (J6)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 271,
+    "mpn": "S9014 [SOT-23]",
+    "name": "S9014",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 277,
+    "mpn": "S9018",
+    "name": "S9018",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 278,
+    "mpn": "S9018 (J8)",
+    "name": "S9018 (J8)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 276,
+    "mpn": "S9018 [SOT-23]",
+    "name": "S9018",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 282,
+    "mpn": "SS8050 (Y1)",
+    "name": "SS8050 (Y1)",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 298,
+    "mpn": "TIP41C",
+    "name": "TIP41C",
+    "category": "BJTs (NPN)"
+  },
+  {
+    "id": 85,
+    "mpn": "2N2907A",
+    "name": "2N2907A",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 87,
+    "mpn": "2N3906",
+    "name": "2N3906",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 88,
+    "mpn": "2N5401",
+    "name": "2N5401",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 95,
+    "mpn": "9012 (2T1)",
+    "name": "9012 (2T1)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 97,
+    "mpn": "A1015",
+    "name": "A1015",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 98,
+    "mpn": "A1015 [SOT-23]",
+    "name": "A1015",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 100,
+    "mpn": "A92",
+    "name": "A92",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 117,
+    "mpn": "B649",
+    "name": "B649",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 118,
+    "mpn": "B772",
+    "name": "B772",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 124,
+    "mpn": "BC327",
+    "name": "BC327",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 127,
+    "mpn": "BC557",
+    "name": "BC557",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 128,
+    "mpn": "BC807",
+    "name": "BC807",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 130,
+    "mpn": "BD136",
+    "name": "BD136",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 132,
+    "mpn": "BD140",
+    "name": "BD140",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 135,
+    "mpn": "BD238",
+    "name": "BD238",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 136,
+    "mpn": "BD438",
+    "name": "BD438",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 233,
+    "mpn": "MMBT2907",
+    "name": "MMBT2907",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 236,
+    "mpn": "MMBT3906",
+    "name": "MMBT3906",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 237,
+    "mpn": "MMBT3906 (2A)",
+    "name": "MMBT3906 (2A)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 238,
+    "mpn": "MMBT4403",
+    "name": "MMBT4403",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 239,
+    "mpn": "MMBT5401",
+    "name": "MMBT5401",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 240,
+    "mpn": "MMBT5401 (2L)",
+    "name": "MMBT5401 (2L)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 264,
+    "mpn": "S8550",
+    "name": "S8550",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 265,
+    "mpn": "S8550 (2TY)",
+    "name": "S8550 (2TY)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 263,
+    "mpn": "S8550 [SOT-23]",
+    "name": "S8550",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 267,
+    "mpn": "S9012",
+    "name": "S9012",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 266,
+    "mpn": "S9012 [SOT-23]",
+    "name": "S9012",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 274,
+    "mpn": "S9015",
+    "name": "S9015",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 275,
+    "mpn": "S9015 (M6)",
+    "name": "S9015 (M6)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 273,
+    "mpn": "S9015 [SOT-23]",
+    "name": "S9015",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 283,
+    "mpn": "SS8550 (Y2)",
+    "name": "SS8550 (Y2)",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 299,
+    "mpn": "TIP42C",
+    "name": "TIP42C",
+    "category": "BJTs (PNP)"
+  },
+  {
+    "id": 2,
+    "mpn": "CL21A106KOQNNNE",
+    "name": "Example 10 µF capacitor",
+    "category": "Ceramic capacitors"
+  },
+  {
+    "id": 191,
+    "mpn": "LM339N",
+    "name": "LM339N",
+    "category": "Comparators"
+  },
+  {
+    "id": 195,
+    "mpn": "LM393",
+    "name": "LM393",
+    "category": "Comparators"
+  },
+  {
+    "id": 223,
+    "mpn": "MCP6549-I/P",
+    "name": "MCP6549-I/P",
+    "category": "Comparators"
+  },
+  {
+    "id": 224,
+    "mpn": "MCP6569-E/SL",
+    "name": "MCP6569-E/SL",
+    "category": "Comparators"
+  },
+  {
+    "id": 67,
+    "mpn": "1 Digit segment Red LED display with 1 dot",
+    "name": "1 Digit segment Red LED display with 1 dot",
+    "category": "Displays"
+  },
+  {
+    "id": 91,
+    "mpn": "4 Digits segment Red LED display with 4 dots",
+    "name": "4 Digits segment Red LED display with 4 dots",
+    "category": "Displays"
+  },
+  {
+    "id": 166,
+    "mpn": "Epaper module 2.9 inch 128x296 SPI",
+    "name": "Epaper module 2.9 inch 128x296 SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 251,
+    "mpn": "OLED Screen SSD1306 0.91 inch 128x32 White I2C",
+    "name": "OLED Screen SSD1306 0.91 inch 128x32 White I2C",
+    "category": "Displays"
+  },
+  {
+    "id": 252,
+    "mpn": "Oled Screen SSD1306 0.96 inch 128x64 I2C different mono colored displays",
+    "name": "Oled Screen SSD1306 0.96 inch 128x64 I2C different mono colored displays",
+    "category": "Displays"
+  },
+  {
+    "id": 253,
+    "mpn": "Oled Screen SSH1106 1.3 inch 128x64 I2C",
+    "name": "Oled Screen SSH1106 1.3 inch 128x64 I2C",
+    "category": "Displays"
+  },
+  {
+    "id": 259,
+    "mpn": "Red LED Matrix 8x8",
+    "name": "Red LED Matrix 8x8",
+    "category": "Displays"
+  },
+  {
+    "id": 292,
+    "mpn": "TFT Screen ILI9341 2.8 inch 240x320 with Touch and SD Card holder SPI",
+    "name": "TFT Screen ILI9341 2.8 inch 240x320 with Touch and SD Card holder SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 293,
+    "mpn": "TFT Screen ST7735 128x160 1.8 inch with sd card holder SPI",
+    "name": "TFT Screen ST7735 128x160 1.8 inch with sd card holder SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 294,
+    "mpn": "TFT Screen ST7735s 0.96 inch 80x160 SPI",
+    "name": "TFT Screen ST7735s 0.96 inch 80x160 SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 295,
+    "mpn": "TFT Screen ST7735s 128x160 1.8 inch SPI",
+    "name": "TFT Screen ST7735s 128x160 1.8 inch SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 296,
+    "mpn": "TFT Screen ST7789 1.9 inch 170x320 SPI",
+    "name": "TFT Screen ST7789 1.9 inch 170x320 SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 297,
+    "mpn": "TFT Screen ST7796S 3.5 inch 240x320 SPI",
+    "name": "TFT Screen ST7796S 3.5 inch 240x320 SPI",
+    "category": "Displays"
+  },
+  {
+    "id": 304,
+    "mpn": "TM1637 4 Digit display Clock-like 2 Wire",
+    "name": "TM1637 4 Digit display Clock-like 2 Wire",
+    "category": "Displays"
+  },
+  {
+    "id": 205,
+    "mpn": "MCP14A0454-E/SN",
+    "name": "MCP14A0454-E/SN",
+    "category": "Gate drivers"
+  },
+  {
+    "id": 313,
+    "mpn": "UNO shield l293D",
+    "name": "UNO shield l293D",
+    "category": "Gate drivers"
+  },
+  {
+    "id": 171,
+    "mpn": "FT232 usb to ttl programmer board",
+    "name": "FT232 usb to ttl programmer board",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 201,
+    "mpn": "MAX98457A module",
+    "name": "MAX98457A module",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 291,
+    "mpn": "Simple 4-channel level shifter module with transistors",
+    "name": "Simple 4-channel level shifter module with transistors",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 284,
+    "mpn": "ST-Link V2",
+    "name": "ST-Link V2",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 309,
+    "mpn": "TXS0108E module level shifter",
+    "name": "TXS0108E module level shifter",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 311,
+    "mpn": "ULN2003AN",
+    "name": "ULN2003AN",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 312,
+    "mpn": "ULN2803APG",
+    "name": "ULN2803APG",
+    "category": "Interface ICs"
+  },
+  {
+    "id": 92,
+    "mpn": "74HC4066D",
+    "name": "74HC4066D",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 93,
+    "mpn": "74HC595N",
+    "name": "74HC595N",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 146,
+    "mpn": "CD4017BE",
+    "name": "CD4017BE",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 147,
+    "mpn": "CD4028BE",
+    "name": "CD4028BE",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 148,
+    "mpn": "CD4051B",
+    "name": "CD4051B",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 149,
+    "mpn": "CD4052B",
+    "name": "CD4052B",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 200,
+    "mpn": "M74HC165BL",
+    "name": "M74HC165BL",
+    "category": "Logic ICs"
+  },
+  {
+    "id": 82,
+    "mpn": "24AA1025-I/P",
+    "name": "24AA1025-I/P",
+    "category": "Memory"
+  },
+  {
+    "id": 114,
+    "mpn": "Arduino Leonardo dev board",
+    "name": "Arduino Leonardo dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 115,
+    "mpn": "Arduino Pro Micro 5V dev board",
+    "name": "Arduino Pro Micro 5V dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 116,
+    "mpn": "Arduino UNO devboard",
+    "name": "Arduino UNO devboard",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 3,
+    "mpn": "ATMEGA328P-AU",
+    "name": "Example ATmega328P microcontroller",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 111,
+    "mpn": "ATTINY1624-SSF",
+    "name": "ATTINY1624-SSF",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 112,
+    "mpn": "AVR128DA28-I/SO",
+    "name": "AVR128DA28-I/SO",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 113,
+    "mpn": "AVR128DA28-I/SP",
+    "name": "AVR128DA28-I/SP",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 150,
+    "mpn": "CH32V003 dev board",
+    "name": "CH32V003 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 151,
+    "mpn": "CH32V003F4P6",
+    "name": "CH32V003F4P6",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 152,
+    "mpn": "CH340 ESP32-CAM compatible dev board",
+    "name": "CH340 ESP32-CAM compatible dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 157,
+    "mpn": "ESP32-C6 dev board",
+    "name": "ESP32-C6 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 158,
+    "mpn": "ESP32-C6 super mini dev board",
+    "name": "ESP32-C6 super mini dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 159,
+    "mpn": "ESP32-S2 mini dev board",
+    "name": "ESP32-S2 mini dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 160,
+    "mpn": "ESP32-S3 super mini dev board",
+    "name": "ESP32-S3 super mini dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 161,
+    "mpn": "ESP32-S3-N16R8 CAM dev board SD card holder",
+    "name": "ESP32-S3-N16R8 CAM dev board SD card holder",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 162,
+    "mpn": "ESP32-S3-WROOM-1 dev board",
+    "name": "ESP32-S3-WROOM-1 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 163,
+    "mpn": "ESP32-WROOM-32 dev board",
+    "name": "ESP32-WROOM-32 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 164,
+    "mpn": "ESP32C3 super mini dev board",
+    "name": "ESP32C3 super mini dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 165,
+    "mpn": "ESP32S ESP32-CAM dev board",
+    "name": "ESP32S ESP32-CAM dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 168,
+    "mpn": "FPGA Tang Nano 9K dev board",
+    "name": "FPGA Tang Nano 9K dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 250,
+    "mpn": "Nucleo STM32 L476RG dev board",
+    "name": "Nucleo STM32 L476RG dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 258,
+    "mpn": "Raspberry PI Pico RP2040 dev board",
+    "name": "Raspberry PI Pico RP2040 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 256,
+    "mpn": "RP2040-Zero dev board",
+    "name": "RP2040-Zero dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 285,
+    "mpn": "STM32F103C8T6 dev board",
+    "name": "STM32F103C8T6 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 286,
+    "mpn": "STM32F103C8T6 with ch340 chip shorter dev board",
+    "name": "STM32F103C8T6 with ch340 chip shorter dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 287,
+    "mpn": "STM32F401 dev board",
+    "name": "STM32F401 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 288,
+    "mpn": "STM32F411 dev board",
+    "name": "STM32F411 dev board",
+    "category": "Microcontrollers"
+  },
+  {
+    "id": 155,
+    "mpn": "DAC8830",
+    "name": "DAC8830",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 193,
+    "mpn": "LM386",
+    "name": "LM386",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 194,
+    "mpn": "LM3914",
+    "name": "LM3914",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 214,
+    "mpn": "MCP3208-BI/SL",
+    "name": "MCP3208-BI/SL",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 215,
+    "mpn": "MCP3564R-E/ST",
+    "name": "MCP3564R-E/ST",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 216,
+    "mpn": "MCP41HV51-104E/ST",
+    "name": "MCP41HV51-104E/ST",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 217,
+    "mpn": "MCP42U83T-104E/ST",
+    "name": "MCP42U83T-104E/ST",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 218,
+    "mpn": "MCP4725 module",
+    "name": "MCP4725 module",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 219,
+    "mpn": "MCP47FEB28-20E/ST",
+    "name": "MCP47FEB28-20E/ST",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 225,
+    "mpn": "MCP6C02T-020E/CHY",
+    "name": "MCP6C02T-020E/CHY",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 249,
+    "mpn": "NE555P",
+    "name": "NE555P",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 254,
+    "mpn": "PAM8403 module",
+    "name": "PAM8403 module",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 303,
+    "mpn": "TLC555",
+    "name": "TLC555",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 314,
+    "mpn": "X9C103S module",
+    "name": "X9C103S module",
+    "category": "Miscellaneous ICs"
+  },
+  {
+    "id": 109,
+    "mpn": "AO3400",
+    "name": "AO3400",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 178,
+    "mpn": "IRF3205",
+    "name": "IRF3205",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 181,
+    "mpn": "IRFZ44N",
+    "name": "IRFZ44N",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 182,
+    "mpn": "IRLB3034",
+    "name": "IRLB3034",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 183,
+    "mpn": "IRLR7843",
+    "name": "IRLR7843",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 184,
+    "mpn": "IRLZ44N",
+    "name": "IRLZ44N",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 185,
+    "mpn": "IRPF460",
+    "name": "IRPF460",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 243,
+    "mpn": "MMBT7002",
+    "name": "MMBT7002",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 257,
+    "mpn": "RU7088R",
+    "name": "RU7088R",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 305,
+    "mpn": "TN0702N3-G",
+    "name": "TN0702N3-G",
+    "category": "MOSFETs (N-channel)"
+  },
+  {
+    "id": 110,
+    "mpn": "AO3401",
+    "name": "AO3401",
+    "category": "MOSFETs (P-channel)"
+  },
+  {
+    "id": 179,
+    "mpn": "IRF4905",
+    "name": "IRF4905",
+    "category": "MOSFETs (P-channel)"
+  },
+  {
+    "id": 180,
+    "mpn": "IRF9540N",
+    "name": "IRF9540N",
+    "category": "MOSFETs (P-channel)"
+  },
+  {
+    "id": 306,
+    "mpn": "TP2540N3-G",
+    "name": "TP2540N3-G",
+    "category": "MOSFETs (P-channel)"
+  },
+  {
+    "id": 189,
+    "mpn": "LM324N",
+    "name": "LM324N",
+    "category": "Op-amps"
+  },
+  {
+    "id": 192,
+    "mpn": "LM358P",
+    "name": "LM358P",
+    "category": "Op-amps"
+  },
+  {
+    "id": 211,
+    "mpn": "MCP1663T-E/OT",
+    "name": "MCP1663T-E/OT",
+    "category": "Op-amps"
+  },
+  {
+    "id": 220,
+    "mpn": "MCP6002",
+    "name": "MCP6002",
+    "category": "Op-amps"
+  },
+  {
+    "id": 221,
+    "mpn": "MCP602",
+    "name": "MCP602",
+    "category": "Op-amps"
+  },
+  {
+    "id": 222,
+    "mpn": "MCP6024-I/P",
+    "name": "MCP6024-I/P",
+    "category": "Op-amps"
+  },
+  {
+    "id": 226,
+    "mpn": "MCP6V07-E/SN",
+    "name": "MCP6V07-E/SN",
+    "category": "Op-amps"
+  },
+  {
+    "id": 227,
+    "mpn": "MCP6V54-E/SL",
+    "name": "MCP6V54-E/SL",
+    "category": "Op-amps"
+  },
+  {
+    "id": 248,
+    "mpn": "NE5532P",
+    "name": "NE5532P",
+    "category": "Op-amps"
+  },
+  {
+    "id": 310,
+    "mpn": "UA741CN",
+    "name": "UA741CN",
+    "category": "Op-amps"
+  },
+  {
+    "id": 255,
+    "mpn": "PC817",
+    "name": "PC817",
+    "category": "Optocouplers"
+  },
+  {
+    "id": 196,
+    "mpn": "LM66200 module",
+    "name": "LM66200 module",
+    "category": "Power modules / DC-DC"
+  },
+  {
+    "id": 246,
+    "mpn": "MT9700-N module",
+    "name": "MT9700-N module",
+    "category": "Power modules / DC-DC"
+  },
+  {
+    "id": 247,
+    "mpn": "MX1616h motor driver module",
+    "name": "MX1616h motor driver module",
+    "category": "Power modules / DC-DC"
+  },
+  {
+    "id": 315,
+    "mpn": "XL74610L ideal diode module",
+    "name": "XL74610L ideal diode module",
+    "category": "Power modules / DC-DC"
+  },
+  {
+    "id": 68,
+    "mpn": "10A10",
+    "name": "10A10",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 73,
+    "mpn": "1N4007",
+    "name": "1N4007",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 76,
+    "mpn": "1N4148",
+    "name": "1N4148",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 74,
+    "mpn": "1N4148 [LL-34]",
+    "name": "1N4148",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 77,
+    "mpn": "1N4148 [SOD-323]",
+    "name": "1N4148",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 75,
+    "mpn": "1N4148 [through-hole]",
+    "name": "1N4148",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 78,
+    "mpn": "1N5399",
+    "name": "1N5399",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 79,
+    "mpn": "1N5408",
+    "name": "1N5408",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 121,
+    "mpn": "BAV199",
+    "name": "BAV199",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 122,
+    "mpn": "BAV70",
+    "name": "BAV70",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 123,
+    "mpn": "BAV99",
+    "name": "BAV99",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 156,
+    "mpn": "DAN217",
+    "name": "DAN217",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 167,
+    "mpn": "F12C20CT",
+    "name": "F12C20CT",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 169,
+    "mpn": "FR107",
+    "name": "FR107",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 170,
+    "mpn": "FR207",
+    "name": "FR207",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 197,
+    "mpn": "M1",
+    "name": "M1",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 198,
+    "mpn": "M4",
+    "name": "M4",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 199,
+    "mpn": "M7",
+    "name": "M7",
+    "category": "Rectifier diodes"
+  },
+  {
+    "id": 1,
+    "mpn": "RC0805FR-0710KL",
+    "name": "Example 10 kΩ resistor",
+    "category": "Resistors"
+  },
+  {
+    "id": 80,
+    "mpn": "1N5819",
+    "name": "1N5819",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 81,
+    "mpn": "1N5822",
+    "name": "1N5822",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 119,
+    "mpn": "BAT54A",
+    "name": "BAT54A",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 120,
+    "mpn": "BAT54S",
+    "name": "BAT54S",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 202,
+    "mpn": "MBR2045CTF-E1",
+    "name": "MBR2045CTF-E1",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 203,
+    "mpn": "MBR2045CTG",
+    "name": "MBR2045CTG",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 204,
+    "mpn": "MBR30100CT",
+    "name": "MBR30100CT",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 280,
+    "mpn": "SR1060",
+    "name": "SR1060",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 281,
+    "mpn": "SS14",
+    "name": "SS14",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 289,
+    "mpn": "SUD50P06",
+    "name": "SUD50P06",
+    "category": "Schottky diodes"
+  },
+  {
+    "id": 101,
+    "mpn": "ADS1115 module",
+    "name": "ADS1115 module",
+    "category": "Sensors"
+  },
+  {
+    "id": 172,
+    "mpn": "Hall sensor 3144",
+    "name": "Hall sensor 3144",
+    "category": "Sensors"
+  },
+  {
+    "id": 173,
+    "mpn": "Hall sensor 41F",
+    "name": "Hall sensor 41F",
+    "category": "Sensors"
+  },
+  {
+    "id": 174,
+    "mpn": "Hall sensor 49E",
+    "name": "Hall sensor 49E",
+    "category": "Sensors"
+  },
+  {
+    "id": 175,
+    "mpn": "Hi-Link LD2410 module",
+    "name": "Hi-Link LD2410 module",
+    "category": "Sensors"
+  },
+  {
+    "id": 176,
+    "mpn": "INA219 module",
+    "name": "INA219 module",
+    "category": "Sensors"
+  },
+  {
+    "id": 177,
+    "mpn": "INA226 module",
+    "name": "INA226 module",
+    "category": "Sensors"
+  },
+  {
+    "id": 244,
+    "mpn": "MPU 9250 / 6500",
+    "name": "MPU 9250 / 6500",
+    "category": "Sensors"
+  },
+  {
+    "id": 90,
+    "mpn": "2P4M",
+    "name": "2P4M",
+    "category": "Thyristors"
+  },
+  {
+    "id": 137,
+    "mpn": "BT134",
+    "name": "BT134",
+    "category": "Thyristors"
+  },
+  {
+    "id": 138,
+    "mpn": "BTB08-600C (и еще одна непонятная буква дальше)",
+    "name": "BTB08-600C (и еще одна непонятная буква дальше)",
+    "category": "Thyristors"
+  },
+  {
+    "id": 140,
+    "mpn": "C106",
+    "name": "C106",
+    "category": "Thyristors"
+  },
+  {
+    "id": 245,
+    "mpn": "MRC BTB08-700BW",
+    "name": "MRC BTB08-700BW",
+    "category": "Thyristors"
+  },
+  {
+    "id": 290,
+    "mpn": "Screen LCD1602",
+    "name": "Screen LCD1602",
+    "category": "Thyristors"
+  },
+  {
+    "id": 94,
+    "mpn": "78L05",
+    "name": "78L05",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 102,
+    "mpn": "AMS1117-1.2",
+    "name": "AMS1117-1.2",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 103,
+    "mpn": "AMS1117-1.5",
+    "name": "AMS1117-1.5",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 104,
+    "mpn": "AMS1117-1.8",
+    "name": "AMS1117-1.8",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 105,
+    "mpn": "AMS1117-2.5",
+    "name": "AMS1117-2.5",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 106,
+    "mpn": "AMS1117-3.3",
+    "name": "AMS1117-3.3",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 107,
+    "mpn": "AMS1117-5.0",
+    "name": "AMS1117-5.0",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 108,
+    "mpn": "AMS1117-ADJ",
+    "name": "AMS1117-ADJ",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 187,
+    "mpn": "L7824",
+    "name": "L7824",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 188,
+    "mpn": "LM317T",
+    "name": "LM317T",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 190,
+    "mpn": "LM338T",
+    "name": "LM338T",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 212,
+    "mpn": "MCP1799-3302H/DB",
+    "name": "MCP1799-3302H/DB",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 231,
+    "mpn": "MIC5239-3.3YMM",
+    "name": "MIC5239-3.3YMM",
+    "category": "Voltage regulators (linear)"
+  },
+  {
+    "id": 208,
+    "mpn": "MCP16251T-I/CH",
+    "name": "MCP16251T-I/CH",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 209,
+    "mpn": "MCP16311-E/MS",
+    "name": "MCP16311-E/MS",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 210,
+    "mpn": "MCP1642B-50I/MS",
+    "name": "MCP1642B-50I/MS",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 213,
+    "mpn": "MCP19125-E/MQ",
+    "name": "MCP19125-E/MQ",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 228,
+    "mpn": "MCP73831T-2ACI/OT",
+    "name": "MCP73831T-2ACI/OT",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 229,
+    "mpn": "MIC38C45YN",
+    "name": "MIC38C45YN",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 230,
+    "mpn": "MIC38HC43YM",
+    "name": "MIC38HC43YM",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 279,
+    "mpn": "SG3525AN",
+    "name": "SG3525AN",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 302,
+    "mpn": "TL494CH",
+    "name": "TL494CH",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 308,
+    "mpn": "TPS51225CRUKR",
+    "name": "TPS51225CRUKR",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 307,
+    "mpn": "TPS51225CRUKR [QFN-20]",
+    "name": "TPS51225CRUKR",
+    "category": "Voltage regulators (switching)"
+  },
+  {
+    "id": 206,
+    "mpn": "MCP1525-I/TO",
+    "name": "MCP1525-I/TO",
+    "category": "Zener diodes"
+  },
+  {
+    "id": 207,
+    "mpn": "MCP1541-I/TO",
+    "name": "MCP1541-I/TO",
+    "category": "Zener diodes"
+  },
+  {
+    "id": 300,
+    "mpn": "TL431",
+    "name": "TL431",
+    "category": "Zener diodes"
+  },
+  {
+    "id": 301,
+    "mpn": "TL431 (431)",
+    "name": "TL431 (431)",
+    "category": "Zener diodes"
+  }
+]

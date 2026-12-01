@@ -9,6 +9,7 @@ import {
   projects,
   stockLots,
 } from "@/db/schema";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError, ConflictError } from "./errors";
 import { applyStockMovement, listStock, onHandByComponent } from "./inventory";
 import { addNumbers, compareNumbers, floorDivide, isZero } from "./numeric";
@@ -127,9 +128,11 @@ export async function saveProject(db: AppDatabase, id: number | null, input: unk
       .where(and(eq(projects.id, id), eq(projects.version, parsed.version)))
       .returning();
     if (updated.length === 0) throw new ConflictError();
+    markLabWrite(db);
     return updated[0];
   }
   const created = await db.insert(projects).values(values).returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -151,12 +154,14 @@ export async function saveBomLine(db: AppDatabase, id: number | null, input: unk
       .where(and(eq(bomLines.id, id), eq(bomLines.version, parsed.version)))
       .returning();
     if (updated.length === 0) throw new ConflictError();
+    markLabWrite(db);
     return updated[0];
   }
   const created = await db
     .insert(bomLines)
     .values({ projectId: parsed.projectId, componentId: parsed.componentId, ...values })
     .returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -182,6 +187,7 @@ export async function removeBomLine(db: AppDatabase, id: number) {
   }
   const removed = await db.delete(bomLines).where(eq(bomLines.id, id)).returning();
   if (removed.length === 0) throw new AppError("That BOM line no longer exists.");
+  markLabWrite(db);
 }
 
 async function setReservation(db: AppDatabase, projectId: number, componentId: number, quantity: string) {
@@ -205,7 +211,7 @@ async function setReservation(db: AppDatabase, projectId: number, componentId: n
 
 export async function allocateToProject(db: AppDatabase, input: unknown) {
   const parsed = projectMaterialSchema.parse(input);
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const database = tx as unknown as AppDatabase;
     const onHand = await onHandByComponent(database);
     const reservations = await loadReservations(database);
@@ -224,11 +230,12 @@ export async function allocateToProject(db: AppDatabase, input: unknown) {
       note: parsed.note,
     });
   });
+  markLabWrite(db);
 }
 
 export async function releaseFromProject(db: AppDatabase, input: unknown) {
   const parsed = projectMaterialSchema.parse(input);
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const database = tx as unknown as AppDatabase;
     const reservations = await loadReservations(database);
     const own = reservations
@@ -245,12 +252,13 @@ export async function releaseFromProject(db: AppDatabase, input: unknown) {
       note: parsed.note,
     });
   });
+  markLabWrite(db);
 }
 
 export async function consumeForProject(db: AppDatabase, input: unknown) {
   const parsed = projectMaterialSchema.parse(input);
   if (!parsed.locationId) throw new AppError("Choose the location the parts leave.");
-  return db.transaction(async (tx) => {
+  await db.transaction(async (tx) => {
     const database = tx as unknown as AppDatabase;
     const [lot] = await database
       .select()
@@ -284,12 +292,14 @@ export async function consumeForProject(db: AppDatabase, input: unknown) {
       note: parsed.note,
     });
   });
+  markLabWrite(db);
 }
 
 export async function addProjectImage(db: AppDatabase, projectId: number, url: string, caption: string) {
   const trimmed = url.trim();
   if (!/^https?:\/\//i.test(trimmed)) throw new AppError("Enter an http or https image URL.");
   const created = await db.insert(projectImages).values({ projectId, url: trimmed, caption: caption.trim() }).returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -299,6 +309,7 @@ export async function removeProjectImage(db: AppDatabase, projectId: number, ima
     .where(and(eq(projectImages.id, imageId), eq(projectImages.projectId, projectId)))
     .returning();
   if (removed.length === 0) throw new AppError("That image no longer exists.");
+  markLabWrite(db);
 }
 
 export async function projectCoverage(db: AppDatabase) {

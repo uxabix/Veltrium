@@ -1,0 +1,1173 @@
+[
+  {
+    "id": 67,
+    "description": "Одноразрядный семисегментный индикатор красного свечения для простых показаний: счётчик, номер режима, отладка состояния выхода. Каждый сегмент нужно питать через свой резистор 220–470 Ом (5–10 мА на сегмент), а тип общего вывода — анод или катод — определите прозвонкой мультиметром в режиме диода до разводки схемы. Для одной цифры хватит 8 выводов МК, для нескольких разрядов лучше переходить на сдвиговый регистр 74HC595 или драйвер MAX7219.",
+    "attributes": {
+      "package": "module",
+      "disp_color": "Red",
+      "disp_controller": "None",
+      "disp_interface": "Parallel (7 segments + DP)",
+      "disp_touch": "false"
+    }
+  },
+  {
+    "id": 91,
+    "description": "Четырёхразрядный семисегментный блок с мультиплексированием: одноимённые сегменты всех цифр объединены, а разряды включаются общими выводами. Динамическую индикацию ведите с частотой не ниже 100 Гц на весь цикл, иначе заметно мерцание, а резисторы ставьте на сегменты, не на разряды. Импульсный ток при мультиплексе делится на число цифр, поэтому для яркого свечения общие выводы разрядов удобно коммутировать транзисторными ключами.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "0.56",
+      "disp_color": "Red",
+      "disp_controller": "None",
+      "disp_interface": "Multiplexed parallel (12 pins)",
+      "disp_touch": "false"
+    }
+  },
+  {
+    "id": 166,
+    "description": "Электронная бумага 2,9″ 128×296 от WeAct с интерфейсом SPI: изображение сохраняется без питания, поэтому панель хороша для бирок, метеостанций и датчиков на батарейках. Помимо SPI нужны линии DC, RST и BUSY, а перед новой командой обязательно дожидайтесь снятия сигнала BUSY. Полное обновление занимает около 2 секунд с миганием, частичное быстрее, но после десятка частичных обновлений делайте полное, чтобы убрать остаточный след; логика только 3,3 В.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "2.9",
+      "disp_width_px": "128",
+      "disp_height_px": "296",
+      "disp_controller": "SSD1680 / IL3820",
+      "disp_interface": "SPI",
+      "disp_color": "Black/White",
+      "disp_touch": "false",
+      "supply_min_v": "3",
+      "supply_max_v": "3.6"
+    }
+  },
+  {
+    "id": 251,
+    "description": "Узкий OLED 0,91″ 128×32 на SSD1306 с I2C, удобен как компактный индикатор состояния там, где 0,96″ уже не помещается в корпус. Адрес обычно 0x3C, на плате стоят подтяжки SDA/SCL, а питание допускается 3,3 или 5 В через встроенный стабилизатор. В библиотеке выберите именно разрешение 128×32, иначе картинка растянется или обрежется, а статичные яркие надписи со временем выгорают, поэтому гасите экран по таймеру.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "0.91",
+      "disp_width_px": "128",
+      "disp_height_px": "32",
+      "disp_controller": "SSD1306",
+      "disp_interface": "I2C",
+      "disp_color": "White",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 252,
+    "description": "Самый ходовой OLED 0,96″ 128×64 на SSD1306 с I2C для сообщений отладки, меню и простых графиков на Arduino, ESP32 и STM32. Цвет бывает белый, синий и жёлто-синий (верхние 16 строк жёлтые, остальные синие), поэтому тип свечения проверяйте по конкретной плате. Полный кадр занимает 1 КБ ОЗУ, что чувствительно для ATtiny и ATmega168; для быстрой анимации поднимите шину I2C до 400 кГц.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "0.96",
+      "disp_width_px": "128",
+      "disp_height_px": "64",
+      "disp_controller": "SSD1306",
+      "disp_interface": "I2C",
+      "disp_color": "Monochrome (white, blue or yellow/blue)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 253,
+    "description": "Экран 1,3″ 128×64 на контроллере SH1106 (в названии записано SSH1106, речь именно о SH1106) с интерфейсом I2C. Он похож на SSD1306, но видеопамять шириной 132 столбца, поэтому драйвер SSD1306 даёт смещение картинки на 2 пикселя и мусорную колонку у края; выбирайте в библиотеке SH1106 (U8g2 или Adafruit_SH110X). Питание 3,3–5 В, адрес чаще 0x3C, а на некоторых платах есть перемычка выбора I2C/SPI, положение которой нужно проверить до подключения.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "1.3",
+      "disp_width_px": "128",
+      "disp_height_px": "64",
+      "disp_controller": "SH1106",
+      "disp_interface": "I2C",
+      "disp_color": "Monochrome",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 259,
+    "description": "Красная светодиодная матрица 8×8 без драйвера: 16 выводов, 8 строк и 8 столбцов, изображение формируется непрерывной развёрткой. Для бегущей строки и значков удобнее поставить MAX7219 или пару сдвиговых регистров с ключами, иначе МК будет занят только обновлением. Полярность строк и столбцов определите прозвонкой, резисторы ставьте на линии, по которым течёт ток отдельного светодиода (около 10–20 мА в импульсе).",
+    "attributes": {
+      "package": "module",
+      "disp_width_px": "8",
+      "disp_height_px": "8",
+      "disp_color": "Red",
+      "disp_controller": "None",
+      "disp_interface": "Multiplexed parallel (16 pins)",
+      "disp_touch": "false"
+    }
+  },
+  {
+    "id": 292,
+    "description": "Цветной TFT 2,8″ 240×320 на ILI9341 с резистивным сенсором XPT2046 и слотом microSD на общей шине SPI. У экрана, тача и карты отдельные линии CS (и IRQ у сенсора), логика только 3,3 В, поэтому к 5-вольтовой Arduino его подключают через делители или преобразователь уровней; питание 5 В на плате понижается стабилизатором. Для плавной графики нужен аппаратный SPI на 20–40 МГц и библиотека TFT_eSPI или LovyanGFX, подсветку можно подать через транзистор с ШИМ.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "2.8",
+      "disp_width_px": "240",
+      "disp_height_px": "320",
+      "disp_controller": "ILI9341",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "true",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 293,
+    "description": "Цветной TFT 1,8″ 128×160 на ST7735 с интерфейсом SPI и слотом microSD для недорогих меню, графиков и просмотра картинок. В разных партиях нужен разный тип инициализации (в Adafruit_ST7735 это красная, зелёная или чёрная метка), при неверном выборе по краю появляются полосы шума и сдвиг. Карта занимает свой вывод CS на той же шине SPI, поэтому при работе с SD не обращайтесь к экрану, а все линии подключайте к 3,3 В логики.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "1.8",
+      "disp_width_px": "128",
+      "disp_height_px": "160",
+      "disp_controller": "ST7735",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 294,
+    "description": "Маленький IPS-экран 0,96″ 80×160 на ST7735S, который ставят в носимые устройства и на ESP-платы вместо OLED, когда нужен цвет. Стекло меньше видеопамяти контроллера, поэтому в драйвере задают смещение (обычно 26 по X и 1 по Y для портретной ориентации), иначе часть картинки уходит за край. Логика 3,3 В; ток подсветки измерьте амперметром, на некоторых платах он достигает 20 мА, а ограничивающий резистор стоит прямо на модуле.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "0.96",
+      "disp_width_px": "80",
+      "disp_height_px": "160",
+      "disp_controller": "ST7735S",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "3.3"
+    }
+  },
+  {
+    "id": 295,
+    "description": "Простой цветной экран 1,8″ 128×160 на ST7735S без слота SD, около восьми контактов: VCC, GND, CS, RESET, DC, MOSI, SCK и подсветка LED. Часть плат рассчитана на 3,3 В, часть имеет стабилизатор на 5 В, поэтому перед подачей питания посмотрите, есть ли на плате LDO, иначе подсветка и контроллер можно повредить. Если края окрашены шумом или картинка сдвинута, поправьте параметры начала столбцов и строк в драйвере, а ориентацию задавайте регистром MADCTL.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "1.8",
+      "disp_width_px": "128",
+      "disp_height_px": "160",
+      "disp_controller": "ST7735S",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 296,
+    "description": "IPS-экран 1,9″ 170×320 на ST7789 с широким углом обзора и цветом RGB565, удобен для ESP32 и RP2040. Ширина стекла 170 меньше встроенной памяти 240, поэтому в драйвере нужно смещение около 35 пикселей по X, без него появляется чёрная полоса и сдвиг изображения. Шина SPI тянет 40–80 МГц, особенно с DMA, логика 3,3 В, а подсветка выведена на отдельный контакт BL и хорошо управляется ШИМ.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "1.9",
+      "disp_width_px": "170",
+      "disp_height_px": "320",
+      "disp_controller": "ST7789",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "3.3"
+    }
+  },
+  {
+    "id": 297,
+    "description": "Крупный TFT 3,5″ на ST7796S с интерфейсом SPI; в карточке записано 240×320, но родное разрешение большинства 3,5″ модулей на этом контроллере 320×480, поэтому разрешение сверьте по факту при первом запуске. Для заметной скорости нужен SPI 40 МГц и DMA, потому что кадр RGB565 в таком размере занимает около 300 КБ и в ОЗУ слабых МК не помещается. Подсветка потребляет 50–100 мА, питайте её от общей шины 5 В, а линии SPI держите на уровне 3,3 В.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "3.5",
+      "disp_width_px": "240",
+      "disp_height_px": "320",
+      "disp_controller": "ST7796S",
+      "disp_interface": "SPI",
+      "disp_color": "Color (RGB565)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 304,
+    "description": "Четырёхразрядный семисегментный индикатор с драйвером TM1637 и двухпроводной шиной CLK/DIO, которая внешне похожа на I2C, но не имеет адреса и подтяжек. Занимает всего два вывода МК, сам делает развёртку, умеет регулировать яркость в 8 ступенях и показывает двоеточие для часов. Не сажайте его на общую шину I2C с другими датчиками, питайте от 3,3 или 5 В, а при проводах длиннее 20 см снижайте скорость обмена в библиотеке.",
+    "attributes": {
+      "package": "module",
+      "disp_size_in": "0.36",
+      "disp_color": "Red",
+      "disp_controller": "TM1637",
+      "disp_interface": "2-wire (CLK/DIO)",
+      "disp_touch": "false",
+      "supply_min_v": "3.3",
+      "supply_max_v": "5"
+    }
+  },
+  {
+    "id": 171,
+    "description": "USB–UART адаптер на FT232RL для прошивки и консоли плат вроде Arduino Pro Mini, ESP-01 и STM32 с загрузчиком по UART. Перемычка выбирает 3,3 или 5 В на линиях TX/RX и на выводе питания, и её всегда нужно выставлять по целевой плате, иначе 3,3-вольтовый МК выйдет из строя. Линии соединяются перекрёстно (TX на RX), земля общая; на дешёвых платах попадаются клоны чипа, которые отказываются работать с новыми драйверами FTDI, поэтому проверяйте адаптер до установки в проект.",
+    "attributes": {
+      "package": "module",
+      "iface_protocol": "USB to UART (TTL)",
+      "interface_bus": "USB / UART",
+      "iface_vcc": "5",
+      "iface_vio": "3.3",
+      "iface_speed": "3",
+      "iface_channels": "1"
+    }
+  },
+  {
+    "id": 201,
+    "description": "Модуль цифрового усилителя класса D с входом I2S, по описанию MAX98457A, но по форме и применению это обычный модуль MAX98357A: сверьте маркировку микросхемы. Подаёт в динамик 4–8 Ом до 3 Вт при питании 5 В без внешнего ЦАП, принимает BCLK, LRC и DIN прямо от ESP32 или RP2040. Усиление задаётся выводом GAIN (непаянный соответствует 9 дБ), а вывод SD управляет выключением и выбором канала; динамик не заземляйте на общую землю, выходы мостовые.",
+    "attributes": {
+      "package": "module",
+      "iface_protocol": "I2S digital audio in (Class-D amplifier)",
+      "interface_bus": "I2S",
+      "iface_vcc": "5",
+      "iface_vio": "3.3",
+      "iface_channels": "1"
+    }
+  },
+  {
+    "id": 284,
+    "description": "Китайский ST-Link V2 в корпусе-свистке для программирования и отладки STM32 по SWD и STM8 по SWIM из STM32CubeIDE, STM32CubeProgrammer или OpenOCD. Для SWD достаточно трёх проводов SWDIO, SWCLK и GND, а питание цели от вывода 3,3 В допустимо только при малом токе, при питании платы от USB не соединяйте линии питания. Провода держите короче 20 см, а при ошибке «target not found» подключайтесь по режиму Connect under reset или снимите защиту чтения.",
+    "attributes": {
+      "package": "module",
+      "iface_protocol": "SWD / SWIM debug probe",
+      "interface_bus": "USB / SWD",
+      "iface_vcc": "5",
+      "iface_vio": "3.3",
+      "iface_speed": "4",
+      "iface_channels": "1"
+    }
+  },
+  {
+    "id": 291,
+    "description": "Недорогой четырёхканальный двунаправленный преобразователь уровней на транзисторах BSS138: на каждой линии пара HV/LV с подтяжками, подходит для I2C и медленных GPIO между 3,3 и 5 В. Подайте оба питания (LV и HV) и общую землю, иначе канал не работает; скорость ограничена подтяжками и ёмкостью, поэтому для SPI выше 1–2 МГц и ленты WS2812 берите другую схему. Для UART до 115200 бод работает уверенно, но выходы слабые и нагружать их током нельзя.",
+    "attributes": {
+      "package": "module",
+      "iface_protocol": "MOSFET level shifter (BSS138)",
+      "interface_bus": "I2C / UART / GPIO",
+      "iface_vcc": "5",
+      "iface_vio": "3.3",
+      "iface_speed": "1",
+      "iface_channels": "4",
+      "supply_min_v": "1.8",
+      "supply_max_v": "5.5"
+    }
+  },
+  {
+    "id": 309,
+    "description": "Восьмиканальный двунаправленный преобразователь TXS0108E с автоматическим определением направления для SPI, UART и GPIO между 1,8, 3,3 и 5 В. Вход OE должен быть притянут к плюсу стороны A, иначе все выводы остаются в третьем состоянии; для I2C модуль подходит плохо, потому что ускорители фронтов конфликтуют с подтяжками шины. Внешние подтяжки на его линиях не должны быть меньше 50 кОм, а мощные нагрузки не допускаются, иначе направление определяется неверно и появляются выбросы.",
+    "attributes": {
+      "package": "module",
+      "iface_protocol": "Bidirectional level shifter (auto-direction)",
+      "interface_bus": "SPI / UART / GPIO",
+      "iface_vcc": "5",
+      "iface_vio": "3.3",
+      "iface_speed": "110",
+      "iface_channels": "8",
+      "supply_min_v": "1.4",
+      "supply_max_v": "5.5",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 311,
+    "description": "Сборка из семи составных транзисторов Дарлингтона в корпусе DIP-16 с защитными диодами на общем выводе COM: драйвер реле, лампочек и шаговых двигателей вроде 28BYJ-48. Выходы закорачиваются на землю с открытым коллектором, нагрузку подключают к плюсу, а COM соединяют с тем же плюсом, чтобы работали диоды гашения. Падение на открытом ключе порядка 1 В при 350 мА, а общий предел рассеяния корпуса ограничивает суммарный ток; при логике 3,3 В запас по входному току невелик.",
+    "attributes": {
+      "package": "PDIP-16",
+      "iface_protocol": "Darlington sink driver array",
+      "interface_bus": "GPIO",
+      "iface_vio": "5",
+      "iface_channels": "7",
+      "max_current_a": "0.5",
+      "supply_max_v": "50",
+      "temp_min": "-20",
+      "temp_max": "70"
+    }
+  },
+  {
+    "id": 312,
+    "description": "Восьмиканальный драйвер ULN2803APG от Toshiba в корпусе DIP-18 с защитными диодами на каждом выходе, подходит для релейных плат, светодиодных линеек и соленоидов, управляемых от МК. Канал выдерживает до 500 мА при 50 В, но мощность корпуса ограничена около 1–1,5 Вт, поэтому при включении сразу нескольких каналов уменьшайте ток на каждый. Входы рассчитаны на 5 В ТТЛ/КМОП, от 3,3 В с токами выше 200 мА падение на выходе растёт, и тогда выгоднее MOSFET-ключи.",
+    "attributes": {
+      "package": "PDIP-18",
+      "iface_protocol": "Darlington sink driver array",
+      "interface_bus": "GPIO",
+      "iface_vio": "5",
+      "iface_channels": "8",
+      "max_current_a": "0.5",
+      "supply_max_v": "50",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 3,
+    "description": "ATmega328P в SMD-корпусе TQFP-32 — тот же кристалл, что стоит на Arduino UNO и Nano: 32 КБ флеш, 2 КБ ОЗУ, 1 КБ EEPROM и 8 каналов АЦП. Для автономной работы нужны кварц 16 МГц с двумя конденсаторами 22 пФ, подтяжка RESET и керамические конденсаторы на каждой паре VCC/GND и AVCC. Пустой чип прошивается по ISP через SPI, а перед записью выставьте фьюзы источника тактирования, иначе без кварца он перестанет отвечать.",
+    "attributes": {
+      "package": "TQFP-32",
+      "mcu_arch": "AVR 8-bit",
+      "mcu_cores": "1",
+      "mcu_freq": "20",
+      "mcu_flash": "32",
+      "mcu_ram": "2",
+      "mcu_eeprom": "1024",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "23",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "8",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_timers": "6",
+      "mcu_icc_sleep": "0.1",
+      "mcu_fpu": "false",
+      "mcu_dma": "0",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 111,
+    "description": "Современный tinyAVR второго поколения в SOIC-14: 16 КБ флеш, 2 КБ ОЗУ, 12-битный АЦП с усилителем PGA, два UART, SPI и I2C. Программируется по одному выводу UPDI через USB-UART адаптер с резистором 470 Ом–1 кОм между TX и RX (режим SerialUPDI), а не классическим ISP. Годится как компактный датчик с интерфейсом I2C, ШИМ-контроллер или измеритель тока по шунту, питание от 1,8 до 5,5 В; вывод UPDI как GPIO используйте только осознанно, так как он блокирует прошивку.",
+    "attributes": {
+      "package": "SOIC-14",
+      "mcu_arch": "AVR 8-bit (tinyAVR 2)",
+      "mcu_cores": "1",
+      "mcu_freq": "20",
+      "mcu_flash": "16",
+      "mcu_ram": "2",
+      "mcu_eeprom": "256",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "12",
+      "mcu_adc_res": "12",
+      "mcu_uart": "2",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_fpu": "false",
+      "mcu_dma": "0",
+      "temp_min": "-40",
+      "temp_max": "125"
+    }
+  },
+  {
+    "id": 112,
+    "description": "AVR128DA28 в SMD-корпусе SOIC-28: 128 КБ флеш, 16 КБ ОЗУ, 12-битный АЦП, 10-битный ЦАП и набор аппаратных таймеров, замена ATmega328P там, где нужно больше памяти. Прошивается по UPDI, ядро для Arduino — DxCore, а максимальные 24 МГц доступны только при питании от 2,7 В, на 1,8 В частота ограничена 12 МГц. Для макета нужен переходник SOIC-28, а вывод PF6 по умолчанию работает как RESET, поэтому не используйте его как выход и не вешайте на него большую ёмкость.",
+    "attributes": {
+      "package": "SOIC-28",
+      "mcu_arch": "AVR 8-bit (AVR DA)",
+      "mcu_cores": "1",
+      "mcu_freq": "24",
+      "mcu_flash": "128",
+      "mcu_ram": "16",
+      "mcu_eeprom": "512",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "23",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "1",
+      "mcu_uart": "3",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_fpu": "false",
+      "mcu_dma": "0",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 113,
+    "description": "Тот же AVR128DA28, но в выводном корпусе PDIP-28, который можно вставить в макетную плату или панельку без переходников. Расположение выводов отличается от ATmega328P, поэтому платы и прошивки под Arduino UNO напрямую не подойдут, а ядро для среды Arduino — DxCore. Программатор UPDI подключается к отдельному выводу PF7 через резистор 470 Ом–1 кОм, а общая земля с адаптером обязательна, иначе обмен по UPDI не стартует.",
+    "attributes": {
+      "package": "PDIP-28",
+      "mcu_arch": "AVR 8-bit (AVR DA)",
+      "mcu_cores": "1",
+      "mcu_freq": "24",
+      "mcu_flash": "128",
+      "mcu_ram": "16",
+      "mcu_eeprom": "512",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "23",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "1",
+      "mcu_uart": "3",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_fpu": "false",
+      "mcu_dma": "0",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 114,
+    "description": "Arduino Leonardo на ATmega32U4 со встроенным USB, поэтому плата сама определяется как клавиатура, мышь или виртуальный COM-порт без отдельного моста. Serial относится к USB-CDC, а аппаратный UART на выводах 0 и 1 называется Serial1; I2C находится на контактах 2 и 3, а не на A4 и A5, как у UNO. Если скетч подвесил USB, загрузчик можно вызвать двойным нажатием RESET; плата 5-вольтовая, 16 МГц.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "AVR 8-bit (ATmega32U4)",
+      "mcu_cores": "1",
+      "mcu_freq": "16",
+      "mcu_flash": "32",
+      "mcu_ram": "2.5",
+      "mcu_eeprom": "1024",
+      "mcu_vcc_min": "4.5",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "20",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "12",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "USB 2.0 FS device (native, HID/CDC)",
+      "mcu_timers": "7",
+      "mcu_fpu": "false",
+      "mcu_dma": "0"
+    }
+  },
+  {
+    "id": 115,
+    "description": "Малогабаритная плата Pro Micro на ATmega32U4 в 5-вольтовом варианте 16 МГц: компактная замена Leonardo для самодельных клавиатур, макропадов и USB-устройств. Микросхемы USB-UART нет, программируется по USB-CDC, а при зависании скетча перемычкой замкните RST на GND дважды подряд, чтобы вызвать загрузчик. Перед покупкой и пайкой проверьте перемычку выбора напряжения, на дешёвых платах версия 3,3 В/8 МГц и 5 В/16 МГц маркируется неправильно.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "AVR 8-bit (ATmega32U4)",
+      "mcu_cores": "1",
+      "mcu_freq": "16",
+      "mcu_flash": "32",
+      "mcu_ram": "2.5",
+      "mcu_eeprom": "1024",
+      "mcu_vcc_min": "4.5",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "18",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "9",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "USB 2.0 FS device (native, HID/CDC)",
+      "mcu_timers": "5",
+      "mcu_fpu": "false",
+      "mcu_dma": "0"
+    }
+  },
+  {
+    "id": 116,
+    "description": "Классическая Arduino UNO на ATmega328P с 5-вольтовой логикой и 16 МГц, основной инструмент для быстрых проверок датчиков, реле и библиотек. В копиях вместо ATmega16U2 стоит мост CH340, поэтому нужен драйвер и в списке портов плата выглядит иначе. Не нагружайте вывод током больше 20–40 мА, все выводы вместе до 200 мА, питание на Vin подавайте 7–12 В, а сигналы с модулей на 3,3 В подключайте через преобразователь уровней.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "AVR 8-bit (ATmega328P)",
+      "mcu_cores": "1",
+      "mcu_freq": "16",
+      "mcu_flash": "32",
+      "mcu_ram": "2",
+      "mcu_eeprom": "1024",
+      "mcu_vcc_min": "4.5",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "20",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "6",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "USB-UART bridge (ATmega16U2 / CH340)",
+      "mcu_timers": "6",
+      "mcu_fpu": "false",
+      "mcu_dma": "0"
+    }
+  },
+  {
+    "id": 150,
+    "description": "Мини-плата на RISC-V CH32V003 (48 МГц, 16 КБ флеш, 2 КБ ОЗУ) с очень низкой ценой, подходит для простых управляющих задач и учебных проектов. Прошивается по однопроводному интерфейсу SWIO программатором WCH-LinkE, клон ST-Link для этого не годится, поэтому до покупки проверьте, что вывод SWIO выведен на разъём. ОЗУ мало, большие буферы и строковые операции в Arduino-обёртках быстро её съедают, а питание допускается 3,3–5 В.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "RISC-V (QingKe V2A)",
+      "mcu_cores": "1",
+      "mcu_freq": "48",
+      "mcu_flash": "16",
+      "mcu_ram": "2",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "2.7",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "18",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "8",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_timers": "8",
+      "mcu_fpu": "false",
+      "mcu_dma": "7",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 151,
+    "description": "Голый CH32V003F4P6 в корпусе TSSOP-20: тот же кристалл, что и на мини-плате, для самодельных плат вместо ATtiny. Достаточно конденсатора 100 нФ по питанию, подтяжки NRST и доступа к выводу SWIO (PD1) для прошивки WCH-LinkE; тактирование идёт от внутреннего RC-генератора с ФАПЧ до 48 МГц, кварц не нужен. Шаг выводов 0,65 мм, для макета потребуется переходник TSSOP-20, а паять без флюса и увеличения тяжело.",
+    "attributes": {
+      "package": "TSSOP-20",
+      "mcu_arch": "RISC-V (QingKe V2A)",
+      "mcu_cores": "1",
+      "mcu_freq": "48",
+      "mcu_flash": "16",
+      "mcu_ram": "2",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "2.7",
+      "mcu_vcc_max": "5.5",
+      "mcu_gpio": "18",
+      "mcu_adc_res": "10",
+      "mcu_adc_ch": "8",
+      "mcu_uart": "1",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "0",
+      "mcu_usb": "None",
+      "mcu_timers": "8",
+      "mcu_fpu": "false",
+      "mcu_dma": "7",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 152,
+    "description": "Плата-основание с USB-UART мостом CH340, в которую вставляется ESP32-CAM, чтобы шить камеру без отдельного адаптера и без перемычек. Даёт питание 5 В по Micro-USB и автоматический вход в загрузчик по DTR/RTS; если автоматика не срабатывает, замкните IO0 на GND на время прошивки. Не питайте камеру через слабый USB-порт: при запуске Wi-Fi ток достигает 300–400 мА и вызывает перезагрузки. Своего МК на самой плате нет, параметры в базе относятся к установленному модулю ESP32-CAM.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX6 (на модуле ESP32-CAM)",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "520",
+      "mcu_flash": "4096",
+      "mcu_usb": "USB-UART bridge (CH340, Micro-USB)",
+      "mcu_uart": "3"
+    }
+  },
+  {
+    "id": 157,
+    "description": "Отладочная плата ESP32-C6 с Wi-Fi 6, Bluetooth 5 LE и радио 802.15.4 (Zigbee и Thread), выбирайте её для экспериментов с Matter и ячеистыми сетями. Обычно есть два порта USB-C: один через UART-мост, второй на нативный USB Serial/JTAG, питаться можно от любого. Логика строго 3,3 В, выводы не терпят 5 В, а поддержка чипа есть только в Arduino-ESP32 версии 3.x и свежих ESP-IDF.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "RISC-V (32-bit, HP + LP cores)",
+      "mcu_cores": "1",
+      "mcu_freq": "160",
+      "mcu_ram": "512",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "7",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "2",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "2",
+      "mcu_usb": "USB Serial/JTAG (native) + UART bridge",
+      "mcu_timers": "6",
+      "mcu_fpu": "false",
+      "mcu_dma": "3"
+    }
+  },
+  {
+    "id": 158,
+    "description": "Крохотная плата ESP32-C6 super mini с одним USB-C, на которой для экономии места выведена только часть GPIO. Стабилизатор слабый, а при старте Wi-Fi и Zigbee ток кратковременно растёт, поэтому для стабильной работы поставьте рядом с питанием конденсатор 100–470 мкФ. Для входа в загрузчик удерживайте кнопку BOOT при подаче питания, а порт USB-C это нативный USB Serial/JTAG, который переименовывается при смене режима.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "RISC-V (32-bit, HP + LP cores)",
+      "mcu_cores": "1",
+      "mcu_freq": "160",
+      "mcu_ram": "512",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "7",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "2",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "2",
+      "mcu_usb": "USB Serial/JTAG (native)",
+      "mcu_timers": "6",
+      "mcu_fpu": "false",
+      "mcu_dma": "3"
+    }
+  },
+  {
+    "id": 159,
+    "description": "Плата в формате Wemos S2 mini с одноядерным ESP32-S2 (240 МГц): Wi-Fi без Bluetooth и нативный USB OTG, поэтому устройство само становится HID-клавиатурой, CDC или накопителем без моста. Для входа в загрузчик зажмите кнопку 0, коротко нажмите RST и отпустите 0, после прошивки номер COM-порта меняется. Логика 3,3 В, два 8-битных ЦАП доступны на отдельных выводах, а в Arduino включите USB CDC On Boot, иначе вывод Serial не появится.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX7",
+      "mcu_cores": "1",
+      "mcu_freq": "240",
+      "mcu_ram": "320",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "2",
+      "mcu_uart": "2",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB OTG FS (native)",
+      "mcu_timers": "8"
+    }
+  },
+  {
+    "id": 160,
+    "description": "ESP32-S3 в минимальном формате super mini с USB-C: два ядра LX7 на 240 МГц, Wi-Fi, Bluetooth LE 5 и векторные инструкции для лёгкого машинного обучения. Нативный USB используется и для загрузки, и для HID; в Arduino IDE включите USB CDC On Boot, иначе Serial.print не появится в консоли. Плата выводит меньше контактов, чем полноразмерные S3-платы, поэтому SPI и I2C распределяйте до разводки схемы, а не после.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX7",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "512",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB OTG FS (native)",
+      "mcu_timers": "8"
+    }
+  },
+  {
+    "id": 161,
+    "description": "Плата ESP32-S3 с камерой, 16 МБ флеш, 8 МБ октальной PSRAM (N16R8) и слотом microSD для стриминга видео и задач машинного зрения. В Arduino выберите режим OPI PSRAM и 16 МБ флеш, иначе память не видна и камера не инициализируется. На выводах GPIO35–37 при октальной PSRAM ничего подключать нельзя, а пиковый ток при потоке видео превышает 300 мА, так что используйте короткий кабель и надёжный источник 5 В.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX7",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "512",
+      "mcu_flash": "16384",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB OTG FS (native)",
+      "mcu_timers": "8"
+    }
+  },
+  {
+    "id": 162,
+    "description": "Универсальная плата на модуле ESP32-S3-WROOM-1 с двумя портами USB-C: один через UART-мост, второй нативный, поэтому её удобно использовать как основную для отладки, USB-HID и OTA. Объём флеш и PSRAM зависит от модификации (N8, N16R8 и другие), поэтому в базе он не указан, смотрите маркировку модуля. Контакты GPIO26–32 заняты флеш и PSRAM, их нельзя использовать, а некоторые из GPIO33–37 заняты октальной PSRAM у варианта R8.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX7",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "512",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "UART bridge + USB OTG FS (native)",
+      "mcu_timers": "8"
+    }
+  },
+  {
+    "id": 163,
+    "description": "Классическая плата на модуле ESP32-WROOM-32 с двумя ядрами 240 МГц, Wi-Fi и Bluetooth Classic/LE, самая распространённая платформа для IoT-проектов. Выводы 34–39 только на вход, АЦП2 не работает при включённом Wi-Fi, а стрэпинг-выводы 0, 2, 12 и 15 влияют на запуск: не подтягивайте их к питанию или земле внешними цепями. Для прошивки иногда нужно удерживать BOOT, а питание 3,3 В берите с хорошим запасом по току, иначе возникают перезагрузки при передаче.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX6",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "520",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "18",
+      "mcu_dac_ch": "2",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB-UART bridge (CP2102 / CH340)",
+      "mcu_timers": "16",
+      "mcu_fpu": "true"
+    }
+  },
+  {
+    "id": 164,
+    "description": "Маленькая плата ESP32-C3 super mini с RISC-V на 160 МГц, Wi-Fi и Bluetooth LE 5 для компактных беспроводных датчиков. У многих экземпляров слабая встроенная антенна, и устойчивая связь достигается снижением мощности передатчика в коде и подключением к стабильному питанию. Нативный USB Serial/JTAG делает прошивку простой, а для входа в загрузчик держите кнопку BOOT при подаче питания; выведено всего 13 GPIO, и некоторые из них заняты кнопкой и светодиодом.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "RISC-V (RV32IMC)",
+      "mcu_cores": "1",
+      "mcu_freq": "160",
+      "mcu_ram": "400",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "13",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "5",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "2",
+      "mcu_spi": "1",
+      "mcu_i2c": "1",
+      "mcu_can": "1",
+      "mcu_usb": "USB Serial/JTAG (native)",
+      "mcu_timers": "6",
+      "mcu_icc_sleep": "5",
+      "mcu_fpu": "false",
+      "mcu_dma": "3"
+    }
+  },
+  {
+    "id": 165,
+    "description": "ESP32-CAM с камерой OV2640, microSD и Wi-Fi/Bluetooth на классическом ESP32; архитектура Xtensa LX6, а не RISC-V. USB-интерфейса нет, поэтому для прошивки нужен адаптер FTDI/CH340 или базовая плата-основание, а для загрузки IO0 замыкают на GND. Свободных выводов мало: GPIO4 управляет светодиодом вспышки, а карта SD занимает 2, 4, 12, 13, 14 и 15; питайте стабильными 5 В, иначе при пиках тока срабатывает защита по просадке.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Xtensa LX6",
+      "mcu_cores": "2",
+      "mcu_freq": "240",
+      "mcu_ram": "520",
+      "mcu_flash": "4096",
+      "mcu_vcc_min": "3",
+      "mcu_vcc_max": "3.6",
+      "mcu_adc_res": "12",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "None (external USB-UART required)",
+      "mcu_fpu": "true"
+    }
+  },
+  {
+    "id": 168,
+    "description": "Плата на FPGA Gowin GW1NR-9 (8640 LUT4) Tang Nano 9K с USB-C, HDMI, разъёмом LCD, шестью светодиодами и встроенным программатором. Работает в Gowin EDA или с открытыми инструментами Yosys, nextpnr-gowin и openFPGALoader; загрузка в SRAM пропадает при отключении питания, постоянная запись идёт во флеш. Вводы-выводы 3,3 В, питание от USB, а категория «микроконтроллеры» здесь условная: программируется не код, а конфигурация логики.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "FPGA Gowin GW1NR-9 (no CPU core)",
+      "mcu_usb": "USB-C (JTAG + UART bridge)",
+      "fpga_family": "Gowin GW1NR-9",
+      "fpga_luts": "8640"
+    }
+  },
+  {
+    "id": 250,
+    "description": "Плата Nucleo-L476RG с отладчиком ST-LINK/V2-1: микроконтроллер Cortex-M4F на 80 МГц с 1 МБ флеш и 128 КБ ОЗУ и очень малым потреблением. Через USB доступны виртуальный COM-порт (USART2 на PA2/PA3), накопитель для копирования прошивки и отладка; перемычка IDD позволяет подключить амперметр и честно измерить потребление в режимах Stop и Standby. Разъёмы Arduino и Morpho совместимы с шилдами на 3,3 В, а выводы 5 В-совместимыми являются только отдельные, проверяйте по даташиту.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M4F",
+      "mcu_cores": "1",
+      "mcu_freq": "80",
+      "mcu_flash": "1024",
+      "mcu_ram": "128",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "1.71",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "51",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "16",
+      "mcu_dac_ch": "2",
+      "mcu_uart": "6",
+      "mcu_spi": "3",
+      "mcu_i2c": "3",
+      "mcu_can": "1",
+      "mcu_usb": "USB OTG FS (MCU pins), ST-LINK USB separate",
+      "mcu_icc_run": "8",
+      "mcu_icc_sleep": "1.1",
+      "mcu_fpu": "true",
+      "mcu_dma": "14",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 256,
+    "description": "Сверхкомпактная плата RP2040-Zero с USB-C и выводами в виде полуотверстий для монтажа на платы: двухъядерный Cortex-M0+ на 133 МГц, 264 КБ ОЗУ и 2 МБ флеш. Для загрузки удерживайте BOOT при подаче питания и копируйте файл UF2 на появившийся накопитель; на плате есть адресный светодиод WS2812 и кнопка RESET. Логика 3,3 В, выведено лишь около 20 GPIO, а питание 5 В идёт через собственный стабилизатор, поэтому мощные нагрузки лучше питать отдельно.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M0+",
+      "mcu_cores": "2",
+      "mcu_freq": "133",
+      "mcu_flash": "2048",
+      "mcu_ram": "264",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "3.3",
+      "mcu_gpio": "20",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "4",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "2",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "0",
+      "mcu_usb": "USB-C (USB 1.1 device/host)",
+      "mcu_timers": "16",
+      "mcu_fpu": "false",
+      "mcu_dma": "12",
+      "temp_min": "-20",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 258,
+    "description": "Raspberry Pi Pico на RP2040 — основная учебная плата для MicroPython, CircuitPython и C/C++ SDK с программируемыми блоками PIO, на которых реализуют нестандартные протоколы. Прошивка заливается по USB через режим BOOTSEL (держать кнопку при подключении), отладка по SWD через три контакта на торце. Выводы GPIO 3,3 В и не терпят 5 В, а АЦП выведен на три контакта; светодиод платы подключён к GPIO25, и питание VSYS через диод объединяется с VBUS.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M0+",
+      "mcu_cores": "2",
+      "mcu_freq": "133",
+      "mcu_flash": "2048",
+      "mcu_ram": "264",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "1.8",
+      "mcu_vcc_max": "3.3",
+      "mcu_gpio": "26",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "3",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "2",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "0",
+      "mcu_usb": "Micro-USB (USB 1.1 device/host)",
+      "mcu_timers": "16",
+      "mcu_fpu": "false",
+      "mcu_dma": "12",
+      "temp_min": "-20",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 285,
+    "description": "Плата Blue Pill на STM32F103C8T6: Cortex-M3 на 72 МГц, на кристалле обычно доступно 64 КБ флеш, но у клонов встречаются 128 КБ или чипы CKS/GD, поэтому проверьте идентификатор. Для прошивки нужен ST-Link по SWD или UART-загрузчик через PA9/PA10 с BOOT0 в положении 1; USB-разъём подключён напрямую к МК, а на ряде плат подтяжка D+ ошибочно на 10 кОм вместо 1,5 кОм, что ломает определение. Большинство выводов 5 В-совместимы, но проверяйте FT в даташите.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M3",
+      "mcu_cores": "1",
+      "mcu_freq": "72",
+      "mcu_flash": "64",
+      "mcu_ram": "20",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "2",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "37",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "10",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB 2.0 FS device (Micro-USB)",
+      "mcu_icc_sleep": "14",
+      "mcu_fpu": "false",
+      "mcu_dma": "7",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 286,
+    "description": "Укороченная версия Blue Pill на STM32F103C8T6 с мостом CH340 для UART-консоли и загрузки через USART1 без отдельного адаптера. Прошивка по UART требует перевести BOOT0 в 1, нажать RESET, залить образ программой STM32CubeProgrammer или stm32flash, затем вернуть BOOT0 в 0; быстрее и удобнее работать через ST-Link. Уточните, куда выведен порт USB: если он подключён к CH340, то нативный USB микроконтроллера на разъём может не идти.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M3",
+      "mcu_cores": "1",
+      "mcu_freq": "72",
+      "mcu_flash": "64",
+      "mcu_ram": "20",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "2",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "37",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "10",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "2",
+      "mcu_i2c": "2",
+      "mcu_can": "1",
+      "mcu_usb": "USB-UART bridge (CH340) / USB FS of MCU",
+      "mcu_icc_sleep": "14",
+      "mcu_fpu": "false",
+      "mcu_dma": "7",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 287,
+    "description": "Плата Black Pill на STM32F401 (Cortex-M4F на 84 МГц, 256 КБ флеш в версии CC, у CE — 512 КБ) с USB-C и кнопками BOOT0 и NRST. Для входа в DFU-загрузчик держите BOOT0, нажмите NRST и прошивайте по USB через STM32CubeProgrammer без ST-Link; ядро Arduino STM32duino. Есть аппаратный FPU, полезный для фильтров и цифровой обработки сигнала, а светодиод подключён к PC13 с активным низким уровнем.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M4F",
+      "mcu_cores": "1",
+      "mcu_freq": "84",
+      "mcu_flash": "256",
+      "mcu_ram": "64",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "1.7",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "36",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "10",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "4",
+      "mcu_i2c": "3",
+      "mcu_can": "0",
+      "mcu_usb": "USB OTG FS (USB-C)",
+      "mcu_fpu": "true",
+      "mcu_dma": "16",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 288,
+    "description": "Плата Black Pill на STM32F411 (Cortex-M4F до 100 МГц, 512 КБ флеш, 128 КБ ОЗУ) — быстрее и просторнее версии F401, подходит для DSP, аудио, моторных регуляторов и графики. Разъём USB-C работает нативно, DFU включается удержанием BOOT0 при нажатии NRST; для разработки хватает ST-Link по четырём проводам. Логика 3,3 В, а количество SPI достигает пяти, поэтому на одну плату удобно посадить экран, SD-карту и датчики без конфликтов по шинам.",
+    "attributes": {
+      "package": "development board",
+      "mcu_arch": "Arm Cortex-M4F",
+      "mcu_cores": "1",
+      "mcu_freq": "100",
+      "mcu_flash": "512",
+      "mcu_ram": "128",
+      "mcu_eeprom": "0",
+      "mcu_vcc_min": "1.7",
+      "mcu_vcc_max": "3.6",
+      "mcu_gpio": "36",
+      "mcu_adc_res": "12",
+      "mcu_adc_ch": "10",
+      "mcu_dac_ch": "0",
+      "mcu_uart": "3",
+      "mcu_spi": "5",
+      "mcu_i2c": "3",
+      "mcu_can": "0",
+      "mcu_usb": "USB OTG FS (USB-C)",
+      "mcu_fpu": "true",
+      "mcu_dma": "16",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 101,
+    "description": "Модуль 16-битного АЦП ADS1115 с четырьмя входами (или двумя дифференциальными парами), усилителем PGA и интерфейсом I2C: для прецизионных медленных измерений напряжения, датчиков и шунтов, где не хватает 10 бит МК. Адрес выбирается подключением вывода ADDR к GND, VDD, SDA или SCL (0x48–0x4B), на плате уже есть подтяжки I2C; входное напряжение не должно превышать VDD, а при питании 3,3 В диапазон ±6,144 В недостижим. Максимальная скорость 860 выборок в секунду, при ожидании готовности используйте вывод ALERT/RDY.",
+    "attributes": {
+      "package": "module",
+      "sens_type": "16-bit ADC",
+      "sens_range": "4 single-ended or 2 differential channels, PGA ±0.256 to ±6.144 V",
+      "sens_accuracy": "16 bit, up to 860 SPS",
+      "sens_interface": "I2C",
+      "sens_vcc": "3.3",
+      "sens_icc": "0.15",
+      "interface_bus": "I2C",
+      "resolution_bits": "16",
+      "supply_min_v": "2",
+      "supply_max_v": "5.5",
+      "temp_min": "-40",
+      "temp_max": "125"
+    }
+  },
+  {
+    "id": 172,
+    "description": "Датчик Холла A3144 с цифровым выходом и гистерезисом: срабатывает от южного полюса магнита и подходит для тахометров, счётчиков оборотов и датчиков положения. Выход с открытым коллектором, поэтому нужна подтяжка к питанию логики (например 10 кОм на 3,3 В или 5 В), а ток канала до 25 мА. Расстояние срабатывания у неодимового магнита 5–10 мм зависит от полярности, поэтому первую проверку делайте магнитом с известной стороной.",
+    "attributes": {
+      "sens_type": "Digital Hall switch (unipolar)",
+      "sens_range": "Operate ~70 G (typ), release ~50 G",
+      "sens_accuracy": "Hysteresis ~20 G",
+      "sens_interface": "Open collector",
+      "sens_vcc": "5",
+      "sens_icc": "4.4",
+      "interface_bus": "Open collector",
+      "max_current_a": "0.025",
+      "supply_min_v": "4.5",
+      "supply_max_v": "24",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 173,
+    "description": "Датчик Холла с маркировкой 41F (по маркировке близок к SS41F с фиксацией состояния): выход переключается одним полюсом магнита и остаётся в этом состоянии, пока не придёт противоположный. Это удобно для датчиков положения и коммутации бесколлекторных двигателей, но в простом счётчике без смены полюсов состояние не сбросится. Подтяжка выхода к логике обязательна, а режим работы (защёлка или однополярный) проверяйте простым опытом: поднесите магнит одной стороной, потом другой и снимите осциллограмму.",
+    "attributes": {
+      "sens_type": "Digital Hall switch (latch)",
+      "sens_range": "Switch by magnet pole, polarity-dependent",
+      "sens_interface": "Open collector",
+      "sens_vcc": "5",
+      "interface_bus": "Open collector"
+    }
+  },
+  {
+    "id": 174,
+    "description": "Линейный датчик Холла 49E (аналог SS49E): выходное напряжение пропорционально индукции поля, в покое около половины питания (2,5 В при 5 В). Применяется для измерения положения магнита, дальности, тока бесконтактно и для джойстиков; чувствительность около 1,4 мВ/Гс, поэтому слабый сигнал требует усиления или АЦП с разрешением выше 10 бит. Подавайте напряжение от 2,7 до 6,5 В с хорошей развязкой и учитывайте, что выход не вытягивает больше 1,5 мА и зависит от температуры.",
+    "attributes": {
+      "sens_type": "Linear Hall sensor",
+      "sens_range": "About ±650 G linear",
+      "sens_accuracy": "About 1.4 mV/G",
+      "sens_interface": "Analog voltage",
+      "sens_vcc": "5",
+      "sens_icc": "6",
+      "interface_bus": "Analog",
+      "supply_min_v": "2.7",
+      "supply_max_v": "6.5",
+      "temp_min": "-40",
+      "temp_max": "100"
+    }
+  },
+  {
+    "id": 175,
+    "description": "Радар присутствия Hi-Link LD2410 на 24 ГГц: обнаруживает не только движение, но и неподвижного человека по микродвижениям, в отличие от PIR-датчиков. Питание 5 В (потребление около 80 мА), логика UART и вывод OUT на 3,3 В, поэтому соединение с 5-вольтовым МК требует делителя; скорость UART по умолчанию 256000 бод. Дальность около 6 м разбита на зоны по 0,75 м, чувствительность и пороги настраиваются приложением HLKRadarTool; не размещайте рядом металлические листы и источники помех, радар видит через тонкие неметаллические стенки.",
+    "attributes": {
+      "package": "module",
+      "sens_type": "24 GHz presence radar",
+      "sens_range": "Up to about 6 m, 0.75 m range gates",
+      "sens_accuracy": "0.75 m distance resolution",
+      "sens_interface": "UART + OUT",
+      "sens_vcc": "5",
+      "sens_icc": "80",
+      "interface_bus": "UART",
+      "supply_min_v": "4.5",
+      "supply_max_v": "6"
+    }
+  },
+  {
+    "id": 176,
+    "description": "Датчик тока и мощности INA219 на стороне плюса: измеряет напряжение на шунте, напряжение шины 0–26 В, ток и мощность по I2C. На плате стоит шунт 0,1 Ом, которого хватает на ток до 3,2 А при разрешении около 0,8 мА; для больших токов шунт заменяют, а коэффициент калибровки в библиотеке пересчитывают. Подключайте шунт последовательно в плюс нагрузки, земли источника и МК должны быть общими, а адрес 0x40 меняется перемычками A0 и A1.",
+    "attributes": {
+      "package": "module",
+      "sens_type": "Current and bus voltage",
+      "sens_range": "0–26 V bus, shunt ±320 mV (±3.2 A with 0.1 ohm)",
+      "sens_accuracy": "12 bit, gain error 0.5% max",
+      "sens_interface": "I2C",
+      "sens_vcc": "3.3",
+      "sens_icc": "0.7",
+      "interface_bus": "I2C",
+      "resolution_bits": "12",
+      "supply_min_v": "3",
+      "supply_max_v": "5.5",
+      "temp_min": "-40",
+      "temp_max": "125"
+    }
+  },
+  {
+    "id": 177,
+    "description": "Более точный монитор мощности INA226: 16-битные измерения напряжения шины до 36 В и тока по шунту, I2C и выход тревоги ALERT. Типовой модуль со шунтом 0,1 Ом измеряет максимум около 0,8 А (предел шунта ±81,92 мВ), поэтому для зарядки аккумуляторов и мощных нагрузок выбирайте плату с шунтом 0,01 Ом или меняйте резистор. Усреднение и время преобразования задаются регистрами, а адрес 0x40 меняется перемычками A0 и A1, что позволяет подключить до 16 датчиков на одну шину.",
+    "attributes": {
+      "package": "module",
+      "sens_type": "Current and bus voltage",
+      "sens_range": "0–36 V bus, shunt ±81.92 mV (±0.8 A with 0.1 ohm)",
+      "sens_accuracy": "16 bit, gain error 0.1% max",
+      "sens_interface": "I2C",
+      "sens_vcc": "3.3",
+      "sens_icc": "0.33",
+      "interface_bus": "I2C",
+      "resolution_bits": "16",
+      "supply_min_v": "2.7",
+      "supply_max_v": "5.5",
+      "temp_min": "-40",
+      "temp_max": "125"
+    }
+  },
+  {
+    "id": 244,
+    "description": "Инерциальный модуль MPU-9250 (акселерометр, гироскоп и магнитометр AK8963) или его вариант без компаса MPU-6500, интерфейсы I2C и SPI. Чтобы отличить чип, прочитайте регистр WHO_AM_I: 0x71 соответствует MPU-9250, 0x70 — MPU-6500, а продавцы нередко подсовывают шестиосевую версию под видом девятиосевой. Питание 3,3 В (на плате может стоять стабилизатор), подтяжки I2C обязательны, а компас чувствителен к близким магнитам и токам, поэтому его калибруют в месте установки.",
+    "attributes": {
+      "package": "module",
+      "sens_type": "9-axis IMU (MPU-9250) / 6-axis (MPU-6500)",
+      "sens_range": "Accel ±2 to ±16 g, gyro ±250 to ±2000 dps",
+      "sens_accuracy": "16-bit ADC per axis",
+      "sens_interface": "I2C / SPI",
+      "sens_vcc": "3.3",
+      "sens_icc": "3.7",
+      "interface_bus": "I2C / SPI",
+      "resolution_bits": "16",
+      "supply_min_v": "2.4",
+      "supply_max_v": "3.6",
+      "temp_min": "-40",
+      "temp_max": "85"
+    }
+  },
+  {
+    "id": 196,
+    "description": "Модуль на LM66200 — двойной идеальный диод с мультиплексором питания: из двух входов (например, USB и аккумулятор) на нагрузку идёт выбранный, а встречный ток блокируется практически без потерь. Допустимое входное напряжение лишь 1,6–5,5 В, поэтому 12 В на вход подавать нельзя, а ток нагрузки до 2,5 А. Режим выбора задаётся уровнем на выводе ON, выход ST показывает активный вход; точную таблицу работы смотрите в даташите и проверьте её мультиметром до подключения важных цепей.",
+    "attributes": {
+      "package": "module",
+      "interface_bus": "GPIO (ON / ST pins)",
+      "supply_min_v": "1.6",
+      "supply_max_v": "5.5",
+      "max_current_a": "2.5",
+      "temp_min": "-40",
+      "temp_max": "125"
+    }
+  },
+  {
+    "id": 246,
+    "description": "Модуль силового ключа MT9700-N с токоограничением и защитой от обратного тока: подаёт питание на периферию по сигналу и отключает её при перегрузке или коротком замыкании. Хорош для защиты USB-портов и модулей на макете, а также для плавного включения ёмкостных нагрузок. Предельные токи и напряжения для этого экземпляра не подтверждены, поэтому проверьте порог срабатывания на лабораторном блоке с ограничением тока, измерьте падение на ключе и убедитесь, что при выключении выход не остаётся под напряжением.",
+    "attributes": {
+      "package": "module",
+      "interface_bus": "GPIO (enable)"
+    }
+  },
+  {
+    "id": 247,
+    "description": "Двухканальный мостовой драйвер MX1616H для малых двигателей постоянного тока: питание 2–10 В, до 1,5 А на канал в длительном режиме. Управляется четырьмя входами (по два на мотор, ШИМ на одном из них регулирует скорость), логические уровни 3,3 В принимаются без проблем. Падение на ключах намного меньше, чем у L298N, поэтому плата меньше греется и годится для питания от одной банки Li-ion; на ходу не оставляйте оба входа в одном состоянии на высоком уровне, чтобы не получить торможение вместо остановки, и учитывайте броски тока при пуске.",
+    "attributes": {
+      "package": "module",
+      "interface_bus": "PWM / GPIO (IN1–IN4)",
+      "supply_min_v": "2",
+      "supply_max_v": "10",
+      "max_current_a": "1.5"
+    }
+  },
+  {
+    "id": 315,
+    "description": "Модуль идеального диода на контроллере семейства LM74610 (в базе указано XL74610L, уточните маркировку микросхемы и полевого транзистора): заменяет диод Шоттки для защиты от переполюсовки и объединения источников с падением в десятки милливольт вместо 0,3–0,5 В. Включайте по схеме: плюс источника на вход (анод), нагрузка на выход (катод), общая земля; максимальный ток определяется установленным MOSFET, а не контроллером, поэтому проверяйте его под нагрузкой и по нагреву. Контроллеру нужно минимальное напряжение порядка 3 В для запуска, и при глубоком разряде одной банки Li-ion защита может не включиться.",
+    "attributes": {
+      "package": "module",
+      "interface_bus": "None (passive, two-terminal)",
+      "supply_max_v": "40"
+    }
+  }
+]

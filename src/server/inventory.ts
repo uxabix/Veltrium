@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { AppDatabase } from "@/db/client";
 import { components, physicalItems, stockLots, stockMovements, storageLocations } from "@/db/schema";
+import { markLabWrite } from "@/server/lab-write";
 import { AppError, ConflictError } from "./errors";
 import { addNumbers, compareNumbers, isNegative, isPositive, isZero } from "./numeric";
 import { locationInputSchema, movementInputSchema, physicalItemSchema } from "./validators";
@@ -65,6 +66,7 @@ export async function createLocation(db: AppDatabase, input: unknown) {
     .insert(storageLocations)
     .values({ name: parsed.name, description: parsed.description, parentId: parsed.parentId })
     .returning();
+  markLabWrite(db);
   return created[0];
 }
 
@@ -84,12 +86,14 @@ export async function updateLocation(db: AppDatabase, id: number, input: unknown
     .where(and(eq(storageLocations.id, id), eq(storageLocations.version, parsed.version)))
     .returning();
   if (updated.length === 0) throw new ConflictError();
+  markLabWrite(db);
   return updated[0];
 }
 
 export async function deleteLocation(db: AppDatabase, id: number) {
   const removed = await db.delete(storageLocations).where(eq(storageLocations.id, id)).returning();
   if (removed.length === 0) throw new AppError("That location no longer exists.");
+  markLabWrite(db);
 }
 
 async function applyDelta(
@@ -150,7 +154,7 @@ export async function applyStockMovement(db: AppDatabase, input: unknown) {
     throw new AppError("Choose two different locations for a move.");
   }
 
-  return db.transaction(async (tx) => {
+  const movement = await db.transaction(async (tx) => {
     if (parsed.kind === "receive") {
       await applyDelta(tx, parsed.componentId, parsed.toLocationId!, parsed.quantity, parsed.unit, parsed.toVersion);
     } else if (parsed.kind === "consume") {
@@ -184,6 +188,8 @@ export async function applyStockMovement(db: AppDatabase, input: unknown) {
       .returning();
     return inserted[0];
   });
+  markLabWrite(db);
+  return movement;
 }
 
 export async function setMinimumQuantity(db: AppDatabase, lotId: number, version: number, minimumQuantity: string) {
@@ -194,6 +200,7 @@ export async function setMinimumQuantity(db: AppDatabase, lotId: number, version
     .where(and(eq(stockLots.id, lotId), eq(stockLots.version, version)))
     .returning();
   if (updated.length === 0) throw new ConflictError();
+  markLabWrite(db);
   return updated[0];
 }
 
@@ -346,9 +353,11 @@ export async function savePhysicalItem(db: AppDatabase, id: number | null, input
       .where(and(eq(physicalItems.id, id), eq(physicalItems.version, parsed.version)))
       .returning();
     if (updated.length === 0) throw new ConflictError();
+    markLabWrite(db);
     return updated[0];
   }
   const created = await db.insert(physicalItems).values(parsed).returning();
+  markLabWrite(db);
   return created[0];
 }
 

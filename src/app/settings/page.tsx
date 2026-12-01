@@ -58,7 +58,18 @@ export default function SettingsPage({
           <li>Stock movements cannot be edited or deleted. Quantity changes are new movements.</li>
           <li>Battery test numbers cannot be edited. A bad reading is voided, and the original numbers stay.</li>
           <li>Cells with tests, and component models referenced by stock or a BOM, cannot be deleted. Archive them instead.</li>
-          <li>Applying a JSON snapshot replaces the lab. Records that are not in the file are deleted. CSV imports still add or update rows.</li>
+          <li>
+            Applying a JSON snapshot replaces the lab. Records that are not in the file are deleted. CSV imports still add or update rows.
+            Before apply, the app saves <code className="text-xs">.data/backups/pre-import.json</code> when possible, then re-applies curated
+            bilingual text, package names from the reference CSV, and battery fixes after a snapshot import (snapshots alone are often older than the repo).
+            Auto-backups: about every 3 minutes while the app runs; ~45 seconds after catalog, stock, battery, project, or package
+            changes; immediately before and after a snapshot import; up to 15 dated copies in{" "}
+            <code className="text-xs">.data/backups/</code> plus <code className="text-xs">auto-latest.json</code>.
+          </li>
+          <li>
+            On startup, if the database looks empty but migrations already ran, the app tries{" "}
+            <code className="text-xs">.data/backups/auto-latest.json</code> instead of injecting demo parts.
+          </li>
         </ul>
       </Disclosure>
     </div>

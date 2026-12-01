@@ -1,0 +1,46 @@
+{
+  "dryRun": false,
+  "updated": 5,
+  "deleted": 0,
+  "items": [
+    {
+      "id": 186,
+      "mpn": "KT605BM (КТ605БМ, date code 86)",
+      "changes": [
+        "+spec npn_vceo=400",
+        "+spec npn_ic=3",
+        "+spec npn_hfe_min=20",
+        "+spec npn_hfe_max=80",
+        "+spec npn_pd=25"
+      ]
+    },
+    {
+      "id": 246,
+      "mpn": "MT9700-N module",
+      "changes": [
+        "category: DC-DC → Power modules / DC-DC"
+      ]
+    },
+    {
+      "id": 247,
+      "mpn": "MX1616h motor driver module",
+      "changes": [
+        "category: DC-DC → Power modules / DC-DC"
+      ]
+    },
+    {
+      "id": 290,
+      "mpn": "Screen LCD1602",
+      "changes": [
+        "category: Displays → Thyristors"
+      ]
+    },
+    {
+      "id": 315,
+      "mpn": "XL74610L ideal diode module",
+      "changes": [
+        "category: DC-DC → Power modules / DC-DC"
+      ]
+    }
+  ]
+}

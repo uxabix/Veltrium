@@ -2,15 +2,24 @@
 
 import { useFormState } from "react-dom";
 import { useEffect, useRef, useState } from "react";
-import { Download, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Download, Loader2, X } from "lucide-react";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonClass } from "@/components/styles";
 import { Field, SelectInput, TextArea } from "@/components/ui";
 import { importAction, type ImportState } from "@/app/settings/actions";
+import { ImportConfirmDialog } from "@/components/import-confirm-dialog";
 
 const initial: ImportState = { ok: true, message: "" };
 
+function isApplyResult(state: ImportState): boolean {
+  if (!state.ok) return true;
+  if (!state.message.trim()) return false;
+  return !state.message.startsWith("Preview only");
+}
+
 export function ImportForm() {
+  const router = useRouter();
   const [state, action] = useFormState(importAction, initial);
   const [payload, setPayload] = useState("");
   const [kind, setKind] = useState("snapshot");
@@ -18,6 +27,16 @@ export function ImportForm() {
   const [backupError, setBackupError] = useState("");
   const [savingCopy, setSavingCopy] = useState(false);
   const applyRef = useRef<HTMLButtonElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const awaitingApply = useRef(false);
+
+  useEffect(() => {
+    if (!awaitingApply.current) return;
+    if (!isApplyResult(state)) return;
+    awaitingApply.current = false;
+    setConfirming(false);
+    if (state.ok) router.refresh();
+  }, [state, router]);
 
   useEffect(() => {
     if (!confirming) return;
@@ -27,6 +46,10 @@ export function ImportForm() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [confirming]);
+
+  function markApply() {
+    awaitingApply.current = true;
+  }
 
   async function downloadThenReplace() {
     setBackupError("");
@@ -45,7 +68,11 @@ export function ImportForm() {
       link.download = `veltrium-snapshot-${stamp}.json`;
       link.click();
       URL.revokeObjectURL(url);
-      applyRef.current?.click();
+      markApply();
+      const apply = applyRef.current;
+      const form = formRef.current;
+      if (apply && form) form.requestSubmit(apply);
+      else applyRef.current?.click();
     } catch {
       setBackupError("The current snapshot could not be downloaded. Nothing was replaced.");
     } finally {
@@ -54,10 +81,27 @@ export function ImportForm() {
   }
 
   const snapshot = kind === "snapshot";
+  const applied = isApplyResult(state);
+  const statusInDialog = confirming && !state.ok ? state.error : null;
 
   return (
-    <form id="import" action={action} className="grid gap-3 rounded-lg border border-line bg-panel p-4">
+    <form
+      ref={formRef}
+      id="import"
+      action={action}
+      className="grid gap-3 rounded-lg border border-line bg-panel p-4"
+      onSubmit={(event) => {
+        const intent = new FormData(event.currentTarget).get("intent");
+        if (intent === "apply") markApply();
+      }}
+    >
       <h2 className="text-sm font-semibold">Import</h2>
+      {applied && state.ok ? (
+        <p className="rounded-md border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">{state.message}</p>
+      ) : null}
+      {applied && !state.ok ? (
+        <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{state.error}</p>
+      ) : null}
       <Field label="Type">
         <SelectInput name="kind" value={kind} onChange={(event) => setKind(event.target.value)}>
           <option value="snapshot">JSON snapshot</option>
@@ -85,54 +129,31 @@ export function ImportForm() {
         <button type="submit" name="intent" value="preview" className={buttonClass.quiet}>
           Review
         </button>
-        <button type="button" className={buttonClass.primary} onClick={() => setConfirming(true)}>
+        <button
+          type="button"
+          className={buttonClass.primary}
+          disabled={!payload.trim()}
+          onClick={() => setConfirming(true)}
+        >
           {snapshot ? "Replace lab" : "Apply import"}
         </button>
       </div>
       {confirming ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div role="dialog" aria-label={snapshot ? "Replace the lab" : "Apply this import"} className="grid w-full max-w-3xl gap-3 rounded-lg border border-line bg-panel p-5">
-            <div className="flex items-start justify-between gap-3">
-              <h2 className="text-lg font-semibold">{snapshot ? "This replaces the whole lab" : "Apply this import"}</h2>
-              <button type="button" aria-label="Close" className={buttonClass.ghost} onClick={() => setConfirming(false)}>
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <p className="text-sm text-muted">
-              {snapshot
-                ? "Every current record is deleted and replaced by this file, including parts, stock, packages, image links, tests, and projects. Save a snapshot of the current lab first unless you already have a copy you trust."
-                : "CSV import adds or updates the rows in this file. The rest of the lab stays as it is."}
-            </p>
-            <input type="hidden" name="confirm" value="yes" />
-            {backupError ? <p className="text-sm text-danger">{backupError}</p> : null}
-            <div className="flex flex-nowrap items-center justify-end gap-2">
-              <button type="button" className={`${buttonClass.quiet} whitespace-nowrap`} onClick={() => setConfirming(false)}>
-                Cancel
-              </button>
-              {snapshot ? (
-                <>
-                  <button type="button" className={`${buttonClass.danger} whitespace-nowrap`} disabled={savingCopy} onClick={() => applyRef.current?.click()}>
-                    Replace without a backup
-                  </button>
-                  <button type="button" className={`${buttonClass.primary} whitespace-nowrap`} disabled={savingCopy} onClick={() => void downloadThenReplace()}>
-                    <Download className="h-4 w-4" />
-                    {savingCopy ? "Saving current snapshot…" : "Save current snapshot, then replace"}
-                  </button>
-                  <button ref={applyRef} type="submit" name="intent" value="apply" className="hidden">
-                    Replace
-                  </button>
-                </>
-              ) : (
-                <SubmitButton name="intent" value="apply">
-                  Apply import
-                </SubmitButton>
-              )}
-            </div>
-          </div>
-        </div>
+        <ImportConfirmDialog
+          snapshot={snapshot}
+          backupError={backupError}
+          savingCopy={savingCopy}
+          payloadEmpty={!payload.trim()}
+          statusError={statusInDialog}
+          onCancel={() => {
+            if (!awaitingApply.current) setConfirming(false);
+          }}
+          applyRef={applyRef}
+          onDownloadThenReplace={() => void downloadThenReplace()}
+        />
       ) : null}
-      {state.ok && state.message ? <p className="text-sm text-ok">{state.message}</p> : null}
-      {!state.ok ? <p className="text-sm text-danger">{state.error}</p> : null}
+      {state.ok && state.message && !applied ? <p className="text-sm text-ok">{state.message}</p> : null}
+      {!state.ok && !applied ? <p className="text-sm text-danger">{state.error}</p> : null}
       <p className="text-xs text-muted">
         Review runs the import inside a transaction that is rolled back. A JSON snapshot replaces the lab. Component CSV headers: category, manufacturer, manufacturer_part_number, name, description, datasheet_url, lifecycle. Stock CSV headers: manufacturer_part_number, location, quantity.
       </p>

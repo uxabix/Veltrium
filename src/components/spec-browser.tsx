@@ -389,19 +389,40 @@ function CategoryTree({
 function SpecPager({ page, totalPages, onPage }: { page: number; totalPages: number; onPage: (page: number) => void }) {
   const [draft, setDraft] = useState(String(page));
   useEffect(() => setDraft(String(page)), [page]);
+  const go = (target: number) => onPage(Math.min(totalPages, Math.max(1, target)));
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-      <form className="flex items-center gap-2" onSubmit={(event) => { event.preventDefault(); onPage(Math.min(totalPages, Math.max(1, Math.trunc(Number(draft)) || 1))); }}>
-        <span className="text-xs text-muted">Page</span>
-        <input className="w-14 rounded-md border border-line bg-panel px-2 py-1 text-center text-xs" value={draft} inputMode="numeric" aria-label="Page number" onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, ""))} />
-        <span className="text-xs text-muted">of {totalPages}</span>
+    <div className="flex flex-wrap items-center justify-between gap-3 text-sm" aria-label="Pagination">
+      <form
+        className="flex flex-wrap items-center gap-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          go(Math.trunc(Number(draft)) || 1);
+        }}
+      >
+        <span className="text-xs text-muted">
+          Page <span className="font-semibold tabular-nums text-ink">{page}</span> of{" "}
+          <span className="tabular-nums">{totalPages}</span>
+        </span>
+        <input
+          className="w-14 rounded-md border border-line bg-panel px-2 py-1 text-center text-xs font-medium tabular-nums"
+          value={draft}
+          inputMode="numeric"
+          aria-label="Page number"
+          onChange={(event) => setDraft(event.target.value.replace(/[^\d]/g, ""))}
+        />
         <button type="submit" className={buttonClass.quiet}>Go</button>
       </form>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => onPage(1)}><ChevronsLeft className="h-3.5 w-3.5" /> First</button>
-        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => onPage(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /> Previous</button>
-        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => onPage(page + 1)}>Next <ChevronRight className="h-3.5 w-3.5" /></button>
-        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => onPage(totalPages)}>Last <ChevronsRight className="h-3.5 w-3.5" /></button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => go(1)}><ChevronsLeft className="h-3.5 w-3.5" /> First</button>
+        <button type="button" className={buttonClass.quiet} disabled={page <= 1} onClick={() => go(page - 1)}><ChevronLeft className="h-3.5 w-3.5" /> Previous</button>
+        <span
+          className="inline-flex min-w-[4.5rem] items-center justify-center rounded-md border border-accent/40 bg-accent/10 px-2.5 py-1 text-xs font-semibold tabular-nums text-ink"
+          aria-current="page"
+        >
+          {page} / {totalPages}
+        </span>
+        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => go(page + 1)}>Next <ChevronRight className="h-3.5 w-3.5" /></button>
+        <button type="button" className={buttonClass.quiet} disabled={page >= totalPages} onClick={() => go(totalPages)}>Last <ChevronsRight className="h-3.5 w-3.5" /></button>
       </div>
     </div>
   );

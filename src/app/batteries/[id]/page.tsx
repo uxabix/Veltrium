@@ -1,13 +1,13 @@
 ﻿import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
-import { backCrumb, withFrom } from "@/lib/paging";
+import { backCrumb, mergeSearchHref, readNamedPage, slicePage, withFrom } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
 import { ChartSwitcher } from "@/components/chart-switch";
 import { Expandable } from "@/components/expandable";
 import { ConfirmButton } from "@/components/overlays";
 import { RecordTestForm } from "@/components/record-test-form";
-import { AccentField, DataTable, Field, Notice, PageHeader, SelectInput, StatusBadge, TextInput } from "@/components/ui";
+import { AccentField, DataTable, Field, Notice, PageHeader, Pager, SelectInput, StatusBadge, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { BatteryTrendChart } from "@/components/battery-chart";
 import { formatWhen } from "@/lib/format";
@@ -22,7 +22,8 @@ import {
 } from "@/server/batteries";
 import { findChemistryByName } from "@/server/chemistries";
 import { listLocations, locationPath } from "@/server/inventory";
-import { listPackageProfiles, lookupPackageThumb, packageThumbByName } from "@/server/packages";
+import { PackageRefLink } from "@/components/package-ref-link";
+import { findPackageProfileByName, listPackageProfiles, lookupPackageThumb, packageRefData, packageThumbByName } from "@/server/packages";
 import { addPhotoAction, removePhotoAction, saveCellAction, setBaselineAction, voidTestAction } from "../actions";
 
 export const dynamic = "force-dynamic";
@@ -46,9 +47,13 @@ export default async function BatteryPage({
     listInstruments(db),
     listPackageProfiles(db, "battery"),
   ]);
+  const detailPath = `/batteries/${battery.id}`;
   const packagePicture = lookupPackageThumb(packageThumbByName(batteryPackages), battery.formFactor);
+  const batteryPackageProfile = findPackageProfileByName(batteryPackages, battery.formFactor);
+  const batteryPackageLink = batteryPackageProfile ? packageRefData(batteryPackageProfile, "battery", detailPath) : null;
   const analytics = computeBatteryAnalytics(battery.baselineTestId, battery.tests);
   const chemistry = await findChemistryByName(db, battery.chemistry);
+  const testsPage = slicePage(battery.tests, readNamedPage(searchParams, "testsPage"));
 
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
@@ -57,7 +62,15 @@ export default async function BatteryPage({
     <div className="grid gap-5">
       <PageHeader
         title={battery.code}
-        lede={`${battery.manufacturer} ${battery.model} · ${battery.formFactor || "—"} · ${battery.nominalVoltageV ?? "—"} V · ${battery.nominalCapacityMah ?? "—"} mAh`}
+        lede={(
+          <>
+            {battery.manufacturer} {battery.model}
+            {" · "}
+            {batteryPackageLink ? <PackageRefLink data={batteryPackageLink} /> : (battery.formFactor || "—")}
+            {" · "}
+            {battery.nominalVoltageV ?? "—"} V · {battery.nominalCapacityMah ?? "—"} mAh
+          </>
+        )}
         crumbs={[backCrumb("Cells", "/batteries", searchParams.from), { label: battery.code }]}
         actions={<StatusBadge value={battery.status} />}
       />
@@ -69,6 +82,51 @@ export default async function BatteryPage({
         </p>
       ) : null}
 
+      <Expandable closedLabel="Edit" summary={<span className="text-sm font-medium">Cell details</span>}>
+      <form action={saveCellAction} className="grid gap-3 md:grid-cols-3">
+        <input type="hidden" name="id" value={battery.id} />
+        <input type="hidden" name="version" value={battery.version} />
+        <input type="hidden" name="code" value={battery.code} />
+        <Field label="Model">
+          <SelectInput name="batteryModelId" defaultValue={String(battery.batteryModelId)}>
+            {models.map((model) => (
+              <option key={model.id} value={model.id}>{model.manufacturer} {model.model}</option>
+            ))}
+          </SelectInput>
+        </Field>
+        <Field label="Status">
+          <SelectInput name="status" defaultValue={battery.status}>
+            <option value="stored">Stored</option>
+            <option value="in_service">In service</option>
+            <option value="retired">Retired</option>
+          </SelectInput>
+        </Field>
+        <Field label="Location">
+          <SelectInput name="locationId" defaultValue={battery.locationId ? String(battery.locationId) : ""}>
+            <option value="">None</option>
+            {locations.map((location) => (
+              <option key={location.id} value={location.id}>{locationPath(locations, location.id)}</option>
+            ))}
+          </SelectInput>
+        </Field>
+        <Field label="Acquired on"><TextInput name="acquiredOn" type="date" defaultValue={battery.acquiredOn ?? ""} /></Field>
+        <Field label="Source / Supplier"><TextInput name="source" defaultValue={battery.source} /></Field>
+        <Field label="Pack">
+          <SelectInput name="packId" defaultValue={battery.packId ? String(battery.packId) : ""}>
+            <option value="">None</option>
+            {packs.map((pack) => (
+              <option key={pack.id} value={pack.id}>{pack.name}</option>
+            ))}
+          </SelectInput>
+        </Field>
+        <Field label="Or a new pack name"><TextInput name="newPackName" placeholder="BenchPack-3S1P" /></Field>
+        <Field label="Notes"><TextInput name="notes" defaultValue={battery.notes} /></Field>
+        <AccentField color={battery.accentColor} />
+        <div className="flex items-end"><SubmitButton tone="quiet">Save cell</SubmitButton></div>
+        <p className="md:col-span-3 text-xs text-muted">A cell that already has tests cannot be deleted. Retire it instead. The code stays stable so historical tests remain identifiable.</p>
+      </form>
+      </Expandable>
+
       <section className="border border-line bg-panel p-4">
         <h2 className="mb-3 text-sm font-semibold">Photos</h2>
         {battery.photos.length === 0 ? (
@@ -76,7 +134,11 @@ export default async function BatteryPage({
             <div className="mb-3">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={packagePicture} alt={battery.formFactor} className="h-24 w-36 border border-line bg-well object-contain" />
-              <p className="mt-1 text-xs text-muted">Package picture for {battery.formFactor}. This cell has no photo of its own.</p>
+              <p className="mt-1 text-xs text-muted">
+                Package picture for{" "}
+                {batteryPackageLink ? <PackageRefLink data={batteryPackageLink} /> : battery.formFactor}.
+                {" "}This cell has no photo of its own.
+              </p>
             </div>
           ) : <p className="mb-3 text-sm text-muted">No photos yet. Paste an https URL; files are not stored on the server.</p>
         ) : (
@@ -184,56 +246,14 @@ export default async function BatteryPage({
         ]}
       />
 
-      {/* Edit cell metadata */}
-      <Expandable closedLabel="Edit" summary={<span className="text-sm font-medium">Cell details</span>}>
-      <form action={saveCellAction} className="grid gap-3 md:grid-cols-3">
-        <input type="hidden" name="id" value={battery.id} />
-        <input type="hidden" name="version" value={battery.version} />
-        <input type="hidden" name="code" value={battery.code} />
-        <Field label="Model">
-          <SelectInput name="batteryModelId" defaultValue={String(battery.batteryModelId)}>
-            {models.map((model) => (
-              <option key={model.id} value={model.id}>{model.manufacturer} {model.model}</option>
-            ))}
-          </SelectInput>
-        </Field>
-        <Field label="Status">
-          <SelectInput name="status" defaultValue={battery.status}>
-            <option value="stored">Stored</option>
-            <option value="in_service">In service</option>
-            <option value="retired">Retired</option>
-          </SelectInput>
-        </Field>
-        <Field label="Location">
-          <SelectInput name="locationId" defaultValue={battery.locationId ? String(battery.locationId) : ""}>
-            <option value="">None</option>
-            {locations.map((location) => (
-              <option key={location.id} value={location.id}>{locationPath(locations, location.id)}</option>
-            ))}
-          </SelectInput>
-        </Field>
-        <Field label="Acquired on"><TextInput name="acquiredOn" type="date" defaultValue={battery.acquiredOn ?? ""} /></Field>
-        <Field label="Source / Supplier"><TextInput name="source" defaultValue={battery.source} /></Field>
-        <Field label="Pack">
-          <SelectInput name="packId" defaultValue={battery.packId ? String(battery.packId) : ""}>
-            <option value="">None</option>
-            {packs.map((pack) => (
-              <option key={pack.id} value={pack.id}>{pack.name}</option>
-            ))}
-          </SelectInput>
-        </Field>
-        <Field label="Or a new pack name"><TextInput name="newPackName" placeholder="BenchPack-3S1P" /></Field>
-        <Field label="Notes"><TextInput name="notes" defaultValue={battery.notes} /></Field>
-        <AccentField color={battery.accentColor} />
-        <div className="flex items-end"><SubmitButton tone="quiet">Save cell</SubmitButton></div>
-        <p className="md:col-span-3 text-xs text-muted">A cell that already has tests cannot be deleted. Retire it instead. The code stays stable so historical tests remain identifiable.</p>
-      </form>
-      </Expandable>
-
       {/* Historical test records */}
       <section>
-        <h2 className="mb-2 text-sm font-semibold">Test history</h2>
+        <h2 className="mb-2 text-sm font-semibold">
+          Test history
+          {testsPage.total > 0 ? <span className="ml-2 text-xs font-normal text-muted">({testsPage.total})</span> : null}
+        </h2>
         {battery.tests.length === 0 ? <p className="text-sm text-muted">No tests recorded.</p> : (
+          <>
           <DataTable>
             <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
               <tr>
@@ -247,7 +267,7 @@ export default async function BatteryPage({
               </tr>
             </thead>
             <tbody>
-              {battery.tests.map((test) => {
+              {testsPage.rows.map((test) => {
                 const cond = formatTestConditions(test);
                 const isBaseline = analytics.baselineTest?.id === test.id;
                 return (
@@ -305,6 +325,13 @@ export default async function BatteryPage({
               })}
             </tbody>
           </DataTable>
+          <Pager
+            page={testsPage.page}
+            totalPages={testsPage.totalPages}
+            param="testsPage"
+            href={(target) => mergeSearchHref(detailPath, searchParams, { testsPage: target }, ["testsPage"])}
+          />
+          </>
         )}
       </section>
 

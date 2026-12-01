@@ -3,9 +3,9 @@ import { notFound } from "next/navigation";
 import { getDb } from "@/db/client";
 import { ConfirmButton } from "@/components/overlays";
 import { Expandable } from "@/components/expandable";
-import { Field, Notice, PageHeader, TextArea, TextInput } from "@/components/ui";
+import { Field, Notice, PageHeader, Pager, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
-import { backCrumb } from "@/lib/paging";
+import { backCrumb, mergeSearchHref, readNamedPage, slicePage } from "@/lib/paging";
 import { getChemistry, listChemistryModels } from "@/server/chemistries";
 import { deleteChemistryAction, saveChemistryAction } from "../actions";
 
@@ -29,6 +29,9 @@ export default async function ChemistryPage({
     return Array.isArray(value) ? value[0] : value;
   };
   const self = `/chemistries/${chemistry.id}`;
+  const modelsPage = slicePage(usage.models, readNamedPage(searchParams, "modelsPage"));
+  const cellsPage = slicePage(usage.cells, readNamedPage(searchParams, "cellsPage"));
+
   return (
     <div className="grid max-w-4xl gap-5">
       <PageHeader
@@ -40,36 +43,6 @@ export default async function ChemistryPage({
       <section className="border border-line bg-panel p-4">
         <h2 className="text-xs uppercase tracking-wide text-muted">Notes</h2>
         <p className="mt-2 whitespace-pre-wrap text-sm">{chemistry.notes || "No notes yet. Use Edit to record voltage and temperature limits."}</p>
-      </section>
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Models</h2>
-        {usage.models.length === 0 ? <p className="text-sm text-muted">No battery models use this chemistry yet.</p> : (
-          <ul className="divide-y divide-line border border-line bg-panel">
-            {usage.models.map((model) => (
-              <li key={model.id}>
-                <Link href={`/batteries#model-${model.id}`} className="grid gap-0.5 px-3 py-2 hover:bg-paper">
-                  <span className="font-medium">{[model.manufacturer, model.model].filter(Boolean).join(" ")}</span>
-                  <span className="text-xs text-muted">{[model.formFactor, model.nominalVoltageV ? `${model.nominalVoltageV} V` : "", model.nominalCapacityMah ? `${model.nominalCapacityMah} mAh` : ""].filter(Boolean).join(" · ")}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">Cells</h2>
-        {usage.cells.length === 0 ? <p className="text-sm text-muted">No tracked cells use this chemistry.</p> : (
-          <ul className="divide-y divide-line border border-line bg-panel">
-            {usage.cells.map((cell) => (
-              <li key={cell.id}>
-                <Link href={`/batteries/${cell.id}`} className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-paper">
-                  <span className="font-mono text-sm">{cell.code}</span>
-                  <span className="text-xs text-muted">{cell.model}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
       <Expandable initiallyOpen={Boolean(read("error"))} closedLabel="Edit" openLabel="Close editor" summary={<span className="text-sm font-medium">Edit this chemistry</span>}>
         <form action={saveChemistryAction} className="grid gap-2">
@@ -83,6 +56,58 @@ export default async function ChemistryPage({
           Delete chemistry
         </ConfirmButton>
       </Expandable>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+          Models
+          {modelsPage.total > 0 ? <span className="ml-2 font-normal normal-case tracking-normal text-muted">({modelsPage.total})</span> : null}
+        </h2>
+        {usage.models.length === 0 ? <p className="text-sm text-muted">No battery models use this chemistry yet.</p> : (
+          <>
+            <ul className="divide-y divide-line border border-line bg-panel">
+              {modelsPage.rows.map((model) => (
+                <li key={model.id}>
+                  <Link href={`/batteries#model-${model.id}`} className="grid gap-0.5 px-3 py-2 hover:bg-paper">
+                    <span className="font-medium">{[model.manufacturer, model.model].filter(Boolean).join(" ")}</span>
+                    <span className="text-xs text-muted">{[model.formFactor, model.nominalVoltageV ? `${model.nominalVoltageV} V` : "", model.nominalCapacityMah ? `${model.nominalCapacityMah} mAh` : ""].filter(Boolean).join(" · ")}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Pager
+              page={modelsPage.page}
+              totalPages={modelsPage.totalPages}
+              param="modelsPage"
+              href={(target) => mergeSearchHref(self, searchParams, { modelsPage: target }, ["modelsPage"])}
+            />
+          </>
+        )}
+      </section>
+      <section>
+        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-muted">
+          Cells
+          {cellsPage.total > 0 ? <span className="ml-2 font-normal normal-case tracking-normal text-muted">({cellsPage.total})</span> : null}
+        </h2>
+        {usage.cells.length === 0 ? <p className="text-sm text-muted">No tracked cells use this chemistry.</p> : (
+          <>
+            <ul className="divide-y divide-line border border-line bg-panel">
+              {cellsPage.rows.map((cell) => (
+                <li key={cell.id}>
+                  <Link href={`/batteries/${cell.id}`} className="flex items-baseline justify-between gap-3 px-3 py-2 hover:bg-paper">
+                    <span className="font-mono text-sm">{cell.code}</span>
+                    <span className="text-xs text-muted">{cell.model}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Pager
+              page={cellsPage.page}
+              totalPages={cellsPage.totalPages}
+              param="cellsPage"
+              href={(target) => mergeSearchHref(self, searchParams, { cellsPage: target }, ["cellsPage"])}
+            />
+          </>
+        )}
+      </section>
     </div>
   );
 }

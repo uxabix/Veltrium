@@ -26,7 +26,7 @@ export function PageHeader({
   crumbs,
 }: {
   title: string;
-  lede?: string;
+  lede?: ReactNode;
   actions?: ReactNode;
   crumbs?: { href?: string; label: string }[];
 }) {

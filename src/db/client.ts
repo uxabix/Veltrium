@@ -46,16 +46,25 @@ let opening: Promise<AppDatabase> | null = null;
 export async function getDb(): Promise<AppDatabase> {
   const { assertLabAccess } = await import("@/server/access");
   await assertLabAccess();
-  if (globalDb.partsStorage?.database) return globalDb.partsStorage.database;
+  if (globalDb.partsStorage?.database) {
+    const { startAutomaticLabBackups } = await import("./lab-guard");
+    startAutomaticLabBackups(globalDb.partsStorage.database);
+    return globalDb.partsStorage.database;
+  }
   if (!opening) {
     opening = (async () => {
       const database = await createDatabase();
       const { applyMigrations } = await import("./migrate");
       const { seedIfEmpty } = await import("./seed");
       await applyMigrations(database);
+      const { guardAgainstSilentDataLoss } = await import("./lab-guard");
+      await guardAgainstSilentDataLoss(database);
       await seedIfEmpty(database);
       const { ensureExampleBatteries } = await import("./seed");
       await ensureExampleBatteries(database);
+      const { backupLabNow, startAutomaticLabBackups } = await import("./lab-guard");
+      await backupLabNow(database).catch(() => undefined);
+      startAutomaticLabBackups(database);
       globalDb.partsStorage = { ...globalDb.partsStorage, database };
       return database;
     })().catch((error) => {
