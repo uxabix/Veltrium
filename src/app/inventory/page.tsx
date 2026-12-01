@@ -6,13 +6,22 @@ import { MovementForm } from "@/components/movement-form";
 import { PartPicker } from "@/components/part-picker";
 import { buttonClass } from "@/components/styles";
 import { Thumb } from "@/components/thumb";
-import { DataTable, EmptyState, Field, FilterChips, PageHeader, Pager, SelectInput, StatusBadge, TabLinks, TextInput, levelClass } from "@/components/ui";
+import { ParametricSearchAside } from "@/components/parametric-search-aside";
+import { ComparePicker } from "@/components/interactions";
+import { ResizableSearchSplit } from "@/components/resizable-search-split";
+import { DataTable, EmptyState, Field, FilterChips, PageHeader, Pager, SelectInput, SortLink, StatusBadge, TabLinks, TextInput, accentStyle, levelClass } from "@/components/ui";
+import { buildSortHref, sortAxis, sortToggle } from "@/lib/sort-url";
+import { applyParametricScope, hasParametricParams } from "@/lib/parametric-search";
+import { sortStockRows } from "@/lib/sort-stock";
+import { findComponents } from "@/server/finder";
+import { parseFinderRequest } from "@/server/finder-export";
+import { loadComponentSearchMeta } from "@/server/parametric-catalog";
 import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { formatWhen } from "@/lib/format";
 import { searchComponents } from "@/server/catalog";
 import { listLocations, listMovements, listPhysicalItems, listStock, locationPath, onHandByComponent } from "@/server/inventory";
-import { componentPackageThumbs } from "@/server/packages";
+import { componentPackageThumbs, listPackageProfiles } from "@/server/packages";
 import {
   createLocationAction,
   deleteLocationAction,
@@ -38,14 +47,34 @@ export default async function InventoryPage({
   const kind = String(read("kind") || "");
 
   const db = await getDb();
-  const [locations, stock, totals, movements, items, components] = await Promise.all([
+  const finderRequest = parseFinderRequest(searchParams);
+  let componentIds: number[] | undefined;
+  if (tab === "stock" && hasParametricParams(searchParams)) {
+    const finder = await findComponents(db, applyParametricScope(finderRequest.query, "components"));
+    const ids = finder.rows.filter((row) => row.kind === "part").map((row) => row.id);
+    componentIds = ids.length > 0 ? ids : [-1];
+  }
+  const qtyMin = String(read("qtyMin") || "").trim();
+  const qtyMax = String(read("qtyMax") || "").trim();
+  const stockSort = String(read("sort") || "name_asc");
+  const [locations, stockRaw, totals, movements, items, components, searchMeta, packageProfiles] = await Promise.all([
     listLocations(db),
-    listStock(db, { q, locationId: locationFilter, level: levelFilter }),
+    listStock(db, {
+      q,
+      locationId: locationFilter,
+      level: levelFilter,
+      qtyMin,
+      qtyMax,
+      componentIds,
+    }),
     onHandByComponent(db),
     listMovements(db),
     listPhysicalItems(db),
     searchComponents(db, { q: "", categoryId: null, attributeId: null, value: "", includeArchived: false }),
+    tab === "stock" ? loadComponentSearchMeta(db) : Promise.resolve(null),
+    tab === "stock" ? listPackageProfiles(db, "component") : Promise.resolve([]),
   ]);
+  const stock = tab === "stock" ? sortStockRows(stockRaw, stockSort, totals) : stockRaw;
   const parts = components.map((component) => ({
     id: component.id,
     label: component.manufacturerPartNumber || component.name,
@@ -115,15 +144,33 @@ export default async function InventoryPage({
   const itemPage = slicePage(items, page);
   function pageHref(target: number) {
     const params = new URLSearchParams();
-    if (tab !== "stock") params.set("tab", tab);
-    if (tab === "stock" && q) params.set("q", q);
-    if (tab === "stock" && locationFilter) params.set("location", String(locationFilter));
-    if (tab === "stock" && levelFilter) params.set("level", levelFilter);
-    if (tab === "ledger" && kind) params.set("kind", kind);
+    for (const [key, value] of Object.entries(searchParams)) {
+      if (key === "page") continue;
+      const items = Array.isArray(value) ? value : value !== undefined ? [value] : [];
+      for (const item of items) params.append(key, item);
+    }
     if (target > 1) params.set("page", String(target));
+    else params.delete("page");
     const query = params.toString();
     return `/inventory${query ? `?${query}` : ""}`;
   }
+  const sortHref = (next: string) => buildSortHref("/inventory", searchParams, next);
+  const nameSort = sortAxis(stockSort, "name_asc", "name_desc");
+  const locationSort = sortAxis(stockSort, "location_asc", "location_desc");
+  const qtySort = sortAxis(stockSort, "qty_asc", "qty_desc");
+  const totalSort = sortAxis(stockSort, "total_asc", "total_desc");
+
+  const mapDefinition = searchMeta
+    ? (definition: (typeof searchMeta.definitions)[number]) => ({
+        id: definition.id,
+        code: definition.code,
+        label: definition.label,
+        unit: definition.unit,
+        dataType: definition.dataType,
+        categoryId: definition.categoryId,
+        options: definition.options.map((option) => ({ id: option.id, value: option.value })),
+      })
+    : null;
 
   return (
     <div className="grid gap-4">
@@ -186,51 +233,114 @@ export default async function InventoryPage({
         ]}
       />
 
-      {tab === "stock" ? (
-        <section className="grid gap-3">
-          <form action="/inventory" className="grid gap-3 rounded-lg border border-line bg-panel p-3 md:grid-cols-4">
-            <Field label="Locate part or location"><TextInput name="q" defaultValue={q} placeholder="MPN, name, drawer..." /></Field>
-            <Field label="Location">
-              <SelectInput name="location" defaultValue={locationFilter ? String(locationFilter) : ""}>
-                <option value="">All locations</option>
-                {locationOptions.map((location) => (
-                  <option key={location.id} value={location.id}>{location.path}</option>
-                ))}
-              </SelectInput>
-            </Field>
-            <Field label="Stock level">
-              <SelectInput name="level" defaultValue={levelFilter}>
-                <option value="">All levels</option>
-                <option value="low">Low or out</option>
-                <option value="out">Out of stock</option>
-              </SelectInput>
-            </Field>
-            <div className="flex items-end gap-2">
-              <SubmitButton>Locate</SubmitButton>
-              {(q || locationFilter || levelFilter) ? <Link href="/inventory" className={buttonClass.ghost}>Reset</Link> : null}
-            </div>
-          </form>
+      {tab === "stock" && searchMeta && mapDefinition ? (
+        <section>
+          <ResizableSearchSplit
+            sidebar={
+          <ParametricSearchAside
+            action="/inventory"
+            clearHref="/inventory"
+            scope="components"
+            searchParams={searchParams}
+            categories={searchMeta.categories}
+            definitions={searchMeta.definitions.map(mapDefinition)}
+            batteryDefinitions={searchMeta.batteryDefinitions.map(mapDefinition)}
+            packages={packageProfiles.map((profile) => profile.name)}
+            batteryPackages={[]}
+            chemistries={[]}
+            categoryIds={finderRequest.query.categoryIds}
+            constraints={finderRequest.query.constraints}
+            includeBatteryModels={false}
+            includeBatteryCells={false}
+            quantityMinLabel="Qty here from"
+            quantityMaxLabel="Qty here to"
+            sortMode="stock"
+            extra={
+              <>
+                <Field label="Location">
+                  <SelectInput name="location" defaultValue={locationFilter ? String(locationFilter) : ""}>
+                    <option value="">All locations</option>
+                    {locationOptions.map((location) => (
+                      <option key={location.id} value={location.id}>{location.path}</option>
+                    ))}
+                  </SelectInput>
+                </Field>
+                <Field label="Stock level">
+                  <SelectInput name="level" defaultValue={levelFilter}>
+                    <option value="">All levels</option>
+                    <option value="low">Low or out</option>
+                    <option value="out">Out of stock</option>
+                  </SelectInput>
+                </Field>
+              </>
+            }
+          />
+            }
+          >
+          <div className="grid min-w-0 gap-3">
           <FilterChips
             chips={[
-              q ? { label: `Search: ${q}`, href: "/inventory" } : null,
               locationFilter ? { label: locationOptions.find((item) => item.id === locationFilter)?.path ?? "Location", href: "/inventory" } : null,
               levelFilter ? { label: levelFilter === "out" ? "Out of stock" : "Low or out", href: "/inventory" } : null,
             ].filter((chip): chip is { label: string; href: string } => Boolean(chip))}
           />
           {stock.length === 0 ? <EmptyState>No matching stock lots. Receive parts with Record movement.</EmptyState> : (
+            <ComparePicker action="/catalog/compare">
             <DataTable stack>
               <thead className="bg-paper text-left text-xs text-muted">
                 <tr>
-                  <th className="px-3 py-2">Part</th>
-                  <th className="px-3 py-2">Location</th>
-                  <th className="px-3 py-2">Here</th>
-                  <th className="px-3 py-2">Total</th>
+                  <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(stockSort, "name_asc", "name_desc"))}
+                      active={nameSort.active}
+                      direction={nameSort.direction}
+                    >
+                      Part
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(stockSort, "location_asc", "location_desc"))}
+                      active={locationSort.active}
+                      direction={locationSort.direction}
+                    >
+                      Location
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(stockSort, "qty_asc", "qty_desc", true))}
+                      active={qtySort.active}
+                      direction={qtySort.direction}
+                    >
+                      Here
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(stockSort, "total_asc", "total_desc", true))}
+                      active={totalSort.active}
+                      direction={totalSort.direction}
+                    >
+                      Total
+                    </SortLink>
+                  </th>
                   <th className="px-3 py-2">Minimum</th>
                 </tr>
               </thead>
               <tbody>
                 {stockPage.rows.map((lot) => (
-                  <tr key={lot.id} className="border-t border-line">
+                  <tr key={lot.id} className="border-t border-line" style={accentStyle(lot.accentColor)}>
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        name="ids"
+                        value={lot.componentId}
+                        data-label={lot.componentName}
+                        aria-label={`Compare ${lot.componentName}`}
+                      />
+                    </td>
                     <td className="px-3 py-2" data-label="Part">
                       <div className="flex items-center gap-3">
                         <Thumb src={lot.imageUrl || packageThumbs.get(lot.componentId)} alt="" />
@@ -259,8 +369,11 @@ export default async function InventoryPage({
                 ))}
               </tbody>
             </DataTable>
+            </ComparePicker>
           )}
           <Pager page={stockPage.page} totalPages={stockPage.totalPages} href={pageHref} />
+          </div>
+          </ResizableSearchSplit>
         </section>
       ) : null}
 

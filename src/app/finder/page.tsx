@@ -3,7 +3,6 @@ import { Download, Filter } from "lucide-react";
 import { getDb } from "@/db/client";
 import { SavedSearches } from "@/components/saved-searches";
 import { Disclosure, DataTable, EmptyState, Field, PageHeader, Pager, SelectInput, SortLink, TextInput } from "@/components/ui";
-import { SubmitButton } from "@/components/submit-button";
 import { buttonClass } from "@/components/styles";
 import { withFrom } from "@/lib/paging";
 import { specTone } from "@/lib/spec-color";
@@ -13,6 +12,12 @@ import { parseFinderRequest } from "@/server/finder-export";
 import { listChemistries } from "@/server/chemistries";
 import { listPackageProfiles } from "@/server/packages";
 import { FinderCriteria } from "@/components/finder-criteria";
+import { ResizableSearchSplit } from "@/components/resizable-search-split";
+import { SearchPanelActions } from "@/components/search-panel-actions";
+import { buildSortHref } from "@/lib/sort-url";
+import { ComparePicker } from "@/components/interactions";
+import { QuantityRangeFields } from "@/components/quantity-range";
+import { SortField } from "@/components/sort-field";
 
 export const dynamic = "force-dynamic";
 
@@ -47,12 +52,7 @@ export default async function FinderPage({
   for (const [key, value] of Object.entries(searchParams)) {
     for (const item of readMany(value)) params.append(key, item);
   }
-  const sortHref = (next: string) => {
-    const copy = new URLSearchParams(params);
-    copy.delete("page");
-    copy.set("sort", next);
-    return `/finder?${copy.toString()}`;
-  };
+  const sortHref = (next: string) => buildSortHref("/finder", searchParams, next);
   const pageSize = 25;
   const requestedPage = Math.max(1, Number(readOne(searchParams.page)) || 1);
   const totalPages = Math.max(1, Math.ceil(result.rows.length / pageSize));
@@ -91,10 +91,14 @@ export default async function FinderPage({
         lede="Tick one or more types. Their ratings appear at once: set a minimum, a maximum, or both. Tick the footprints a part is allowed to use."
         crumbs={[{ href: "/", label: "Laboratory" }, { label: "Finder" }]}
       />
-      <div className="grid items-start gap-4 xl:grid-cols-[22rem_minmax(0,1fr)]">
-      <div className="grid gap-3 xl:sticky xl:top-16">
+      <ResizableSearchSplit
+        sidebar={
+      <div className="grid gap-3">
       <form action="/finder" className="grid gap-4 rounded-lg border border-line bg-panel p-4">
-        <p className="flex items-center gap-2 text-sm font-medium"><Filter className="h-4 w-4" /> Criteria</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-sm font-medium"><Filter className="h-4 w-4" /> Criteria</p>
+          <SearchPanelActions clearHref="/finder" />
+        </div>
         <div className="grid gap-3">
           <Field label="Text">
             <TextInput name="q" defaultValue={readOne(searchParams.q)} placeholder="Name, MPN, description" />
@@ -109,12 +113,12 @@ export default async function FinderPage({
               <option value="out">Not in stock</option>
             </SelectInput>
           </Field>
+          <QuantityRangeFields min={readOne(searchParams.qtyMin)} max={readOne(searchParams.qtyMax)} minLabel="On hand from" maxLabel="On hand to" />
         </div>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="archived" value="1" defaultChecked={readOne(searchParams.archived) === "1"} />
           Include archived
         </label>
-        <input type="hidden" name="sort" value={sort} />
         <FinderCriteria
           categories={result.categories.map((category) => ({
             id: category.id,
@@ -149,6 +153,7 @@ export default async function FinderPage({
           initialChemistries={request.query.chemistryNames}
           constraints={constraints}
         />
+        <SortField mode="finder" value={sort} />
         {result.columns.length > 0 ? (
           <Disclosure title="Columns" defaultOpen>
             <fieldset>
@@ -180,13 +185,12 @@ export default async function FinderPage({
           </fieldset>
           </Disclosure>
         ) : null}
-        <div className="flex flex-wrap items-center gap-3">
-          <SubmitButton>Search</SubmitButton>
-          <Link href="/finder" className={buttonClass.quiet}>Clear</Link>
-        </div>
+        <SearchPanelActions clearHref="/finder" />
       </form>
       <SavedSearches query={exportBase.toString()} />
       </div>
+        }
+      >
       <div className="grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted">{result.rows.length === 1 ? "1 result" : `${result.rows.length} results`}</p>
@@ -197,9 +201,18 @@ export default async function FinderPage({
         </div>
       </div>
       {visibleRows.length === 0 ? <EmptyState>Nothing matches these filters.</EmptyState> : (
+        <ComparePicker
+          action="/catalog/compare"
+          routes={{
+            part: "/catalog/compare",
+            cell: "/batteries/compare",
+            model: "/batteries/model-compare",
+          }}
+        >
         <DataTable>
           <thead className="bg-paper text-left text-xs text-muted">
             <tr>
+              <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
               <th className="px-3 py-2"><SortLink href={sortHref(sort === "name_asc" ? "name_desc" : "name_asc")} active={sort === "name_asc" || sort === "name_desc"} direction={sort === "name_desc" ? "desc" : "asc"}>Part</SortLink></th>
               {showManufacturer ? <th className="px-3 py-2"><SortLink href={sortHref("manufacturer")} active={sort === "manufacturer"}>Manufacturer</SortLink></th> : null}
               {showPartNumber ? <th className="px-3 py-2">MPN</th> : null}
@@ -225,6 +238,16 @@ export default async function FinderPage({
           <tbody>
             {visibleRows.map((row) => (
               <tr key={`${row.kind}-${row.id}`} className="border-t border-line align-top">
+                <td className="px-3 py-2">
+                  <input
+                    type="checkbox"
+                    name="ids"
+                    value={row.id}
+                    data-compare-kind={row.kind}
+                    data-label={row.name}
+                    aria-label={`Compare ${row.name}`}
+                  />
+                </td>
                 <td className="px-3 py-2 font-medium"><Link href={withFrom(row.href, pageHref(page))} className="text-accent">{row.name}</Link></td>
                 {showManufacturer ? <td className="px-3 py-2">{row.manufacturer}</td> : null}
                 {showPartNumber ? <td className="px-3 py-2 font-mono text-xs">{row.manufacturerPartNumber}</td> : null}
@@ -239,10 +262,11 @@ export default async function FinderPage({
             ))}
           </tbody>
         </DataTable>
+        </ComparePicker>
       )}
       <Pager page={page} totalPages={totalPages} href={pageHref} />
       </div>
-      </div>
+      </ResizableSearchSplit>
     </div>
   );
 }

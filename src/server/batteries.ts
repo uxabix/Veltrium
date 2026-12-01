@@ -85,6 +85,7 @@ export async function listBatteries(db: AppDatabase) {
       packGroup: batteries.packGroup,
       baselineTestId: batteries.baselineTestId,
       notes: batteries.notes,
+      accentColor: batteries.accentColor,
       version: batteries.version,
       modelId: batteryModels.id,
       manufacturer: batteryModels.manufacturer,
@@ -153,6 +154,7 @@ export async function getBattery(db: AppDatabase, id: number) {
       packGroup: batteries.packGroup,
       baselineTestId: batteries.baselineTestId,
       notes: batteries.notes,
+      accentColor: batteries.accentColor,
       version: batteries.version,
       batteryModelId: batteries.batteryModelId,
       locationId: batteries.locationId,
@@ -366,6 +368,7 @@ export async function saveBattery(db: AppDatabase, id: number | null, input: unk
     packId: pack?.id ?? null,
     packGroup: pack?.name ?? "",
     notes: parsed.notes,
+    accentColor: parsed.accentOn && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor ?? "") ? parsed.accentColor! : null,
   };
   if (id) {
     if (!parsed.version) throw new AppError("Reload the page and try again.");
@@ -599,6 +602,39 @@ export function computeBatteryAnalytics(
     irSeries,
     voltageSeries,
   };
+}
+
+export async function getBatteryModelsForCompare(db: AppDatabase, ids: number[]) {
+  const uniqueIds = [...new Set(ids.filter((id) => Number.isInteger(id) && id > 0))].slice(0, 10);
+  if (uniqueIds.length === 0) return { items: [], attributes: [] as { id: number; label: string; unit: string | null; dataType: string }[] };
+  const [models, definitions] = await Promise.all([
+    db.select().from(batteryModels).where(inArray(batteryModels.id, uniqueIds)),
+    listAttributeDefinitions(db, "battery_model"),
+  ]);
+  const ordered = uniqueIds
+    .map((id) => models.find((model) => model.id === id))
+    .filter((model): model is (typeof models)[number] => model !== undefined);
+  const attributeRows = await Promise.all(ordered.map((model) => listModelAttributes(db, model.id)));
+  const definitionById = new Map(definitions.map((definition) => [definition.id, definition]));
+  const attrMap = new Map<number, { id: number; label: string; unit: string | null; dataType: string }>();
+  const items = ordered.map((model, index) => ({
+    ...model,
+    attributes: attributeRows[index] ?? [],
+  }));
+  for (const item of items) {
+    for (const value of item.attributes) {
+      const definition = definitionById.get(value.definitionId);
+      if (!definition || attrMap.has(definition.id)) continue;
+      attrMap.set(definition.id, {
+        id: definition.id,
+        label: definition.label,
+        unit: definition.unit,
+        dataType: definition.dataType,
+      });
+    }
+  }
+  const attributes = [...attrMap.values()].sort((a, b) => a.label.localeCompare(b.label));
+  return { items, attributes };
 }
 
 export async function getBatteriesForCompare(db: AppDatabase, ids: number[]) {

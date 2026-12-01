@@ -71,7 +71,7 @@ export function BatteryTrendChart({
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="w-full select-none overflow-visible"
+        className="mx-auto w-full max-w-xl select-none overflow-visible"
         role="img"
         aria-label={title}
       >
@@ -211,7 +211,7 @@ export function CompareTrendChart({ title, series }: { title: string; series: Co
           </li>
         ))}
       </ul>
-      <svg viewBox={`0 0 ${width} ${height}`} className="mt-2 w-full overflow-visible" role="img" aria-label={title}>
+      <svg viewBox={`0 0 ${width} ${height}`} className="mx-auto mt-2 w-full max-w-3xl overflow-visible" role="img" aria-label={title}>
         {[0, 0.5, 1].map((frac) => {
           const y = padTop + innerH * (1 - frac);
           const val = minVal + yRange * frac;

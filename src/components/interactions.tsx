@@ -1,29 +1,77 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { Columns2 } from "lucide-react";
+import { Columns2, X } from "lucide-react";
 import { buttonClass } from "@/components/styles";
 
-export function ComparePicker({ action, children }: { action: string; children: ReactNode }) {
-  const [count, setCount] = useState(0);
+type PickedRow = { id: string; label: string; kind?: string };
+
+export function ComparePicker({
+  action,
+  children,
+  routes,
+}: {
+  action: string;
+  children: ReactNode;
+  /** When set, routes compare by `data-compare-kind` on each checkbox (e.g. part → catalog, cell → batteries). */
+  routes?: Record<string, string>;
+}) {
+  const [picked, setPicked] = useState<PickedRow[]>([]);
+  const [mixedKinds, setMixedKinds] = useState(false);
 
   function sync(form: HTMLFormElement) {
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="ids"]')];
-    const selected = boxes.filter((box) => box.checked).length;
-    setCount(selected);
+    const selected = boxes.filter((box) => box.checked);
+    const kinds = new Set(
+      selected.map((box) => box.dataset.compareKind).filter((value): value is string => Boolean(value)),
+    );
+    setMixedKinds(routes !== undefined && kinds.size > 1);
+    setPicked(
+      selected.map((box) => ({
+        id: box.value,
+        label: box.dataset.label || box.getAttribute("aria-label") || box.value,
+        kind: box.dataset.compareKind,
+      })),
+    );
     form.querySelectorAll("tr").forEach((row) => {
       const box = row.querySelector<HTMLInputElement>('input[name="ids"]');
       if (!box) return;
       row.toggleAttribute("data-selected", box.checked);
     });
     const all = form.querySelector<HTMLInputElement>('input[data-select-all="true"]');
-    if (all) all.checked = boxes.length > 0 && selected === boxes.length;
+    if (all) all.checked = boxes.length > 0 && selected.length === boxes.length;
+  }
+
+  function removeOne(form: HTMLFormElement, id: string) {
+    const box = [...form.querySelectorAll<HTMLInputElement>('input[name="ids"]')].find((item) => item.value === id);
+    if (box) box.checked = false;
+    sync(form);
+  }
+
+  function navigateCompare(form: HTMLFormElement) {
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[name="ids"]')].filter((box) => box.checked);
+    if (boxes.length < 2) return;
+    const ids = [...new Set(boxes.map((box) => box.value))].join(",");
+    if (routes) {
+      const kinds = new Set(boxes.map((box) => box.dataset.compareKind).filter(Boolean));
+      if (kinds.size !== 1) return;
+      const kind = kinds.values().next().value as string;
+      const target = routes[kind] ?? action;
+      window.location.assign(`${target}?ids=${ids}`);
+      return;
+    }
+    window.location.assign(`${action}?ids=${ids}`);
   }
 
   return (
     <form
       action={action}
       method="get"
+      onSubmit={(event) => {
+        if (routes) event.preventDefault();
+        else return;
+        navigateCompare(event.currentTarget);
+      }}
       onChange={(event) => {
         const form = event.currentTarget;
         const target = event.target as HTMLInputElement;
@@ -35,21 +83,51 @@ export function ComparePicker({ action, children }: { action: string; children: 
         sync(form);
       }}
     >
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-xs text-muted">
-          {count === 0 ? "Select rows to compare them." : `${count} selected`}
-        </p>
-        <button
-          type="submit"
-          className={buttonClass.quiet}
-          disabled={count < 2}
-          title={count < 2 ? "Select at least 2 rows" : "Compare selected"}
-        >
-          <Columns2 className="h-4 w-4" />
-          Compare
-        </button>
-      </div>
       {children}
+      {picked.length > 0 ? (
+        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[min(42rem,calc(100%-2rem))] flex-wrap items-center gap-3 rounded-xl border border-line bg-panel px-3 py-2 shadow-lg">
+          {mixedKinds ? <p className="w-full text-xs text-amber">Select only one type (parts, cells, or models) to compare.</p> : null}
+          <div className="flex min-w-0 flex-1 flex-wrap gap-1">
+            {picked.map((row) => (
+              <span
+                key={row.id}
+                className="inline-flex max-w-[14rem] items-center gap-0.5 rounded-full border border-line bg-paper pl-2 pr-0.5 text-xs"
+              >
+                <span className="truncate">{row.label}</span>
+                <button
+                  type="button"
+                  className="rounded-full p-0.5 text-muted hover:bg-paper hover:text-ink"
+                  aria-label={`Remove ${row.label}`}
+                  onClick={(event) => {
+                    const form = event.currentTarget.form;
+                    if (form) removeOne(form, row.id);
+                  }}
+                >
+                  <X className="h-3 w-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="text-xs text-muted"
+            onClick={(event) => {
+              const form = event.currentTarget.form;
+              if (!form) return;
+              form.querySelectorAll<HTMLInputElement>('input[name="ids"], input[data-select-all="true"]').forEach((box) => {
+                box.checked = false;
+              });
+              sync(form);
+            }}
+          >
+            Clear
+          </button>
+          <button type="submit" className={buttonClass.quiet} disabled={picked.length < 2 || mixedKinds}>
+            <Columns2 className="h-4 w-4" />
+            Compare selected
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }

@@ -44,6 +44,7 @@ export const components = pgTable(
     supplierUrl: text("supplier_url"),
     supplierPartNumber: text("supplier_part_number").notNull().default(""),
     lifecycle: text("lifecycle").notNull().default("active"),
+    accentColor: text("accent_color"),
     ownerSubject: text("owner_subject"),
     ...timestamps,
   },
@@ -187,6 +188,7 @@ export const batteries = pgTable("batteries", {
   packGroup: text("pack_group").notNull().default(""),
   baselineTestId: bigint("baseline_test_id", { mode: "number" }),
   notes: text("notes").notNull().default(""),
+  accentColor: text("accent_color"),
   ownerSubject: text("owner_subject"),
   ...timestamps,
 });

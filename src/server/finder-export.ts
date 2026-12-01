@@ -52,6 +52,8 @@ export function parseFinderRequest(searchParams: Record<string, string | string[
       packageNames: many(searchParams.pkg),
       chemistryNames: many(searchParams.chem),
       stock: stockValue === "in" || stockValue === "out" ? stockValue : "any",
+      stockMin: one(searchParams.qtyMin),
+      stockMax: one(searchParams.qtyMax),
       includeArchived: one(searchParams.archived) === "1",
       includeBatteryModels: many(searchParams.battery).includes("models"),
       includeBatteryCells: many(searchParams.battery).includes("cells"),

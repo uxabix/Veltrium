@@ -2,7 +2,15 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
 import { Thumb } from "@/components/thumb";
-import { DataTable, EmptyState, Field, Notice, PageHeader, Pager, SelectInput, StatusBadge, TabLinks, TextArea, TextInput } from "@/components/ui";
+import { AccentField, DataTable, EmptyState, Field, Notice, PageHeader, Pager, SelectInput, SortLink, StatusBadge, TabLinks, TextArea, TextInput, accentStyle } from "@/components/ui";
+import { buildSortHref, sortAxis, sortToggle } from "@/lib/sort-url";
+import { ComparePicker } from "@/components/interactions";
+import { ResizableSearchSplit } from "@/components/resizable-search-split";
+import { ParametricSearchAside } from "@/components/parametric-search-aside";
+import { applyParametricScope, hasParametricParams } from "@/lib/parametric-search";
+import { sortBatteryCells } from "@/lib/sort-cells";
+import { findComponents } from "@/server/finder";
+import { parseFinderRequest } from "@/server/finder-export";
 import { readPage, slicePage, withFrom } from "@/lib/paging";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
@@ -50,21 +58,45 @@ export default async function BatteriesPage({
   const statusFilter = typeof searchParams.status === "string" ? searchParams.status : "";
   const chemistryFilter = typeof searchParams.chemistry === "string" ? searchParams.chemistry : "";
   const packFilter = typeof searchParams.pack === "string" ? searchParams.pack : "";
-  const shownCells = cells.filter((cell) => {
+  const finderRequest = parseFinderRequest(searchParams);
+  let shownCells = cells.filter((cell) => {
     if (statusFilter && cell.status !== statusFilter) return false;
     if (chemistryFilter && cell.chemistry !== chemistryFilter) return false;
     if (packFilter && String(cell.packId ?? "") !== packFilter) return false;
     return true;
   });
+  if (hasParametricParams(searchParams)) {
+    const finder = await findComponents(db, applyParametricScope(finderRequest.query, "batteries"));
+    const allowed = new Set(finder.rows.filter((row) => row.kind === "cell").map((row) => row.id));
+    shownCells = shownCells.filter((cell) => allowed.has(cell.id));
+  }
+  const cellSort = typeof searchParams.sort === "string" ? searchParams.sort : "code_asc";
+  shownCells = sortBatteryCells(shownCells, cellSort);
+  const mapDefinition = (definition: (typeof definitions)[number]) => ({
+    id: definition.id,
+    code: definition.code,
+    label: definition.label,
+    unit: definition.unit,
+    dataType: definition.dataType,
+    categoryId: definition.categoryId,
+    options: definition.options.map((option) => ({ id: option.id, value: option.value })),
+  });
+  const sortHref = (next: string) => buildSortHref("/batteries", searchParams, next);
+  const codeSort = sortAxis(cellSort, "code_asc", "code_desc");
+  const modelSort = sortAxis(cellSort, "model_asc", "model_desc");
+  const capacitySort = sortAxis(cellSort, "capacity_asc", "capacity_desc");
+  const retentionSort = sortAxis(cellSort, "retention_asc", "retention_desc");
   const cellPage = slicePage(shownCells, readPage(searchParams.page));
   const modelPage = slicePage(models, readPage(searchParams.page));
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
-    if (view === "models") params.set("view", "models");
-    if (view === "cells" && statusFilter) params.set("status", statusFilter);
-    if (view === "cells" && chemistryFilter) params.set("chemistry", chemistryFilter);
-    if (view === "cells" && packFilter) params.set("pack", packFilter);
+    for (const [key, value] of Object.entries(searchParams)) {
+      if (key === "page") continue;
+      const items = Array.isArray(value) ? value : value !== undefined ? [value] : [];
+      for (const item of items) params.append(key, item);
+    }
     if (target > 1) params.set("page", String(target));
+    else params.delete("page");
     const query = params.toString();
     return `/batteries${query ? `?${query}` : ""}`;
   };
@@ -87,71 +119,128 @@ export default async function BatteriesPage({
       />
 
       {view === "cells" ? <section>
-        <form action="/batteries" className="mb-3 grid gap-3 rounded-lg border border-line bg-panel p-3 md:grid-cols-4">
-          <Field label="Status">
-            <SelectInput name="status" defaultValue={statusFilter}>
-              <option value="">Any</option>
-              <option value="stored">Stored</option>
-              <option value="in_service">In service</option>
-              <option value="retired">Retired</option>
-            </SelectInput>
-          </Field>
-          <Field label="Chemistry">
-            <SelectInput name="chemistry" defaultValue={chemistryFilter}>
-              <option value="">Any</option>
-              {chemistries.map((chemistry) => <option key={chemistry.id} value={chemistry.name}>{chemistry.name}</option>)}
-            </SelectInput>
-          </Field>
-          <Field label="Pack">
-            <SelectInput name="pack" defaultValue={packFilter}>
-              <option value="">Any</option>
-              {packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.name}</option>)}
-            </SelectInput>
-          </Field>
-          <div className="flex items-end"><SubmitButton>Filter</SubmitButton></div>
-        </form>
+        <ResizableSearchSplit
+          sidebar={
+        <ParametricSearchAside
+          action="/batteries"
+          clearHref="/batteries"
+          scope="batteries"
+          searchParams={searchParams}
+          categories={[]}
+          definitions={[]}
+          batteryDefinitions={definitions.map(mapDefinition)}
+          packages={[]}
+          batteryPackages={batteryPackages.map((profile) => profile.name)}
+          chemistries={chemistries.map((chemistry) => chemistry.name)}
+          categoryIds={[]}
+          constraints={finderRequest.query.constraints}
+          includeBatteryModels={finderRequest.query.includeBatteryModels}
+          includeBatteryCells={finderRequest.query.includeBatteryCells || (!finderRequest.query.includeBatteryModels && !finderRequest.query.includeBatteryCells)}
+          sortMode="batteries"
+          extra={
+            <>
+              <Field label="Status">
+                <SelectInput name="status" defaultValue={statusFilter}>
+                  <option value="">Any</option>
+                  <option value="stored">Stored</option>
+                  <option value="in_service">In service</option>
+                  <option value="retired">Retired</option>
+                </SelectInput>
+              </Field>
+              <Field label="Chemistry">
+                <SelectInput name="chemistry" defaultValue={chemistryFilter}>
+                  <option value="">Any</option>
+                  {chemistries.map((chemistry) => <option key={chemistry.id} value={chemistry.name}>{chemistry.name}</option>)}
+                </SelectInput>
+              </Field>
+              <Field label="Pack">
+                <SelectInput name="pack" defaultValue={packFilter}>
+                  <option value="">Any</option>
+                  {packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.name}</option>)}
+                </SelectInput>
+              </Field>
+            </>
+          }
+        />
+          }
+        >
+        <div className="grid min-w-0 gap-3">
         <h2 className="mb-2 text-sm font-semibold">Cells</h2>
         {cells.length === 0 ? (
           <EmptyState>No battery cells recorded yet.</EmptyState>
         ) : (
-          <form action="/batteries/compare" method="get">
-            <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-muted">Tick 2 or more cells, or open a pack, to compare measurements. Amber retention means the latest capacity test used different conditions from the baseline.</p>
-              <div className="flex flex-wrap gap-2">
-                {packs.map((pack) => {
-                  const members = cells.filter((cell) => cell.packId === pack.id);
-                  if (members.length < 2) return null;
-                  return (
-                    <Link key={pack.id} href={`/batteries/compare?ids=${members.map((cell) => cell.id).join(",")}`} className="rounded border border-line px-2 py-1 text-xs">
-                      Compare {pack.name}
-                    </Link>
-                  );
-                })}
-                <button type="submit" className="rounded border border-line bg-panel px-3 py-1 text-xs font-medium text-ink hover:bg-paper">
-                  Compare selected
-                </button>
-              </div>
+          <>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-muted">Tick 2 or more cells. A bar at the bottom lists the selection. Amber retention means the latest capacity test used different conditions from the baseline.</p>
+            <div className="flex flex-wrap gap-2">
+              {packs.map((pack) => {
+                const members = cells.filter((cell) => cell.packId === pack.id);
+                if (members.length < 2) return null;
+                return (
+                  <Link key={pack.id} href={`/batteries/compare?ids=${members.map((cell) => cell.id).join(",")}`} className="rounded border border-line px-2 py-1 text-xs">
+                    Compare {pack.name}
+                  </Link>
+                );
+              })}
             </div>
+          </div>
+          <ComparePicker action="/batteries/compare">
             <DataTable>
               <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
                 <tr>
-                  <th className="w-8 px-3 py-2">Cmp</th>
-                  <th className="px-3 py-2">Code</th>
-                  <th className="px-3 py-2">Model</th>
-                  <th className="px-3 py-2">Pack / Status</th>
+                  <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(cellSort, "code_asc", "code_desc"))}
+                      active={codeSort.active}
+                      direction={codeSort.direction}
+                    >
+                      Code
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(cellSort, "model_asc", "model_desc"))}
+                      active={modelSort.active}
+                      direction={modelSort.direction}
+                    >
+                      Model
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink href={sortHref("status_asc")} active={cellSort === "status_asc"}>
+                      Pack / Status
+                    </SortLink>
+                  </th>
                   <th className="px-3 py-2">Latest V</th>
                   <th className="px-3 py-2">Latest IR</th>
-                  <th className="px-3 py-2">Latest Cap.</th>
-                  <th className="px-3 py-2">Retention</th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(cellSort, "capacity_asc", "capacity_desc", true))}
+                      active={capacitySort.active}
+                      direction={capacitySort.direction}
+                    >
+                      Latest Cap.
+                    </SortLink>
+                  </th>
+                  <th className="px-3 py-2">
+                    <SortLink
+                      href={sortHref(sortToggle(cellSort, "retention_asc", "retention_desc", true))}
+                      active={retentionSort.active}
+                      direction={retentionSort.direction}
+                    >
+                      Retention
+                    </SortLink>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {cellPage.rows.map((cell) => {
                   const a = cell.analytics;
                   return (
-                    <tr key={cell.id} className="border-t border-line">
+                    <tr key={cell.id} className="border-t border-line" style={accentStyle(cell.accentColor)}>
                       <td className="px-3 py-2">
-                        <input type="checkbox" name="ids" value={cell.id} aria-label={`Compare ${cell.code}`} />
+                        <input type="checkbox" name="ids" value={cell.id} data-label={cell.code} aria-label={`Compare ${cell.code}`} />
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">
                         <div className="flex items-center gap-2">
@@ -206,12 +295,16 @@ export default async function BatteriesPage({
                 })}
               </tbody>
             </DataTable>
-          </form>
+          </ComparePicker>
+          </>
         )}
         <Pager page={cellPage.page} totalPages={cellPage.totalPages} href={pageHref} />
+        </div>
+        </ResizableSearchSplit>
       <ActionPanel label="Add a cell" title="Add a cell" wide>
       <form action={saveCellAction} className="grid gap-3 md:grid-cols-2">
         <Field label="Code"><TextInput name="code" required className="font-mono" /></Field>
+        <AccentField />
         <Field label="Model">
           <SelectInput name="batteryModelId" required defaultValue="">
             <option value="" disabled>Choose a model</option>
@@ -256,11 +349,21 @@ export default async function BatteriesPage({
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-sm font-semibold">Models</h2>
         </div>
+        <ComparePicker action="/batteries/model-compare">
         {modelPage.rows.map((model) => {
           const picture = batteryPackages.find((profile) => profile.name.toLowerCase() === model.formFactor.trim().toLowerCase())?.images[0];
           return (
           <div id={`model-${model.id}`} key={model.id} className="overflow-hidden rounded-lg border border-line bg-panel">
             <div className="flex gap-3 p-4">
+              <div className="pt-1">
+                <input
+                  type="checkbox"
+                  name="ids"
+                  value={model.id}
+                  data-label={`${model.manufacturer} ${model.model}`.trim()}
+                  aria-label={`Compare ${model.model}`}
+                />
+              </div>
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={picture.url} alt="" className="h-16 w-16 border border-line bg-well object-contain" />
@@ -351,6 +454,7 @@ export default async function BatteriesPage({
           </div>
           );
         })}
+        </ComparePicker>
 
         <Pager page={modelPage.page} totalPages={modelPage.totalPages} href={pageHref} />
         <ActionPanel label="Add a model" title="Add a model" wide>

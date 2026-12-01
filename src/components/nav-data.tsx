@@ -19,8 +19,8 @@ export const navGroups: { label: string; items: NavItem[] }[] = [
   {
     label: "Parts",
     items: [
-      { href: "/catalog", label: "Catalog", icon: Cpu, hint: "Component models" },
       { href: "/finder", label: "Finder", icon: Search, hint: "Search by ratings" },
+      { href: "/catalog", label: "Catalog", icon: Cpu, hint: "Component models" },
     ],
   },
   {

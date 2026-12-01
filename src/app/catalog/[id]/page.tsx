@@ -6,7 +6,7 @@ import { Expandable } from "@/components/expandable";
 import { ActionPanel, ConfirmButton } from "@/components/overlays";
 import { MovementForm } from "@/components/movement-form";
 import { Thumb } from "@/components/thumb";
-import { ExternalLink, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput, levelClass } from "@/components/ui";
+import { AccentField, ExternalLink, Field, Notice, PageHeader, SelectInput, StatusBadge, TextArea, TextInput, levelClass } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { getDb } from "@/db/client";
 import { backCrumb } from "@/lib/paging";
@@ -128,6 +128,7 @@ export default async function ComponentPage({
               <Field label="Manufacturer part number"><TextInput name="manufacturerPartNumber" defaultValue={component.manufacturerPartNumber} className="font-mono" /></Field>
             </div>
             <Field label="Description"><TextArea name="description" rows={3} defaultValue={component.description} /></Field>
+            <AccentField color={component.accentColor} />
           </section>
           <section className="grid gap-3">
             <h2 className="text-sm font-semibold">Classification</h2>

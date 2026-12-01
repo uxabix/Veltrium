@@ -227,3 +227,11 @@ thead th {
   background: color-mix(in srgb, rgb(var(--ink)) 4%, rgb(var(--panel)));
   color: rgb(var(--muted));
 }
+
+tbody tr:nth-child(even) {
+  background-color: color-mix(in srgb, rgb(var(--ink)) 4.5%, rgb(var(--panel)));
+}
+
+tbody tr[data-selected] {
+  background-color: color-mix(in srgb, rgb(var(--accent)) 14%, rgb(var(--panel)));
+}

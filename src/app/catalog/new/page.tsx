@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import { Field, PageHeader, TextArea, TextInput } from "@/components/ui";
+import { AccentField, Field, PageHeader, TextArea, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { buttonClass } from "@/components/styles";
 import { CategorySpecificationFields } from "@/components/category-specifications";
@@ -39,6 +39,7 @@ export default async function NewComponentPage({
             <Field label="Manufacturer part number"><TextInput name="manufacturerPartNumber" className="font-mono" /></Field>
           </div>
           <Field label="Description"><TextArea name="description" rows={3} /></Field>
+          <AccentField />
         </section>
         <section className="grid gap-3">
           <h2 className="text-sm font-semibold">Classification</h2>

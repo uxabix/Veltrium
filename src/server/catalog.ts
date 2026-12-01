@@ -9,6 +9,7 @@ import {
 import type { AppDatabase } from "@/db/client";
 import { AppError, ConflictError, errorMessage } from "./errors";
 import { compareNumbers } from "./numeric";
+import { onHandByComponent } from "./inventory";
 import {
   attributeDefinitionSchema,
   componentInputSchema,
@@ -197,6 +198,7 @@ export async function searchComponentsPaged(db: AppDatabase, filters: CatalogFil
       description: components.description,
       supplierName: components.supplierName,
       imageUrl: components.imageUrl,
+      accentColor: components.accentColor,
     })
     .from(components)
     .where(conditions.length ? and(...conditions) : undefined)
@@ -204,6 +206,15 @@ export async function searchComponentsPaged(db: AppDatabase, filters: CatalogFil
 
   rows = await applySpecFilter(db, rows, filters.attributeId, filters.operator, filters.value, filters.valueMax) as typeof rows;
   rows = await applySpecFilter(db, rows, filters.attributeId2, filters.operator2, filters.value2, filters.valueMax2) as typeof rows;
+
+  if (filters.sort === "stock_asc" || filters.sort === "stock_desc") {
+    const totals = await onHandByComponent(db);
+    rows.sort((left, right) => {
+      const cmp = compareNumbers(totals.get(left.id) ?? "0", totals.get(right.id) ?? "0");
+      const directed = filters.sort === "stock_desc" ? -cmp : cmp;
+      return directed === 0 ? left.name.localeCompare(right.name) : directed;
+    });
+  }
 
   const total = rows.length;
   const pageSize = filters.pageSize ?? 25;
@@ -410,6 +421,7 @@ export async function createComponent(db: AppDatabase, input: unknown) {
       supplierUrl: parsed.supplierUrl,
       supplierPartNumber: parsed.supplierPartNumber,
       lifecycle: parsed.lifecycle,
+      accentColor: parsed.accentOn && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor ?? "") ? parsed.accentColor! : null,
     })
     .returning();
   return created[0];
@@ -434,6 +446,7 @@ export async function updateComponent(db: AppDatabase, id: number, input: unknow
       supplierUrl: parsed.supplierUrl,
       supplierPartNumber: parsed.supplierPartNumber,
       lifecycle: parsed.lifecycle,
+      accentColor: parsed.accentOn && /^#[0-9a-fA-F]{6}$/.test(parsed.accentColor ?? "") ? parsed.accentColor! : null,
       version: parsed.version + 1,
       updatedAt: new Date(),
     })

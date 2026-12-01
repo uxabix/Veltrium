@@ -19,6 +19,7 @@ export type FinderSort =
   | "name_desc"
   | "manufacturer"
   | "newest"
+  | "stock_asc"
   | "stock_desc";
 
 export type FinderConstraint = {
@@ -38,6 +39,8 @@ export type FinderQuery = {
   packageNames: string[];
   chemistryNames: string[];
   stock: "any" | "in" | "out";
+  stockMin: string;
+  stockMax: string;
   includeArchived: boolean;
   includeBatteryModels: boolean;
   includeBatteryCells: boolean;
@@ -67,7 +70,15 @@ export type FinderRow = {
 
 export { BATTERY_FIELDS };
 
-const BASE_SORTS = new Set(["name_asc", "name_desc", "manufacturer", "newest", "stock_desc"]);
+const BASE_SORTS = new Set(["name_asc", "name_desc", "manufacturer", "newest", "stock_asc", "stock_desc"]);
+
+function passesQuantity(qty: string, min: string, max: string) {
+  const minTrim = min.trim();
+  const maxTrim = max.trim();
+  if (minTrim && compareNumbers(qty, minTrim) < 0) return false;
+  if (maxTrim && compareNumbers(qty, maxTrim) > 0) return false;
+  return true;
+}
 
 export async function findComponents(db: AppDatabase, query: FinderQuery) {
   const [categories, definitions, batteryDefinitions] = await Promise.all([
@@ -148,6 +159,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
     const owned = compareNumbers(onHand.get(part.id) ?? "0", "0") > 0;
     if (query.stock === "in" && !owned) continue;
     if (query.stock === "out" && owned) continue;
+    if (!passesQuantity(onHand.get(part.id) ?? "0", query.stockMin, query.stockMax)) continue;
     if (needle) {
       const hay = [part.name, part.manufacturer, part.manufacturerPartNumber, part.description, part.notes, part.supplierPartNumber]
         .join(" ")
@@ -233,6 +245,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
       const owned = ownedCount > 0;
       if (query.stock === "in" && !owned) continue;
       if (query.stock === "out" && owned) continue;
+      if (!passesQuantity(String(ownedCount), query.stockMin, query.stockMax)) continue;
       if (query.includeBatteryModels && modelMatchesText) {
         rows.push({
           id: model.id,
@@ -381,9 +394,10 @@ function sortRows(rows: FinderRow[], sort: string) {
     if (sort === "name_desc") return right.name.localeCompare(left.name);
     if (sort === "manufacturer") return left.manufacturer.localeCompare(right.manufacturer) || left.name.localeCompare(right.name);
     if (sort === "newest") return right.id - left.id;
-    if (sort === "stock_desc") {
-      const compared = compareNumbers(right.onHand, left.onHand);
-      return compared === 0 ? left.name.localeCompare(right.name) : compared;
+    if (sort === "stock_desc" || sort === "stock_asc") {
+      const compared = compareNumbers(left.onHand, right.onHand);
+      const directed = sort === "stock_desc" ? -compared : compared;
+      return directed === 0 ? left.name.localeCompare(right.name) : directed;
     }
     return left.name.localeCompare(right.name);
   });

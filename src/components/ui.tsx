@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import {
   Archive,
@@ -171,10 +171,30 @@ export function Hint({ text }: { text: string }) {
   );
 }
 
+export function AccentField({ color }: { color?: string | null }) {
+  return (
+    <Field label="List color">
+      <div className="flex h-9 items-center gap-2">
+        <input type="checkbox" name="accentOn" defaultChecked={Boolean(color)} aria-label="Use a list color" />
+        <input type="color" name="accentColor" defaultValue={color || "#3b82f6"} className="h-8 w-12 cursor-pointer rounded border border-line bg-panel" />
+        <span className="text-xs text-muted">Tints this item in lists</span>
+      </div>
+    </Field>
+  );
+}
+
+export function accentStyle(color?: string | null): CSSProperties | undefined {
+  if (!color) return undefined;
+  return {
+    boxShadow: `inset 4px 0 0 ${color}`,
+    backgroundColor: `color-mix(in srgb, ${color} 16%, rgb(var(--panel)))`,
+  };
+}
+
 export function DataTable({ children, stack = false }: { children: ReactNode; stack?: boolean }) {
   return (
-    <div className={`overflow-hidden rounded-lg border border-line bg-panel ${stack ? "stack-table" : ""}`}>
-      <div className="max-md:overflow-x-auto">
+    <div className={`max-w-full overflow-hidden rounded-lg border border-line bg-panel ${stack ? "stack-table" : ""}`}>
+      <div className="max-w-full overflow-x-auto">
         <table className={`w-full border-collapse text-sm ${stack ? "max-md:min-w-0 min-w-[40rem]" : "min-w-[40rem]"}`}>
           {children}
         </table>

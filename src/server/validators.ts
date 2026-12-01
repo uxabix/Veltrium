@@ -8,7 +8,7 @@ export const attributeSubjectSchema = z.enum(["component", "battery_model"]);
 export const movementKindSchema = z.enum(["receive", "consume", "move", "adjust"]);
 export const testKindSchema = z.enum(["voltage", "internal_resistance", "capacity", "custom"]);
 export const filterOperatorSchema = z.enum(["eq", "gte", "lte", "range", "contains"]);
-export const catalogSortSchema = z.enum(["name_asc", "name_desc", "manufacturer", "newest"]);
+export const catalogSortSchema = z.enum(["name_asc", "name_desc", "manufacturer", "newest", "stock_asc", "stock_desc"]);
 
 const optionalText = z.string().trim().optional().transform((value) => value ?? "");
 const requiredText = z.string().trim().min(1, "This field is required.");
@@ -38,6 +38,8 @@ export const componentInputSchema = z.object({
   supplierUrl: optionalUrl,
   supplierPartNumber: optionalText,
   lifecycle: lifecycleSchema.default("active"),
+  accentOn: z.string().optional(),
+  accentColor: z.string().trim().optional(),
   version: z.coerce.number().int().positive().optional(),
 });
 
@@ -127,6 +129,8 @@ export const batterySchema = z.object({
   packId: z.string().trim().optional().transform((value) => (value ? Number(value) : null)),
   newPackName: optionalText,
   notes: optionalText,
+  accentOn: z.string().optional(),
+  accentColor: z.string().trim().optional(),
   version: z.coerce.number().int().positive().optional(),
 });
 

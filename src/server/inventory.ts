@@ -201,6 +201,9 @@ export type StockFilters = {
   q?: string;
   locationId?: number | null;
   level?: "low" | "out" | "";
+  qtyMin?: string;
+  qtyMax?: string;
+  componentIds?: number[];
 };
 
 export async function listStock(db: AppDatabase, filters?: StockFilters) {
@@ -215,6 +218,7 @@ export async function listStock(db: AppDatabase, filters?: StockFilters) {
       componentName: components.name,
       manufacturerPartNumber: components.manufacturerPartNumber,
       imageUrl: components.imageUrl,
+      accentColor: components.accentColor,
       locationId: storageLocations.id,
       locationName: storageLocations.name,
       parentId: storageLocations.parentId,
@@ -241,6 +245,11 @@ export async function listStock(db: AppDatabase, filters?: StockFilters) {
     if (allowedLocations && !allowedLocations.has(lot.locationId)) return false;
     if (filters?.level === "out" && lot.stockLevel !== "out") return false;
     if (filters?.level === "low" && lot.stockLevel === "ok") return false;
+    if (filters?.componentIds && filters.componentIds.length > 0 && !filters.componentIds.includes(lot.componentId)) return false;
+    const qtyMin = filters?.qtyMin?.trim() ?? "";
+    const qtyMax = filters?.qtyMax?.trim() ?? "";
+    if (qtyMin && compareNumbers(lot.quantity, qtyMin) < 0) return false;
+    if (qtyMax && compareNumbers(lot.quantity, qtyMax) > 0) return false;
     if (query) {
       const hay = `${lot.componentName} ${lot.manufacturerPartNumber} ${lot.locationPath}`.toLowerCase();
       if (!hay.includes(query)) return false;

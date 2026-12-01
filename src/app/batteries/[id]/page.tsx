@@ -7,7 +7,7 @@ import { ChartSwitcher } from "@/components/chart-switch";
 import { Expandable } from "@/components/expandable";
 import { ConfirmButton } from "@/components/overlays";
 import { RecordTestForm } from "@/components/record-test-form";
-import { DataTable, Field, Notice, PageHeader, SelectInput, StatusBadge, TextInput } from "@/components/ui";
+import { AccentField, DataTable, Field, Notice, PageHeader, SelectInput, StatusBadge, TextInput } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { BatteryTrendChart } from "@/components/battery-chart";
 import { formatWhen } from "@/lib/format";
@@ -224,6 +224,7 @@ export default async function BatteryPage({
         </Field>
         <Field label="Or a new pack name"><TextInput name="newPackName" placeholder="BenchPack-3S1P" /></Field>
         <Field label="Notes"><TextInput name="notes" defaultValue={battery.notes} /></Field>
+        <AccentField color={battery.accentColor} />
         <div className="flex items-end"><SubmitButton tone="quiet">Save cell</SubmitButton></div>
         <p className="md:col-span-3 text-xs text-muted">A cell that already has tests cannot be deleted. Retire it instead. The code stays stable so historical tests remain identifiable.</p>
       </form>

@@ -60,6 +60,7 @@ export function FinderCriteria({
   initialBatteryModels,
   initialBatteryCells,
   constraints,
+  scope = "all",
 }: {
   categories: Category[];
   definitions: Definition[];
@@ -73,10 +74,15 @@ export function FinderCriteria({
   initialBatteryModels: boolean;
   initialBatteryCells: boolean;
   constraints: Constraint[];
+  scope?: "all" | "components" | "batteries";
 }) {
   const [selected, setSelected] = useState(initialTypeIds);
   const [batteryModelsOn, setBatteryModelsOn] = useState(initialBatteryModels);
-  const [batteryCellsOn, setBatteryCellsOn] = useState(initialBatteryCells);
+  const [batteryCellsOn, setBatteryCellsOn] = useState(
+    scope === "batteries"
+      ? initialBatteryCells || (!initialBatteryModels && !initialBatteryCells)
+      : initialBatteryCells,
+  );
   const [pickedPackages, setPickedPackages] = useState(initialPackages);
   const [pickedChemistries, setPickedChemistries] = useState(initialChemistries);
   const allowed = useMemo(() => {
@@ -92,7 +98,8 @@ export function FinderCriteria({
     bucket.push(definition);
     groups.set(title, bucket);
   }
-  const batteriesOn = batteryModelsOn || batteryCellsOn;
+  const batteriesOn = scope !== "components" && (batteryModelsOn || batteryCellsOn);
+  const componentsOn = scope !== "batteries";
   if (batteriesOn) groups.set("Batteries", [...BATTERY_FIELDS.filter((field) => field.code !== "chemistry" && field.code !== "form_factor"), ...batteryDefinitions]);
 
   function toggle(id: number) {
@@ -113,6 +120,7 @@ export function FinderCriteria({
 
   return (
     <>
+      {componentsOn ? (
       <details open className="group border-t border-line pt-3">
         <summary className="mb-2 flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <ChevronRight className="h-4 w-4 text-muted transition group-open:rotate-90" />
@@ -128,6 +136,8 @@ export function FinderCriteria({
           ))}
         </div>
       </details>
+      ) : null}
+      {scope !== "components" ? (
       <details open className="group border-t border-line pt-3">
         <summary className="mb-2 flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <ChevronRight className="h-4 w-4 text-muted transition group-open:rotate-90" />
@@ -145,6 +155,8 @@ export function FinderCriteria({
           </label>
         </div>
       </details>
+      ) : null}
+      {componentsOn ? (
       <details open className="group border-t border-line pt-3">
         <summary className="mb-2 flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
           <ChevronRight className="h-4 w-4 text-muted transition group-open:rotate-90" />
@@ -167,6 +179,7 @@ export function FinderCriteria({
           ))}
         </div>
       </details>
+      ) : null}
       {batteriesOn ? (
         <details open className="group border-t border-line pt-3">
           <summary className="mb-2 flex cursor-pointer list-none items-center gap-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
@@ -220,8 +233,10 @@ export function FinderCriteria({
           <ChevronRight className="h-4 w-4 text-muted transition group-open:rotate-90" />
           Rating limits
         </summary>
-        {selected.length === 0 && !batteriesOn ? (
+        {componentsOn && selected.length === 0 && !batteriesOn ? (
           <p className="text-sm text-muted">Tick a component type. Its ratings appear here, each with a minimum and a maximum. Leave a side blank when that end of the range does not matter.</p>
+        ) : scope === "batteries" && !batteriesOn ? (
+          <p className="text-sm text-muted">Tick battery models or cells above. Their ratings appear here.</p>
         ) : (
           [...groups.entries()].map(([title, fields]) => (
             <details key={title} open className="group mb-3 rounded-lg border border-line bg-panel">
