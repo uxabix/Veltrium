@@ -9,19 +9,22 @@ import { Thumb } from "@/components/thumb";
 import { ParametricSearchAside } from "@/components/parametric-search-aside";
 import { ComparePicker } from "@/components/interactions";
 import { ResizableSearchSplit } from "@/components/resizable-search-split";
-import { DataTable, EmptyState, Field, FilterChips, PageHeader, Pager, SelectInput, SortLink, StatusBadge, TabLinks, TextInput, accentStyle, levelClass } from "@/components/ui";
+import { DataTable, Disclosure, EmptyState, Field, FilterChips, PageHeader, Pager, ResizableDataTable, SelectInput, SortLink, StatusBadge, TabLinks, TextInput, accentStyle, levelClass } from "@/components/ui";
 import { buildSortHref, sortAxis, sortToggle } from "@/lib/sort-url";
 import { applyParametricScope, hasParametricParams } from "@/lib/parametric-search";
 import { sortStockRows } from "@/lib/sort-stock";
 import { findComponents } from "@/server/finder";
-import { parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
 import { loadComponentSearchMeta } from "@/server/parametric-catalog";
 import { readPage, slicePage, withFrom } from "@/lib/paging";
+import { paneControlLinks, panePageHref, panePageParam, readPaneCount, readPanePage } from "@/lib/result-panes";
+import { ResultPanesShell } from "@/components/result-panes-shell";
 import { SubmitButton } from "@/components/submit-button";
 import { formatWhen } from "@/lib/format";
 import { searchComponents } from "@/server/catalog";
 import { listLocations, listMovements, listPhysicalItems, listStock, locationPath, onHandByComponent } from "@/server/inventory";
-import { componentPackageThumbs, listPackageProfiles } from "@/server/packages";
+import { listPackageProfiles } from "@/server/package-profiles-read";
+import { componentPackageThumbs } from "@/server/package-thumbs";
 import {
   createLocationAction,
   deleteLocationAction,
@@ -29,6 +32,16 @@ import {
   physicalItemAction,
   updateLocationAction,
 } from "./actions";
+import { TableColumnHeader } from "@/components/table-column-header";
+import { TableColumnsPicker } from "@/components/table-columns-picker";
+import {
+  INVENTORY_STOCK_COLUMNS,
+  hideTableColumnHref,
+  isTableColumnVisible,
+  resolveTableColumnVisibility,
+  tableColumnPickerKey,
+} from "@/lib/table-column-visibility";
+import { readShowPartImages } from "@/lib/part-list-images";
 
 export const dynamic = "force-dynamic";
 
@@ -57,6 +70,12 @@ export default async function InventoryPage({
   const qtyMin = String(read("qtyMin") || "").trim();
   const qtyMax = String(read("qtyMax") || "").trim();
   const stockSort = String(read("sort") || "name_asc");
+  const stockColumnView = resolveTableColumnVisibility(searchParams, INVENTORY_STOCK_COLUMNS);
+  const hideCol = (key: string) => hideTableColumnHref("/inventory", searchParams, INVENTORY_STOCK_COLUMNS, key);
+  const showLocation = isTableColumnVisible(stockColumnView.visible, "location");
+  const showHere = isTableColumnVisible(stockColumnView.visible, "here");
+  const showTotalCol = isTableColumnVisible(stockColumnView.visible, "total");
+  const showMinimum = isTableColumnVisible(stockColumnView.visible, "minimum");
   const [locations, stockRaw, totals, movements, items, components, searchMeta, packageProfiles] = await Promise.all([
     listLocations(db),
     listStock(db, {
@@ -80,7 +99,11 @@ export default async function InventoryPage({
     label: component.manufacturerPartNumber || component.name,
     detail: component.name,
   }));
-  const packageThumbs = await componentPackageThumbs(db, stock.map((lot) => lot.componentId));
+  const showPics = readShowPartImages(searchParams);
+  const packageThumbs =
+    showPics && stock.length > 0
+      ? await componentPackageThumbs(db, stock.map((lot) => lot.componentId))
+      : new Map<number, string>();
   const locationOptions = locations.map((location) => ({ id: location.id, path: locationPath(locations, location.id) }));
   const stockQuery = new URLSearchParams();
   if (q) stockQuery.set("q", q);
@@ -136,10 +159,16 @@ export default async function InventoryPage({
   }
 
   const ledger = kind ? movements.filter((movement) => movement.kind === kind) : movements;
+  const stockPaneCount = tab === "stock" ? readPaneCount(searchParams) : 1;
+  const stockPaneControls = paneControlLinks("/inventory", searchParams, stockPaneCount);
+  const stockPanes =
+    tab === "stock"
+      ? Array.from({ length: stockPaneCount }, (_, index) => slicePage(stock, readPanePage(searchParams, index)))
+      : [];
   const page = readPage(searchParams.page);
   if (page > 1) stockQuery.set("page", String(page));
   const stockReturn = `/inventory${stockQuery.toString() ? `?${stockQuery}` : ""}`;
-  const stockPage = slicePage(stock, page);
+  const stockPage = stockPanes[0] ?? slicePage(stock, page);
   const ledgerPage = slicePage(ledger, page);
   const itemPage = slicePage(items, page);
   function pageHref(target: number) {
@@ -274,7 +303,16 @@ export default async function InventoryPage({
                 </Field>
               </>
             }
-          />
+          >
+            <Disclosure title="Columns" defaultOpen={stockColumnView.explicit}>
+              <TableColumnsPicker
+                remountKey={tableColumnPickerKey(stockColumnView.explicit, stockColumnView.visible)}
+                columns={INVENTORY_STOCK_COLUMNS}
+                visible={stockColumnView.visible}
+                explicit={stockColumnView.explicit}
+              />
+            </Disclosure>
+          </ParametricSearchAside>
             }
           >
           <div className="grid min-w-0 gap-3">
@@ -286,92 +324,153 @@ export default async function InventoryPage({
           />
           {stock.length === 0 ? <EmptyState>No matching stock lots. Receive parts with Record movement.</EmptyState> : (
             <ComparePicker action="/catalog/compare">
-            <DataTable stack>
-              <thead className="bg-paper text-left text-xs text-muted">
-                <tr>
-                  <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(stockSort, "name_asc", "name_desc"))}
-                      active={nameSort.active}
-                      direction={nameSort.direction}
-                    >
-                      Part
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(stockSort, "location_asc", "location_desc"))}
-                      active={locationSort.active}
-                      direction={locationSort.direction}
-                    >
-                      Location
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(stockSort, "qty_asc", "qty_desc", true))}
-                      active={qtySort.active}
-                      direction={qtySort.direction}
-                    >
-                      Here
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(stockSort, "total_asc", "total_desc", true))}
-                      active={totalSort.active}
-                      direction={totalSort.direction}
-                    >
-                      Total
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">Minimum</th>
-                </tr>
-              </thead>
-              <tbody>
-                {stockPage.rows.map((lot) => (
-                  <tr key={lot.id} className="border-t border-line" style={accentStyle(lot.accentColor)}>
-                    <td className="px-3 py-2">
-                      <input
-                        type="checkbox"
-                        name="ids"
-                        value={lot.componentId}
-                        data-label={lot.componentName}
-                        aria-label={`Compare ${lot.componentName}`}
-                      />
-                    </td>
-                    <td className="px-3 py-2" data-label="Part">
-                      <div className="flex items-center gap-3">
-                        <Thumb src={lot.imageUrl || packageThumbs.get(lot.componentId)} alt="" />
-                        <div>
-                          <Link href={withFrom(`/catalog/${lot.componentId}`, pageHref(stockPage.page))} className="font-mono text-xs text-accent">{lot.manufacturerPartNumber || "—"}</Link>
-                          <div>{lot.componentName}</div>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-3 py-2" data-label="Location">{lot.locationPath}</td>
-                    <td className={`px-3 py-2 font-mono tabular-nums ${levelClass(lot.stockLevel)}`} data-label="Here">
-                      {lot.quantity} {lot.unit}
-                      <div className="mt-1"><StatusBadge value={lot.stockLevel} /></div>
-                    </td>
-                    <td className="px-3 py-2 font-mono text-xs tabular-nums text-muted" data-label="Total">{totals.get(lot.componentId) ?? lot.quantity} {lot.unit}</td>
-                    <td className="px-3 py-2" data-label="Minimum">
-                      <form action={minimumAction} className="flex items-center gap-2">
-                        <input type="hidden" name="lotId" value={lot.id} />
-                        <input type="hidden" name="version" value={lot.version} />
-                        <input type="hidden" name="returnTo" value={stockReturn} />
-                        <TextInput name="minimumQuantity" defaultValue={lot.minimumQuantity} suffix={lot.unit} className="max-w-[8rem]" />
-                        <SubmitButton tone="quiet">Save</SubmitButton>
-                      </form>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </DataTable>
+            <ResultPanesShell
+              path="/inventory"
+              tableId="inventory-stock"
+              paneCount={stockPaneCount}
+              addHref={stockPaneControls.addHref}
+              collapseHref={stockPaneControls.collapseHref}
+              closeHrefs={stockPaneControls.closeHrefs}
+            >
+              {stockPanes.map((pane, paneIndex) => (
+                <div key={paneIndex} className="grid min-w-0 gap-2">
+                  <ResizableDataTable tableId="inventory-stock" stack>
+                    <thead className="bg-paper text-left text-xs text-muted">
+                      <tr>
+                        <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                        <th className="px-3 py-2">
+                          <SortLink
+                            href={sortHref(sortToggle(stockSort, "name_asc", "name_desc"))}
+                            active={nameSort.active}
+                            direction={nameSort.direction}
+                          >
+                            Part
+                          </SortLink>
+                        </th>
+                        {showLocation ? (
+                          <th className="px-3 py-2" data-col-min="112">
+                            <TableColumnHeader label="Location" hideHref={hideCol("location")}>
+                              <SortLink
+                                href={sortHref(sortToggle(stockSort, "location_asc", "location_desc"))}
+                                active={locationSort.active}
+                                direction={locationSort.direction}
+                              >
+                                Location
+                              </SortLink>
+                            </TableColumnHeader>
+                          </th>
+                        ) : null}
+                        {showHere ? (
+                          <th className="px-3 py-2" data-col-min="96">
+                            <TableColumnHeader label="Here" hideHref={hideCol("here")}>
+                              <SortLink
+                                href={sortHref(sortToggle(stockSort, "qty_asc", "qty_desc", true))}
+                                active={qtySort.active}
+                                direction={qtySort.direction}
+                              >
+                                Here
+                              </SortLink>
+                            </TableColumnHeader>
+                          </th>
+                        ) : null}
+                        {showTotalCol ? (
+                          <th className="px-3 py-2" data-col-min="72">
+                            <TableColumnHeader label="Total" hideHref={hideCol("total")}>
+                              <SortLink
+                                href={sortHref(sortToggle(stockSort, "total_asc", "total_desc", true))}
+                                active={totalSort.active}
+                                direction={totalSort.direction}
+                              >
+                                Total
+                              </SortLink>
+                            </TableColumnHeader>
+                          </th>
+                        ) : null}
+                        {showMinimum ? (
+                          <th className="px-3 py-2" data-col-min="168">
+                            <TableColumnHeader label="Minimum" hideHref={hideCol("minimum")}>Minimum</TableColumnHeader>
+                          </th>
+                        ) : null}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pane.rows.map((lot) => (
+                        <tr key={lot.id} className="border-t border-line" style={accentStyle(lot.accentColor)}>
+                          <td className="px-3 py-2" data-stack-skip-label>
+                            <input
+                              type="checkbox"
+                              name="ids"
+                              value={lot.componentId}
+                              data-label={lot.componentName}
+                              aria-label={`Compare ${lot.componentName}`}
+                            />
+                          </td>
+                          <td className="px-3 py-2" data-label="Part" data-entity-part-cell>
+                            <div className="flex items-center gap-3">
+                              {showPics ? (
+                                <Thumb src={lot.imageUrl || packageThumbs.get(lot.componentId)} alt="" className="h-10 w-10" />
+                              ) : null}
+                              <div className="min-w-0">
+                                <Link
+                                  href={withFrom(`/catalog/${lot.componentId}`, panePageHref("/inventory", searchParams, paneIndex, pane.page))}
+                                  className="font-mono text-xs text-accent"
+                                >
+                                  {lot.manufacturerPartNumber || "—"}
+                                </Link>
+                                <div>{lot.componentName}</div>
+                              </div>
+                            </div>
+                          </td>
+                          {showLocation ? (
+                            <td className="px-3 py-2" data-label="Location">
+                              <span className="min-w-0">{lot.locationPath}</span>
+                            </td>
+                          ) : null}
+                          {showHere ? (
+                            <td className={`px-3 py-2 font-mono tabular-nums ${levelClass(lot.stockLevel)}`} data-label="Here">
+                              <div className="min-w-0 text-right max-md:text-left">
+                                <div>
+                                  {lot.quantity} {lot.unit}
+                                </div>
+                                <div className="mt-1">
+                                  <StatusBadge value={lot.stockLevel} />
+                                </div>
+                              </div>
+                            </td>
+                          ) : null}
+                          {showTotalCol ? (
+                            <td className="px-3 py-2 font-mono text-xs tabular-nums text-muted" data-label="Total">
+                              <span className="min-w-0">
+                                {totals.get(lot.componentId) ?? lot.quantity} {lot.unit}
+                              </span>
+                            </td>
+                          ) : null}
+                          {showMinimum ? (
+                            <td className="px-3 py-2" data-label="Minimum">
+                              <form action={minimumAction} className="flex items-center gap-2">
+                                <input type="hidden" name="lotId" value={lot.id} />
+                                <input type="hidden" name="version" value={lot.version} />
+                                <input type="hidden" name="returnTo" value={stockReturn} />
+                                <TextInput name="minimumQuantity" defaultValue={lot.minimumQuantity} suffix={lot.unit} className="max-w-[8rem]" />
+                                <SubmitButton tone="quiet">Save</SubmitButton>
+                              </form>
+                            </td>
+                          ) : null}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </ResizableDataTable>
+                  <Pager
+                    page={pane.page}
+                    totalPages={pane.totalPages}
+                    param={panePageParam(paneIndex)}
+                    href={(target) => panePageHref("/inventory", searchParams, paneIndex, target)}
+                  />
+                </div>
+              ))}
+            </ResultPanesShell>
             </ComparePicker>
           )}
-          <Pager page={stockPage.page} totalPages={stockPage.totalPages} href={pageHref} />
           </div>
           </ResizableSearchSplit>
         </section>

@@ -1,6 +1,8 @@
 import { Filter } from "lucide-react";
 import type { ReactNode } from "react";
 import { FinderCriteria } from "@/components/finder-criteria";
+import { PartImagesSearchField } from "@/components/part-images-search-field";
+import { readShowPartImages } from "@/lib/part-list-images";
 import { QuantityRangeFields } from "@/components/quantity-range";
 import { SearchPanelActions } from "@/components/search-panel-actions";
 import { Field, SelectInput, TextInput } from "@/components/ui";
@@ -68,7 +70,7 @@ export function ParametricSearchAside({
   const qtyMaxLabel = quantityMaxLabel ?? (scope === "batteries" ? "Cells in lab to" : scope === "components" ? "On hand to" : "Quantity to");
 
   return (
-    <form action={action} method="get" className="grid gap-4 rounded-lg border border-line bg-panel p-4">
+    <form action={action} method="get" className="grid min-w-0 gap-4 rounded-lg border border-line bg-panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-2 text-sm font-medium">
           <Filter className="h-4 w-4" /> Search
@@ -100,6 +102,7 @@ export function ParametricSearchAside({
           Include archived
         </label>
       ) : null}
+      {scope === "components" ? <PartImagesSearchField defaultOn={readShowPartImages(searchParams)} /> : null}
       {[...Object.entries(searchParams)]
         .filter(([key]) => ["view", "status", "chemistry", "pack", "tab", "location", "level", "page", "pageSize"].includes(key))
         .map(([key, value]) => {

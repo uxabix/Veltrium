@@ -12,23 +12,13 @@ import {
 } from "@/db/schema";
 import { withFrom } from "@/lib/paging";
 import { markLabWrite } from "@/server/lab-write";
+import type { PackageKind } from "@/server/package-profiles-read";
 import { AppError } from "./errors";
 
-export type PackageKind = "component" | "battery";
-
-export async function listPackageProfiles(db: AppDatabase, kind?: PackageKind) {
-  const profiles = await db
-    .select()
-    .from(packageProfiles)
-    .where(kind ? eq(packageProfiles.kind, kind) : undefined)
-    .orderBy(asc(packageProfiles.name));
-  if (profiles.length === 0) return [];
-  const images = await db.select().from(packageImages).orderBy(asc(packageImages.id));
-  return profiles.map((profile) => ({
-    ...profile,
-    images: images.filter((image) => image.packageProfileId === profile.id),
-  }));
-}
+export type { PackageKind } from "@/server/package-profiles-read";
+export { listPackageProfiles } from "@/server/package-profiles-read";
+export { componentPackageThumbs } from "@/server/package-thumbs";
+export { lookupPackageThumb, packageThumbByName } from "@/server/package-thumb-utils";
 
 export async function ensurePackageProfile(db: AppDatabase, name: string, kind: PackageKind) {
   const trimmed = name.trim();
@@ -173,21 +163,6 @@ export async function getPackageProfile(db: AppDatabase, id: number) {
   return { ...profile, images };
 }
 
-export function packageThumbByName(profiles: { name: string; images: { url: string }[] }[]) {
-  const thumbs = new Map<string, string>();
-  for (const profile of profiles) {
-    const url = profile.images[0]?.url;
-    if (url) thumbs.set(profile.name.trim().toLowerCase(), url);
-  }
-  return thumbs;
-}
-
-export function lookupPackageThumb(thumbs: Map<string, string>, name: string | null | undefined) {
-  const key = name?.trim().toLowerCase();
-  if (!key) return null;
-  return thumbs.get(key) ?? null;
-}
-
 export type PackageProfileCard = {
   id: number;
   name: string;
@@ -224,30 +199,6 @@ export function packageRefData(profile: PackageProfileCard, kind: PackageKind, f
     imageCaption: image?.caption ?? "",
     kind,
   };
-}
-
-/** First package-library image for each component whose package attribute matches a named footprint. */
-export async function componentPackageThumbs(db: AppDatabase, componentIds: number[]) {
-  const thumbs = new Map<number, string>();
-  const ids = [...new Set(componentIds.filter((id) => Number.isInteger(id)))];
-  if (ids.length === 0) return thumbs;
-  const [profiles, assigned] = await Promise.all([
-    listPackageProfiles(db, "component"),
-    db
-      .select({
-        componentId: componentAttributeValues.componentId,
-        valueText: componentAttributeValues.valueText,
-      })
-      .from(componentAttributeValues)
-      .innerJoin(attributeDefinitions, eq(attributeDefinitions.id, componentAttributeValues.attributeDefinitionId))
-      .where(and(inArray(componentAttributeValues.componentId, ids), eq(attributeDefinitions.code, "package"))),
-  ]);
-  const byName = packageThumbByName(profiles);
-  for (const row of assigned) {
-    const url = lookupPackageThumb(byName, row.valueText);
-    if (url) thumbs.set(row.componentId, url);
-  }
-  return thumbs;
 }
 
 export async function listPackageUsage(db: AppDatabase, name: string, kind: PackageKind) {

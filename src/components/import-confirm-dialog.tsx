@@ -12,21 +12,26 @@ export function ImportConfirmDialog({
   savingCopy,
   payloadEmpty,
   statusError,
+  statusSuccess,
   onCancel,
   applyRef,
   onDownloadThenReplace,
+  onDismissResult,
 }: {
   snapshot: boolean;
   backupError: string;
   savingCopy: boolean;
   payloadEmpty: boolean;
   statusError: string | null;
+  statusSuccess?: string | null;
   onCancel: () => void;
   applyRef: RefObject<HTMLButtonElement | null>;
   onDownloadThenReplace: () => void;
+  onDismissResult?: () => void;
 }) {
   const { pending } = useFormStatus();
   const busy = pending || savingCopy;
+  const finished = Boolean(statusSuccess || statusError);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
@@ -56,10 +61,21 @@ export function ImportConfirmDialog({
             {snapshot ? "Replacing the lab… Large snapshots can take up to a minute." : "Applying import…"}
           </p>
         ) : null}
-        {statusError ? <p className="text-sm text-danger">{statusError}</p> : null}
+        {statusSuccess ? (
+          <p className="rounded-md border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">{statusSuccess}</p>
+        ) : null}
+        {statusError ? (
+          <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{statusError}</p>
+        ) : null}
         <input type="hidden" name="confirm" value="yes" />
         {backupError ? <p className="text-sm text-danger">{backupError}</p> : null}
         <div className="flex flex-nowrap items-center justify-end gap-2">
+          {finished && onDismissResult ? (
+            <button type="button" className={`${buttonClass.primary} whitespace-nowrap`} onClick={onDismissResult}>
+              Done
+            </button>
+          ) : (
+            <>
           <button type="button" className={`${buttonClass.quiet} whitespace-nowrap`} disabled={busy} onClick={onCancel}>
             Cancel
           </button>
@@ -85,6 +101,8 @@ export function ImportConfirmDialog({
             <SubmitButton name="intent" value="apply" disabled={payloadEmpty}>
               Apply import
             </SubmitButton>
+          )}
+            </>
           )}
         </div>
       </div>

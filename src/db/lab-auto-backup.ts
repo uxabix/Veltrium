@@ -1,5 +1,4 @@
 import type { AppDatabase } from "@/db/client";
-import { writeAutoBackup } from "@/db/lab-backup";
 
 const DEBOUNCE_MS = 45_000;
 const PERIODIC_MS = 3 * 60_000;
@@ -39,6 +38,7 @@ async function flushBackup(db: AppDatabase): Promise<void> {
   s.flushing = true;
   s.dirty = false;
   try {
+    const { writeAutoBackup } = await import("@/db/lab-backup");
     const path = await writeAutoBackup(db, "auto-latest", { minComponents: 1 });
     if (path) s.lastWriteAt = Date.now();
   } catch {
@@ -67,6 +67,7 @@ export function notifyLabDataChanged(db: AppDatabase) {
 /** Immediate backup (imports, explicit recovery). */
 export async function backupLabNow(db: AppDatabase, label = "auto-latest"): Promise<string | null> {
   const s = state();
+  const { writeAutoBackup } = await import("@/db/lab-backup");
   const path = await writeAutoBackup(db, label, { minComponents: 1 });
   if (path) {
     s.lastWriteAt = Date.now();

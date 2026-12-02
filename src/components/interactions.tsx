@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Columns2, X } from "lucide-react";
+import { Columns2, GripVertical, X } from "lucide-react";
 import { buttonClass } from "@/components/styles";
+import {
+  loadComparePicks,
+  mixedCompareKinds,
+  saveComparePicks,
+  type ComparePick,
+} from "@/lib/compare-selection";
+import { EntityHoverLayer } from "@/components/entity-hover-layer";
 
-type PickedRow = { id: string; label: string; kind?: string };
+type PickedRow = ComparePick;
 
 function syncCompareRoot(root: HTMLElement) {
   const boxes = [...root.querySelectorAll<HTMLInputElement>('input[name="ids"]')];
@@ -20,8 +27,12 @@ function syncCompareRoot(root: HTMLElement) {
     if (!box) return;
     row.toggleAttribute("data-selected", box.checked);
   });
-  const all = root.querySelector<HTMLInputElement>('input[data-select-all="true"]');
-  if (all) all.checked = boxes.length > 0 && selected.length === boxes.length;
+  root.querySelectorAll<HTMLInputElement>('input[data-select-all="true"]').forEach((all) => {
+    const pane = all.closest("[data-result-pane]");
+    const scope = pane ?? root;
+    const pageBoxes = [...scope.querySelectorAll<HTMLInputElement>('input[name="ids"]')];
+    all.checked = pageBoxes.length > 0 && pageBoxes.every((box) => box.checked);
+  });
 
   return { selected, kinds, mixed };
 }
@@ -31,12 +42,39 @@ function removeOne(root: HTMLElement, id: string) {
   if (box) box.checked = false;
 }
 
-function navigateCompare(root: HTMLElement, action: string, routes?: Record<string, string>) {
-  const boxes = [...root.querySelectorAll<HTMLInputElement>('input[name="ids"]')].filter((box) => box.checked);
-  if (boxes.length < 2) return;
-  const ids = [...new Set(boxes.map((box) => box.value))].join(",");
+function pickFromInput(box: HTMLInputElement): PickedRow {
+  return {
+    id: box.value,
+    label: box.dataset.label || box.getAttribute("aria-label") || box.value,
+    kind: box.dataset.compareKind,
+  };
+}
+
+function gatherPicks(root: HTMLElement, remembered: PickedRow[]): PickedRow[] {
+  const onPageIds = new Set<string>();
+  const onPageChecked: PickedRow[] = [];
+  root.querySelectorAll<HTMLInputElement>('input[name="ids"]').forEach((box) => {
+    onPageIds.add(box.value);
+    if (box.checked) onPageChecked.push(pickFromInput(box));
+  });
+  const offPage = remembered.filter((pick) => !onPageIds.has(pick.id));
+  const byId = new Map<string, PickedRow>();
+  for (const pick of [...offPage, ...onPageChecked]) byId.set(pick.id, pick);
+  return [...byId.values()];
+}
+
+function applyPicksToDom(root: HTMLElement, picks: PickedRow[]) {
+  const selected = new Set(picks.map((pick) => pick.id));
+  root.querySelectorAll<HTMLInputElement>('input[name="ids"]').forEach((box) => {
+    box.checked = selected.has(box.value);
+  });
+}
+
+function navigateCompare(picks: PickedRow[], action: string, routes?: Record<string, string>) {
+  if (picks.length < 2) return;
+  const ids = [...new Set(picks.map((pick) => pick.id))].join(",");
   if (routes) {
-    const kinds = new Set(boxes.map((box) => box.dataset.compareKind).filter(Boolean));
+    const kinds = new Set(picks.map((pick) => pick.kind).filter(Boolean));
     if (kinds.size !== 1) return;
     const kind = kinds.values().next().value as string;
     const target = routes[kind] ?? action;
@@ -46,33 +84,181 @@ function navigateCompare(root: HTMLElement, action: string, routes?: Record<stri
   window.location.assign(`${action}?ids=${ids}`);
 }
 
+const COMPARE_DOCK_KEY = "veltrium-compare-dock";
+
+type DockPoint = { x: number; y: number };
+
+function loadDockPoint(): DockPoint | null {
+  try {
+    const raw = localStorage.getItem(COMPARE_DOCK_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as DockPoint;
+    if (typeof parsed.x === "number" && typeof parsed.y === "number") return parsed;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function defaultDockPoint(bar: HTMLElement): DockPoint {
+  const rect = bar.getBoundingClientRect();
+  const margin = 16;
+  const x = Math.max(margin, (window.innerWidth - rect.width) / 2);
+  const y = Math.max(margin, window.innerHeight - rect.height - margin);
+  return { x, y };
+}
+
+function clampDockPoint(point: DockPoint, bar: HTMLElement): DockPoint {
+  const rect = bar.getBoundingClientRect();
+  const margin = 8;
+  const maxX = Math.max(margin, window.innerWidth - rect.width - margin);
+  const maxY = Math.max(margin, window.innerHeight - rect.height - margin);
+  return {
+    x: Math.min(maxX, Math.max(margin, point.x)),
+    y: Math.min(maxY, Math.max(margin, point.y)),
+  };
+}
+
+function CompareSelectionBar({ children }: { children: ReactNode }) {
+  const barRef = useRef<HTMLDivElement>(null);
+  const [point, setPoint] = useState<DockPoint | null>(null);
+  const pointRef = useRef(point);
+  pointRef.current = point;
+
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const stored = loadDockPoint();
+    const next = stored ? clampDockPoint(stored, bar) : defaultDockPoint(bar);
+    setPoint(next);
+    function onResize() {
+      const el = barRef.current;
+      if (!el || pointRef.current == null) return;
+      setPoint(clampDockPoint(pointRef.current, el));
+    }
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
+  function startDrag(event: React.PointerEvent) {
+    event.preventDefault();
+    const bar = barRef.current;
+    if (!bar) return;
+    const origin = pointRef.current ?? defaultDockPoint(bar);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const base = { ...origin };
+
+    function move(e: PointerEvent) {
+      const el = barRef.current;
+      if (!el) return;
+      const next = clampDockPoint(
+        { x: base.x + (e.clientX - startX), y: base.y + (e.clientY - startY) },
+        el,
+      );
+      setPoint(next);
+    }
+    function up() {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      const el = barRef.current;
+      if (el && pointRef.current) {
+        try {
+          localStorage.setItem(COMPARE_DOCK_KEY, JSON.stringify(pointRef.current));
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+    window.addEventListener("pointercancel", up);
+  }
+
+  const positioned = point != null;
+
+  return (
+    <div
+      ref={barRef}
+      className={`fixed z-40 flex w-[min(42rem,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] items-start gap-2 rounded-xl border border-line bg-panel py-2 pl-1 pr-3 shadow-lg ${
+        positioned ? "" : "inset-x-0 bottom-4 mx-auto"
+      }`}
+      style={positioned ? { left: point.x, top: point.y } : undefined}
+    >
+      <button
+        type="button"
+        className="mt-0.5 shrink-0 cursor-grab touch-none rounded p-1 text-muted hover:bg-paper hover:text-ink active:cursor-grabbing"
+        aria-label="Drag selection bar"
+        onPointerDown={startDrag}
+      >
+        <GripVertical className="h-4 w-4" />
+      </button>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">{children}</div>
+    </div>
+  );
+}
+
 export function ComparePicker({
   action,
   children,
   routes,
+  scope,
 }: {
   action: string;
   children: ReactNode;
+  /** Persists selection across navigation (default: compare action path). */
+  scope?: string;
   /** When set, routes compare by `data-compare-kind` on each checkbox (e.g. part → catalog, cell → batteries). */
   routes?: Record<string, string>;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const compareScope = scope ?? action;
   const [picked, setPicked] = useState<PickedRow[]>([]);
   const [mixedKinds, setMixedKinds] = useState(false);
+  const pickedRef = useRef(picked);
+  pickedRef.current = picked;
+  const hydratingRef = useRef(false);
+
+  function commit(next: PickedRow[]) {
+    saveComparePicks(compareScope, next);
+    setPicked(next);
+    setMixedKinds(mixedCompareKinds(next, Boolean(routes)));
+    const root = rootRef.current;
+    if (root) syncCompareRoot(root);
+  }
 
   function refresh() {
     const root = rootRef.current;
     if (!root) return;
-    const { selected, mixed } = syncCompareRoot(root);
-    setMixedKinds(mixed);
-    setPicked(
-      selected.map((box) => ({
-        id: box.value,
-        label: box.dataset.label || box.getAttribute("aria-label") || box.value,
-        kind: box.dataset.compareKind,
-      })),
-    );
+    commit(gatherPicks(root, pickedRef.current));
   }
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+
+    function reapply() {
+      const remembered = pickedRef.current.length > 0 ? pickedRef.current : loadComparePicks(compareScope);
+      hydratingRef.current = true;
+      applyPicksToDom(root, remembered);
+      hydratingRef.current = false;
+      commit(gatherPicks(root, remembered));
+    }
+
+    reapply();
+    let frame = 0;
+    const observer = new MutationObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => reapply());
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scope + subtree hydration
+  }, [compareScope]);
 
   return (
     <div
@@ -80,11 +266,14 @@ export function ComparePicker({
       data-compare-root
       data-compare-routes={routes ? "true" : undefined}
       onChange={(event) => {
+        if (hydratingRef.current) return;
         const root = rootRef.current;
         if (!root) return;
         const target = event.target as HTMLInputElement;
         if (target.dataset.selectAll === "true") {
-          root.querySelectorAll<HTMLInputElement>('input[name="ids"]').forEach((box) => {
+          const pane = target.closest("[data-result-pane]");
+          const scope = pane ?? root;
+          scope.querySelectorAll<HTMLInputElement>('input[name="ids"]').forEach((box) => {
             box.checked = target.checked;
           });
         }
@@ -92,8 +281,9 @@ export function ComparePicker({
       }}
     >
       {children}
+      <EntityHoverLayer rootRef={rootRef} />
       {picked.length > 0 ? (
-        <div className="fixed inset-x-0 bottom-4 z-40 mx-auto flex w-[min(42rem,calc(100%-2rem))] flex-wrap items-center gap-3 rounded-xl border border-line bg-panel px-3 py-2 shadow-lg">
+        <CompareSelectionBar>
           {mixedKinds ? <p className="w-full text-xs text-amber">Select only one type (parts, cells, or models) to compare.</p> : null}
           <div className="flex min-w-0 flex-1 flex-wrap gap-1">
             {picked.map((row) => (
@@ -108,9 +298,8 @@ export function ComparePicker({
                   aria-label={`Remove ${row.label}`}
                   onClick={() => {
                     const root = rootRef.current;
-                    if (!root) return;
-                    removeOne(root, row.id);
-                    refresh();
+                    if (root) removeOne(root, row.id);
+                    commit(pickedRef.current.filter((pick) => pick.id !== row.id));
                   }}
                 >
                   <X className="h-3 w-3" />
@@ -123,11 +312,12 @@ export function ComparePicker({
             className="text-xs text-muted"
             onClick={() => {
               const root = rootRef.current;
-              if (!root) return;
-              root.querySelectorAll<HTMLInputElement>('input[name="ids"], input[data-select-all="true"]').forEach((box) => {
-                box.checked = false;
-              });
-              refresh();
+              if (root) {
+                root.querySelectorAll<HTMLInputElement>('input[name="ids"], input[data-select-all="true"]').forEach((box) => {
+                  box.checked = false;
+                });
+              }
+              commit([]);
             }}
           >
             Clear
@@ -137,14 +327,13 @@ export function ComparePicker({
             className={buttonClass.quiet}
             disabled={picked.length < 2 || mixedKinds}
             onClick={() => {
-              const root = rootRef.current;
-              if (root) navigateCompare(root, action, routes);
+              navigateCompare(pickedRef.current, action, routes);
             }}
           >
             <Columns2 className="h-4 w-4" />
             Compare selected
           </button>
-        </div>
+        </CompareSelectionBar>
       ) : null}
     </div>
   );

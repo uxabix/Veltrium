@@ -30,13 +30,19 @@ export function ImportForm() {
   const formRef = useRef<HTMLFormElement>(null);
   const awaitingApply = useRef(false);
 
+  const [lastApply, setLastApply] = useState<ImportState | null>(null);
+
   useEffect(() => {
     if (!awaitingApply.current) return;
     if (!isApplyResult(state)) return;
     awaitingApply.current = false;
+    setLastApply(state);
+  }, [state]);
+
+  function dismissImportResult() {
     setConfirming(false);
-    if (state.ok) router.refresh();
-  }, [state, router]);
+    if (lastApply?.ok) router.refresh();
+  }
 
   useEffect(() => {
     if (!confirming) return;
@@ -81,8 +87,10 @@ export function ImportForm() {
   }
 
   const snapshot = kind === "snapshot";
-  const applied = isApplyResult(state);
-  const statusInDialog = confirming && !state.ok ? state.error : null;
+  const feedback = lastApply ?? (isApplyResult(state) ? state : null);
+  const applied = feedback !== null;
+  const statusInDialog = confirming && feedback && !feedback.ok ? feedback.error : null;
+  const successInDialog = confirming && feedback?.ok ? feedback.message : null;
 
   return (
     <form
@@ -96,11 +104,11 @@ export function ImportForm() {
       }}
     >
       <h2 className="text-sm font-semibold">Import</h2>
-      {applied && state.ok ? (
-        <p className="rounded-md border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">{state.message}</p>
+      {applied && feedback?.ok ? (
+        <p className="rounded-md border border-ok/40 bg-ok/10 px-3 py-2 text-sm text-ok">{feedback.message}</p>
       ) : null}
-      {applied && !state.ok ? (
-        <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{state.error}</p>
+      {applied && feedback && !feedback.ok ? (
+        <p className="rounded-md border border-danger/40 bg-danger/10 px-3 py-2 text-sm text-danger">{feedback.error}</p>
       ) : null}
       <Field label="Type">
         <SelectInput name="kind" value={kind} onChange={(event) => setKind(event.target.value)}>
@@ -133,7 +141,10 @@ export function ImportForm() {
           type="button"
           className={buttonClass.primary}
           disabled={!payload.trim()}
-          onClick={() => setConfirming(true)}
+          onClick={() => {
+            if (!confirming) setLastApply(null);
+            setConfirming(true);
+          }}
         >
           {snapshot ? "Replace lab" : "Apply import"}
         </button>
@@ -146,14 +157,18 @@ export function ImportForm() {
           payloadEmpty={!payload.trim()}
           statusError={statusInDialog}
           onCancel={() => {
-            if (!awaitingApply.current) setConfirming(false);
+            if (awaitingApply.current) return;
+            if (lastApply) dismissImportResult();
+            else setConfirming(false);
           }}
           applyRef={applyRef}
           onDownloadThenReplace={() => void downloadThenReplace()}
+          statusSuccess={successInDialog}
+          onDismissResult={lastApply ? dismissImportResult : undefined}
         />
       ) : null}
-      {state.ok && state.message && !applied ? <p className="text-sm text-ok">{state.message}</p> : null}
-      {!state.ok && !applied ? <p className="text-sm text-danger">{state.error}</p> : null}
+      {state.ok && state.message && !applied && !confirming ? <p className="text-sm text-ok">{state.message}</p> : null}
+      {!state.ok && !applied && !confirming ? <p className="text-sm text-danger">{state.error}</p> : null}
       <p className="text-xs text-muted">
         Review runs the import inside a transaction that is rolled back. A JSON snapshot replaces the lab. Component CSV headers: category, manufacturer, manufacturer_part_number, name, description, datasheet_url, lifecycle. Stock CSV headers: manufacturer_part_number, location, quantity.
       </p>

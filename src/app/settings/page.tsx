@@ -2,6 +2,8 @@ import Link from "next/link";
 import { Disclosure, Notice, PageHeader } from "@/components/ui";
 import { SubmitButton } from "@/components/submit-button";
 import { ImportForm } from "@/components/import-form";
+import { BackupSlots } from "@/components/backup-slots";
+import { listBackupSlots } from "@/db/lab-backup";
 import { logoutAction } from "@/app/login/actions";
 import { labPassword } from "@/server/access";
 
@@ -23,6 +25,7 @@ export default function SettingsPage({
 }) {
   const notice = typeof searchParams.notice === "string" ? searchParams.notice : undefined;
   const error = typeof searchParams.error === "string" ? searchParams.error : undefined;
+  const slots = listBackupSlots();
   return (
     <div className="grid gap-5">
       <PageHeader
@@ -47,6 +50,7 @@ export default function SettingsPage({
           ))}
         </ul>
       </section>
+      <BackupSlots slots={slots} />
       <ImportForm />
       {labPassword() ? (
         <form action={logoutAction}>
@@ -60,15 +64,10 @@ export default function SettingsPage({
           <li>Cells with tests, and component models referenced by stock or a BOM, cannot be deleted. Archive them instead.</li>
           <li>
             Applying a JSON snapshot replaces the lab. Records that are not in the file are deleted. CSV imports still add or update rows.
-            Before apply, the app saves <code className="text-xs">.data/backups/pre-import.json</code> when possible, then re-applies curated
-            bilingual text, package names from the reference CSV, and battery fixes after a snapshot import (snapshots alone are often older than the repo).
-            Auto-backups: about every 3 minutes while the app runs; ~45 seconds after catalog, stock, battery, project, or package
-            changes; immediately before and after a snapshot import; up to 15 dated copies in{" "}
-            <code className="text-xs">.data/backups/</code> plus <code className="text-xs">auto-latest.json</code>.
-          </li>
-          <li>
-            On startup, if the database looks empty but migrations already ran, the app tries{" "}
-            <code className="text-xs">.data/backups/auto-latest.json</code> instead of injecting demo parts.
+            Before apply, the app writes the current lab into the next rotating slot in <code className="text-xs">lab-backups/</code>, then
+            re-applies curated text and package sync after a snapshot import.
+            Automatic backups overwrite <code className="text-xs">slot-1.json</code> … <code className="text-xs">slot-3.json</code> on a
+            timer and after edits. Restore is manual in the section above — nothing reloads on startup by itself.
           </li>
         </ul>
       </Disclosure>

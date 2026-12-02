@@ -2,22 +2,32 @@ import Link from "next/link";
 import { Download, Filter } from "lucide-react";
 import { getDb } from "@/db/client";
 import { SavedSearches } from "@/components/saved-searches";
-import { Disclosure, DataTable, EmptyState, Field, PageHeader, Pager, SelectInput, SortLink, TextInput } from "@/components/ui";
+import { Disclosure, EmptyState, Field, PageHeader, Pager, ResizableDataTable, SelectInput, SortLink, TextInput } from "@/components/ui";
 import { buttonClass } from "@/components/styles";
-import { withFrom } from "@/lib/paging";
+import { slicePage, withFrom } from "@/lib/paging";
+import { paneControlLinks, panePageHref, panePageParam, readPaneCount, readPanePage } from "@/lib/result-panes";
+import { ResultPanesShell } from "@/components/result-panes-shell";
 import { specTone } from "@/lib/spec-color";
 import { categoryPath } from "@/server/catalog";
 import { findComponents } from "@/server/finder";
-import { parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
 import { listChemistries } from "@/server/chemistries";
 import { listPackageProfiles } from "@/server/packages";
 import { FinderCriteria } from "@/components/finder-criteria";
+import { SearchAsideGrid } from "@/components/search-aside-grid";
 import { ResizableSearchSplit } from "@/components/resizable-search-split";
 import { SearchPanelActions } from "@/components/search-panel-actions";
 import { buildSortHref } from "@/lib/sort-url";
 import { ComparePicker } from "@/components/interactions";
+import { FinderColumnsPicker } from "@/components/finder-columns-picker";
+import { TableColumnHeader } from "@/components/table-column-header";
+import { finderColumnPickerKey, finderHideColumnHref, resolveFinderTableColumns } from "@/lib/finder-columns";
 import { QuantityRangeFields } from "@/components/quantity-range";
 import { SortField } from "@/components/sort-field";
+import { Thumb } from "@/components/thumb";
+import { PartImagesSearchField } from "@/components/part-images-search-field";
+import { readShowPartImages } from "@/lib/part-list-images";
+import { componentPackageThumbs } from "@/server/package-thumbs";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +57,9 @@ export default async function FinderPage({
     listPackageProfiles(db, "battery"),
     listChemistries(db),
   ]);
+  const showPics = readShowPartImages(searchParams);
+  const partIds = [...new Set(result.rows.filter((row) => row.kind === "part").map((row) => row.id))];
+  const packageThumbs = showPics && partIds.length > 0 ? await componentPackageThumbs(db, partIds) : new Map<number, string>();
 
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(searchParams)) {
@@ -54,10 +67,11 @@ export default async function FinderPage({
   }
   const sortHref = (next: string) => buildSortHref("/finder", searchParams, next);
   const pageSize = 25;
-  const requestedPage = Math.max(1, Number(readOne(searchParams.page)) || 1);
-  const totalPages = Math.max(1, Math.ceil(result.rows.length / pageSize));
-  const page = Math.min(requestedPage, totalPages);
-  const visibleRows = result.rows.slice((page - 1) * pageSize, page * pageSize);
+  const paneCount = readPaneCount(searchParams);
+  const paneControls = paneControlLinks("/finder", searchParams, paneCount);
+  const paneSlices = Array.from({ length: paneCount }, (_, index) =>
+    slicePage(result.rows, readPanePage(searchParams, index), pageSize),
+  );
   const exportBase = new URLSearchParams(params);
   exportBase.delete("page");
   exportBase.delete("format");
@@ -68,21 +82,12 @@ export default async function FinderPage({
     copy.set("scope", scope);
     return `/finder/export?${copy.toString()}`;
   };
-  const pageHref = (target: number) => {
-    const copy = new URLSearchParams(params);
-    copy.set("page", String(target));
-    return `/finder?${copy.toString()}`;
-  };
-  const explicitColumns = request.explicitColumns;
-  const chosenColumns = new Set(request.chosenColumnIds);
-  const chosenFields = request.chosenFields;
-  const tableColumns = explicitColumns
-    ? result.columns.filter((column) => chosenColumns.has(column.id))
-    : result.columns;
-  const showManufacturer = explicitColumns ? chosenFields.has("manufacturer") : result.rows.some((row) => row.manufacturer);
-  const showPartNumber = explicitColumns ? chosenFields.has("mpn") : result.rows.some((row) => row.manufacturerPartNumber);
-  const showType = explicitColumns ? chosenFields.has("type") : true;
-  const showStock = explicitColumns ? chosenFields.has("stock") : true;
+  const columnView = resolveFinderTableColumns(request, result);
+  const { tableColumns, showManufacturer, showPartNumber, showType, showStock } = columnView;
+  const columnPickerKey = finderColumnPickerKey(request, columnView);
+  const visibleSpecIds = new Set(tableColumns.map((column) => column.id));
+  const hideCol = (target: { kind: "show"; field: string } | { kind: "col"; id: number }) =>
+    finderHideColumnHref("/finder", searchParams, request, result, target);
 
   return (
     <div className="grid gap-5">
@@ -94,7 +99,7 @@ export default async function FinderPage({
       <ResizableSearchSplit
         sidebar={
       <div className="grid gap-3">
-      <form action="/finder" className="grid gap-4 rounded-lg border border-line bg-panel p-4">
+      <form action="/finder" className="grid min-w-0 gap-4 rounded-lg border border-line bg-panel p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="flex items-center gap-2 text-sm font-medium"><Filter className="h-4 w-4" /> Criteria</p>
           <SearchPanelActions clearHref="/finder" />
@@ -119,6 +124,7 @@ export default async function FinderPage({
           <input type="checkbox" name="archived" value="1" defaultChecked={readOne(searchParams.archived) === "1"} />
           Include archived
         </label>
+        <PartImagesSearchField defaultOn={showPics} />
         <FinderCriteria
           categories={result.categories.map((category) => ({
             id: category.id,
@@ -156,33 +162,16 @@ export default async function FinderPage({
         <SortField mode="finder" value={sort} />
         {result.columns.length > 0 ? (
           <Disclosure title="Columns" defaultOpen>
-            <fieldset>
-            <input type="hidden" name="cols" value="1" />
-            <div className="grid gap-1 sm:grid-cols-2 xl:grid-cols-3">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="show" value="manufacturer" defaultChecked={showManufacturer} />
-                Manufacturer
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="show" value="mpn" defaultChecked={showPartNumber} />
-                Manufacturer part number
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="show" value="type" defaultChecked={showType} />
-                Type
-              </label>
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="show" value="stock" defaultChecked={showStock} />
-                On hand
-              </label>
-              {result.columns.map((column) => (
-                <label key={column.id} className="flex items-center gap-2 text-sm">
-                  <input type="checkbox" name="col" value={column.id} defaultChecked={tableColumns.some((item) => item.id === column.id)} />
-                  {column.label}{column.unit ? ` (${column.unit})` : ""}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+            <FinderColumnsPicker
+              remountKey={columnPickerKey}
+              explicitColumns={request.explicitColumns}
+              showManufacturer={showManufacturer}
+              showPartNumber={showPartNumber}
+              showType={showType}
+              showStock={showStock}
+              specColumns={result.columns}
+              visibleSpecIds={visibleSpecIds}
+            />
           </Disclosure>
         ) : null}
         <SearchPanelActions clearHref="/finder" />
@@ -200,8 +189,9 @@ export default async function FinderPage({
           <a href={exportHref("pdf", "conditions")} className={buttonClass.quiet}><Download className="h-4 w-4" /> PDF + conditions</a>
         </div>
       </div>
-      {visibleRows.length === 0 ? <EmptyState>Nothing matches these filters.</EmptyState> : (
+      {result.rows.length === 0 ? <EmptyState>Nothing matches these filters.</EmptyState> : (
         <ComparePicker
+          scope="finder"
           action="/catalog/compare"
           routes={{
             part: "/catalog/compare",
@@ -209,62 +199,128 @@ export default async function FinderPage({
             model: "/batteries/model-compare",
           }}
         >
-        <DataTable>
-          <thead className="bg-paper text-left text-xs text-muted">
-            <tr>
-              <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
-              <th className="px-3 py-2"><SortLink href={sortHref(sort === "name_asc" ? "name_desc" : "name_asc")} active={sort === "name_asc" || sort === "name_desc"} direction={sort === "name_desc" ? "desc" : "asc"}>Part</SortLink></th>
-              {showManufacturer ? <th className="px-3 py-2"><SortLink href={sortHref("manufacturer")} active={sort === "manufacturer"}>Manufacturer</SortLink></th> : null}
-              {showPartNumber ? <th className="px-3 py-2">MPN</th> : null}
-              {showType ? <th className="px-3 py-2">Type</th> : null}
-              {showStock ? <th className="px-3 py-2"><SortLink href={sortHref("stock_desc")} active={sort === "stock_desc"} direction="desc">On hand</SortLink></th> : null}
-              {tableColumns.map((column) => (
-                <th key={column.id} className="px-3 py-2">
-                  {column.dataType === "number" ? (
-                    <SortLink
-                      href={sortHref(sort === `spec_${column.id}_desc` ? `spec_${column.id}_asc` : `spec_${column.id}_desc`)}
-                      active={sort === `spec_${column.id}_desc` || sort === `spec_${column.id}_asc`}
-                      direction={sort === `spec_${column.id}_asc` ? "asc" : "desc"}
-                    >
-                      {column.label}{column.unit ? ` (${column.unit})` : ""}
-                    </SortLink>
-                  ) : (
-                    <span>{column.label}{column.unit ? ` (${column.unit})` : ""}</span>
-                  )}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {visibleRows.map((row) => (
-              <tr key={`${row.kind}-${row.id}`} className="border-t border-line align-top">
-                <td className="px-3 py-2">
-                  <input
-                    type="checkbox"
-                    name="ids"
-                    value={row.id}
-                    data-compare-kind={row.kind}
-                    data-label={row.name}
-                    aria-label={`Compare ${row.name}`}
-                  />
-                </td>
-                <td className="px-3 py-2 font-medium"><Link href={withFrom(row.href, pageHref(page))} className="text-accent">{row.name}</Link></td>
-                {showManufacturer ? <td className="px-3 py-2">{row.manufacturer}</td> : null}
-                {showPartNumber ? <td className="px-3 py-2 font-mono text-xs">{row.manufacturerPartNumber}</td> : null}
-                {showType ? <td className="px-3 py-2 text-xs">{row.category}</td> : null}
-                {showStock ? <td className="px-3 py-2 font-mono text-xs">{row.onHand}</td> : null}
-                {tableColumns.map((column) => (
-                  <td key={column.id} className={`px-3 py-2 font-mono text-xs ${row.specs[column.id] ? specTone({ unit: column.unit, label: column.label, code: "" }).chip : ""}`}>
-                    {row.specs[column.id] ?? ""}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </DataTable>
+        <ResultPanesShell
+          path="/finder"
+          tableId="finder-results"
+          paneCount={paneCount}
+          addHref={paneControls.addHref}
+          collapseHref={paneControls.collapseHref}
+          closeHrefs={paneControls.closeHrefs}
+        >
+          {paneSlices.map((pane, paneIndex) => (
+            <div key={paneIndex} className="grid min-w-0 gap-2">
+              <ResizableDataTable tableId="finder-results">
+                <thead className="bg-paper text-left text-xs text-muted">
+                  <tr>
+                    <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                    <th className="px-3 py-2" data-col-label="Part">
+                      <SortLink href={sortHref(sort === "name_asc" ? "name_desc" : "name_asc")} active={sort === "name_asc" || sort === "name_desc"} direction={sort === "name_desc" ? "desc" : "asc"}>Part</SortLink>
+                    </th>
+                    {showManufacturer ? (
+                      <th className="px-3 py-2">
+                        <TableColumnHeader label="Manufacturer" hideHref={hideCol({ kind: "show", field: "manufacturer" })}>
+                          <SortLink href={sortHref("manufacturer")} active={sort === "manufacturer"}>Manufacturer</SortLink>
+                        </TableColumnHeader>
+                      </th>
+                    ) : null}
+                    {showPartNumber ? (
+                      <th className="px-3 py-2">
+                        <TableColumnHeader label="MPN" hideHref={hideCol({ kind: "show", field: "mpn" })}>MPN</TableColumnHeader>
+                      </th>
+                    ) : null}
+                    {showType ? (
+                      <th className="px-3 py-2">
+                        <TableColumnHeader label="Type" hideHref={hideCol({ kind: "show", field: "type" })}>Type</TableColumnHeader>
+                      </th>
+                    ) : null}
+                    {showStock ? (
+                      <th className="px-3 py-2">
+                        <TableColumnHeader label="On hand" hideHref={hideCol({ kind: "show", field: "stock" })}>
+                          <SortLink href={sortHref("stock_desc")} active={sort === "stock_desc"} direction="desc">On hand</SortLink>
+                        </TableColumnHeader>
+                      </th>
+                    ) : null}
+                    {tableColumns.map((column) => {
+                      const title = `${column.label}${column.unit ? ` (${column.unit})` : ""}`;
+                      return (
+                        <th key={column.id} className="px-3 py-2">
+                          <TableColumnHeader label={title} hideHref={hideCol({ kind: "col", id: column.id })}>
+                            {column.dataType === "number" ? (
+                              <SortLink
+                                href={sortHref(sort === `spec_${column.id}_desc` ? `spec_${column.id}_asc` : `spec_${column.id}_desc`)}
+                                active={sort === `spec_${column.id}_desc` || sort === `spec_${column.id}_asc`}
+                                direction={sort === `spec_${column.id}_asc` ? "asc" : "desc"}
+                              >
+                                {title}
+                              </SortLink>
+                            ) : (
+                              <span>{title}</span>
+                            )}
+                          </TableColumnHeader>
+                        </th>
+                      );
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  {pane.rows.map((row) => (
+                    <tr key={`${row.kind}-${row.id}`} className="border-t border-line align-top">
+                      <td className="px-3 py-2">
+                        <input
+                          type="checkbox"
+                          name="ids"
+                          value={row.id}
+                          data-compare-kind={row.kind}
+                          data-label={row.name}
+                          aria-label={`Compare ${row.name}`}
+                        />
+                      </td>
+                      <td className="px-3 py-2 font-medium" data-entity-part-cell>
+                        {showPics ? (
+                          <div className="flex items-center gap-3">
+                            <Thumb
+                              src={
+                                row.kind === "part"
+                                  ? row.imageUrl || packageThumbs.get(row.id)
+                                  : row.imageUrl
+                              }
+                              alt=""
+                              className="h-10 w-10 shrink-0"
+                            />
+                            <Link href={withFrom(row.href, panePageHref("/finder", searchParams, paneIndex, pane.page))} className="min-w-0 text-accent">
+                              {row.name}
+                            </Link>
+                          </div>
+                        ) : (
+                          <Link href={withFrom(row.href, panePageHref("/finder", searchParams, paneIndex, pane.page))} className="text-accent">
+                            {row.name}
+                          </Link>
+                        )}
+                      </td>
+                      {showManufacturer ? <td className="px-3 py-2">{row.manufacturer}</td> : null}
+                      {showPartNumber ? <td className="px-3 py-2 font-mono text-xs">{row.manufacturerPartNumber}</td> : null}
+                      {showType ? <td className="px-3 py-2 text-xs">{row.category}</td> : null}
+                      {showStock ? <td className="px-3 py-2 font-mono text-xs">{row.onHand}</td> : null}
+                      {tableColumns.map((column) => (
+                        <td key={column.id} className={`px-3 py-2 font-mono text-xs ${row.specs[column.id] ? specTone({ unit: column.unit, label: column.label, code: "" }).chip : ""}`}>
+                          {row.specs[column.id] ?? ""}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </ResizableDataTable>
+              <Pager
+                page={pane.page}
+                totalPages={pane.totalPages}
+                param={panePageParam(paneIndex)}
+                href={(target) => panePageHref("/finder", searchParams, paneIndex, target)}
+              />
+            </div>
+          ))}
+        </ResultPanesShell>
         </ComparePicker>
       )}
-      <Pager page={page} totalPages={totalPages} href={pageHref} />
       </div>
       </ResizableSearchSplit>
     </div>

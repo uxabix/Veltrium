@@ -1,7 +1,7 @@
 import type { AppDatabase } from "@/db/client";
 import { categoryPath, listAttributeDefinitions, listCategories, searchComponentsPaged, type CatalogFilters } from "@/server/catalog";
 import { findComponents } from "@/server/finder";
-import { parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
 import { applyParametricScope, hasParametricParams } from "@/lib/parametric-search";
 
 export async function loadComponentSearchMeta(db: AppDatabase) {

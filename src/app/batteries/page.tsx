@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getDb } from "@/db/client";
 import { ActionPanel } from "@/components/overlays";
 import { Thumb } from "@/components/thumb";
-import { AccentField, DataTable, EmptyState, Field, Notice, PageHeader, Pager, SelectInput, SortLink, StatusBadge, TabLinks, TextArea, TextInput, accentStyle } from "@/components/ui";
+import { AccentField, DataTable, EmptyState, Field, Notice, PageHeader, Pager, ResizableDataTable, SelectInput, SortLink, StatusBadge, TabLinks, TextArea, TextInput, accentStyle } from "@/components/ui";
 import { buildSortHref, sortAxis, sortToggle } from "@/lib/sort-url";
 import { ComparePicker } from "@/components/interactions";
 import { ResizableSearchSplit } from "@/components/resizable-search-split";
@@ -10,8 +10,10 @@ import { ParametricSearchAside } from "@/components/parametric-search-aside";
 import { applyParametricScope, hasParametricParams } from "@/lib/parametric-search";
 import { sortBatteryCells } from "@/lib/sort-cells";
 import { findComponents } from "@/server/finder";
-import { parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
 import { readPage, slicePage, withFrom } from "@/lib/paging";
+import { paneControlLinks, panePageHref, panePageParam, readPaneCount, readPanePage } from "@/lib/result-panes";
+import { ResultPanesShell } from "@/components/result-panes-shell";
 import { SubmitButton } from "@/components/submit-button";
 import { listAttributeDefinitions } from "@/server/catalog";
 import { listBatteriesWithLatest, listBatteryModels, listModelAttributes, listPacks } from "@/server/batteries";
@@ -86,7 +88,13 @@ export default async function BatteriesPage({
   const modelSort = sortAxis(cellSort, "model_asc", "model_desc");
   const capacitySort = sortAxis(cellSort, "capacity_asc", "capacity_desc");
   const retentionSort = sortAxis(cellSort, "retention_asc", "retention_desc");
-  const cellPage = slicePage(shownCells, readPage(searchParams.page));
+  const cellPaneCount = view === "cells" ? readPaneCount(searchParams) : 1;
+  const cellPaneControls = paneControlLinks("/batteries", searchParams, cellPaneCount);
+  const cellPanes =
+    view === "cells"
+      ? Array.from({ length: cellPaneCount }, (_, index) => slicePage(shownCells, readPanePage(searchParams, index)))
+      : [];
+  const cellPage = cellPanes[0] ?? slicePage(shownCells, readPage(searchParams.page));
   const modelPage = slicePage(models, readPage(searchParams.page));
   const pageHref = (target: number) => {
     const params = new URLSearchParams();
@@ -185,120 +193,143 @@ export default async function BatteriesPage({
             </div>
           </div>
           <ComparePicker action="/batteries/compare">
-            <DataTable>
-              <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(cellSort, "code_asc", "code_desc"))}
-                      active={codeSort.active}
-                      direction={codeSort.direction}
-                    >
-                      Code
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(cellSort, "model_asc", "model_desc"))}
-                      active={modelSort.active}
-                      direction={modelSort.direction}
-                    >
-                      Model
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink href={sortHref("status_asc")} active={cellSort === "status_asc"}>
-                      Pack / Status
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">Latest V</th>
-                  <th className="px-3 py-2">Latest IR</th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(cellSort, "capacity_asc", "capacity_desc", true))}
-                      active={capacitySort.active}
-                      direction={capacitySort.direction}
-                    >
-                      Latest Cap.
-                    </SortLink>
-                  </th>
-                  <th className="px-3 py-2">
-                    <SortLink
-                      href={sortHref(sortToggle(cellSort, "retention_asc", "retention_desc", true))}
-                      active={retentionSort.active}
-                      direction={retentionSort.direction}
-                    >
-                      Retention
-                    </SortLink>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {cellPage.rows.map((cell) => {
-                  const a = cell.analytics;
-                  return (
-                    <tr key={cell.id} className="border-t border-line" style={accentStyle(cell.accentColor)}>
-                      <td className="px-3 py-2">
-                        <input type="checkbox" name="ids" value={cell.id} data-label={cell.code} aria-label={`Compare ${cell.code}`} />
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        <div className="flex items-center gap-2">
-                          <Thumb src={cell.photoUrl || lookupPackageThumb(batteryThumbs, cell.formFactor)} alt="" />
-                          <div>
-                            <Link href={withFrom(`/batteries/${cell.id}`, pageHref(cellPage.page))} className="text-accent underline">{cell.code}</Link>
-                            <div className="text-muted">{cell.locationName ?? "—"}</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-2">
-                        <div>{cell.manufacturer} {cell.model}</div>
-                        <div className="text-xs text-muted">{cell.chemistry || "—"} {cell.formFactor ? `· ${cell.formFactor}` : ""}</div>
-                      </td>
-                      <td className="px-3 py-2 text-xs">
-                        <div>{cell.packGroup || "—"}</div>
-                        <StatusBadge value={cell.status} />
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        {a.latestVoltage ? (
-                          <>
-                            <div>{a.latestVoltage.voltageV} V</div>
-                            <div className="text-muted">{a.latestVoltage.testedAt.toISOString().slice(0, 10)}</div>
-                          </>
-                        ) : "—"}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        {a.latestIr ? (
-                          <>
-                            <div>{a.latestIr.internalResistanceMohm} mΩ</div>
-                            <div className="text-muted">{a.latestIr.testedAt.toISOString().slice(0, 10)}</div>
-                          </>
-                        ) : "—"}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        {a.latestCapacity ? (
-                          <>
-                            <div>{a.latestCapacity.capacityMah} mAh</div>
-                            <div className="text-muted">{a.latestCapacity.testedAt.toISOString().slice(0, 10)}</div>
-                          </>
-                        ) : "—"}
-                      </td>
-                      <td className="px-3 py-2 font-mono text-xs">
-                        {a.retentionPct !== null ? (
-                          <span className={!a.conditionsMatch ? "text-amber" : ""}>
-                            {a.retentionPct}%{!a.conditionsMatch ? " *" : ""}
-                          </span>
-                        ) : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </DataTable>
+            <ResultPanesShell
+              path="/batteries"
+              tableId="batteries-cells"
+              paneCount={cellPaneCount}
+              addHref={cellPaneControls.addHref}
+              collapseHref={cellPaneControls.collapseHref}
+              closeHrefs={cellPaneControls.closeHrefs}
+            >
+              {cellPanes.map((pane, paneIndex) => (
+                <div key={paneIndex} className="grid min-w-0 gap-2">
+                  <ResizableDataTable tableId="batteries-cells">
+                    <thead className="bg-paper text-left text-xs uppercase tracking-wide text-muted">
+                      <tr>
+                        <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                        <th className="px-3 py-2">
+                          <SortLink
+                            href={sortHref(sortToggle(cellSort, "code_asc", "code_desc"))}
+                            active={codeSort.active}
+                            direction={codeSort.direction}
+                          >
+                            Code
+                          </SortLink>
+                        </th>
+                        <th className="px-3 py-2">
+                          <SortLink
+                            href={sortHref(sortToggle(cellSort, "model_asc", "model_desc"))}
+                            active={modelSort.active}
+                            direction={modelSort.direction}
+                          >
+                            Model
+                          </SortLink>
+                        </th>
+                        <th className="px-3 py-2">
+                          <SortLink href={sortHref("status_asc")} active={cellSort === "status_asc"}>
+                            Pack / Status
+                          </SortLink>
+                        </th>
+                        <th className="px-3 py-2">Latest V</th>
+                        <th className="px-3 py-2">Latest IR</th>
+                        <th className="px-3 py-2">
+                          <SortLink
+                            href={sortHref(sortToggle(cellSort, "capacity_asc", "capacity_desc", true))}
+                            active={capacitySort.active}
+                            direction={capacitySort.direction}
+                          >
+                            Latest Cap.
+                          </SortLink>
+                        </th>
+                        <th className="px-3 py-2">
+                          <SortLink
+                            href={sortHref(sortToggle(cellSort, "retention_asc", "retention_desc", true))}
+                            active={retentionSort.active}
+                            direction={retentionSort.direction}
+                          >
+                            Retention
+                          </SortLink>
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {pane.rows.map((cell) => {
+                        const a = cell.analytics;
+                        return (
+                          <tr key={cell.id} className="border-t border-line" style={accentStyle(cell.accentColor)}>
+                            <td className="px-3 py-2">
+                              <input type="checkbox" name="ids" value={cell.id} data-compare-kind="cell" data-label={cell.code} aria-label={`Compare ${cell.code}`} />
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">
+                              <div className="flex items-center gap-2">
+                                <Thumb src={cell.photoUrl || lookupPackageThumb(batteryThumbs, cell.formFactor)} alt="" />
+                                <div>
+                                  <Link
+                                    href={withFrom(`/batteries/${cell.id}`, panePageHref("/batteries", searchParams, paneIndex, pane.page))}
+                                    className="text-accent underline"
+                                  >
+                                    {cell.code}
+                                  </Link>
+                                  <div className="text-muted">{cell.locationName ?? "—"}</div>
+                                </div>
+                              </div>
+                            </td>
+                            <td className="px-3 py-2">
+                              <div>{cell.manufacturer} {cell.model}</div>
+                              <div className="text-xs text-muted">{cell.chemistry || "—"} {cell.formFactor ? `· ${cell.formFactor}` : ""}</div>
+                            </td>
+                            <td className="px-3 py-2 text-xs">
+                              <div>{cell.packGroup || "—"}</div>
+                              <StatusBadge value={cell.status} />
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">
+                              {a.latestVoltage ? (
+                                <>
+                                  <div>{a.latestVoltage.voltageV} V</div>
+                                  <div className="text-muted">{a.latestVoltage.testedAt.toISOString().slice(0, 10)}</div>
+                                </>
+                              ) : "—"}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">
+                              {a.latestIr ? (
+                                <>
+                                  <div>{a.latestIr.internalResistanceMohm} mΩ</div>
+                                  <div className="text-muted">{a.latestIr.testedAt.toISOString().slice(0, 10)}</div>
+                                </>
+                              ) : "—"}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">
+                              {a.latestCapacity ? (
+                                <>
+                                  <div>{a.latestCapacity.capacityMah} mAh</div>
+                                  <div className="text-muted">{a.latestCapacity.testedAt.toISOString().slice(0, 10)}</div>
+                                </>
+                              ) : "—"}
+                            </td>
+                            <td className="px-3 py-2 font-mono text-xs">
+                              {a.retentionPct !== null ? (
+                                <span className={!a.conditionsMatch ? "text-amber" : ""}>
+                                  {a.retentionPct}%{!a.conditionsMatch ? " *" : ""}
+                                </span>
+                              ) : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </ResizableDataTable>
+                  <Pager
+                    page={pane.page}
+                    totalPages={pane.totalPages}
+                    param={panePageParam(paneIndex)}
+                    href={(target) => panePageHref("/batteries", searchParams, paneIndex, target)}
+                  />
+                </div>
+              ))}
+            </ResultPanesShell>
           </ComparePicker>
           </>
         )}
-        <Pager page={cellPage.page} totalPages={cellPage.totalPages} href={pageHref} />
         </div>
         </ResizableSearchSplit>
       <ActionPanel label="Add a cell" title="Add a cell" wide>
@@ -360,6 +391,7 @@ export default async function BatteriesPage({
                   type="checkbox"
                   name="ids"
                   value={model.id}
+                  data-compare-kind="model"
                   data-label={`${model.manufacturer} ${model.model}`.trim()}
                   aria-label={`Compare ${model.model}`}
                 />

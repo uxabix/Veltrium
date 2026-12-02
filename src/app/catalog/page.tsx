@@ -4,16 +4,28 @@ import { ResizableSearchSplit } from "@/components/resizable-search-split";
 import { ParametricSearchAside } from "@/components/parametric-search-aside";
 import { buttonClass } from "@/components/styles";
 import { Thumb } from "@/components/thumb";
-import { DataTable, EmptyState, Field, PageHeader, Pager, SelectInput, SortLink, StatusBadge, accentStyle } from "@/components/ui";
+import { Disclosure, EmptyState, Field, PageHeader, Pager, ResizableDataTable, SelectInput, SortLink, StatusBadge, accentStyle } from "@/components/ui";
 import { buildSortHref, sortAxis, sortToggle } from "@/lib/sort-url";
 import { getDb } from "@/db/client";
 import { withFrom } from "@/lib/paging";
+import { paneControlLinks, panePageHref, panePageParam, readPaneCount, readPanePage } from "@/lib/result-panes";
+import { ResultPanesShell } from "@/components/result-panes-shell";
 import { specTone } from "@/lib/spec-color";
 import { onHandByComponent } from "@/server/inventory";
 import { componentPackageThumbs, listPackageProfiles } from "@/server/packages";
 import { catalogRowsFromSearch, loadComponentSearchMeta } from "@/server/parametric-catalog";
-import { parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
 import { catalogFilterSchema } from "@/server/validators";
+import { TableColumnHeader } from "@/components/table-column-header";
+import { TableColumnsPicker } from "@/components/table-columns-picker";
+import {
+  CATALOG_TABLE_COLUMNS,
+  hideTableColumnHref,
+  isTableColumnVisible,
+  resolveTableColumnVisibility,
+  tableColumnPickerKey,
+} from "@/lib/table-column-visibility";
+import { readShowPartImages } from "@/lib/part-list-images";
 
 export const dynamic = "force-dynamic";
 
@@ -43,14 +55,21 @@ export default async function CatalogPage({
   });
   const db = await getDb();
   const finderRequest = parseFinderRequest(searchParams);
-  const [meta, packages, result, totals] = await Promise.all([
+  const paneCount = readPaneCount(searchParams);
+  const paneControls = paneControlLinks("/catalog", searchParams, paneCount);
+  const [meta, packages, totals, ...paneResults] = await Promise.all([
     loadComponentSearchMeta(db),
     listPackageProfiles(db, "component"),
-    catalogRowsFromSearch(db, searchParams, filters),
     onHandByComponent(db),
+  ...Array.from({ length: paneCount }, (_, index) =>
+      catalogRowsFromSearch(db, searchParams, { ...filters, page: readPanePage(searchParams, index) }),
+    ),
   ]);
-  const { rows, total, page, totalPages, pageSize } = result;
-  const packageThumbs = await componentPackageThumbs(db, rows.map((row) => row.id));
+  const result = paneResults[0]!;
+  const { total, pageSize } = result;
+  const showPics = readShowPartImages(searchParams);
+  const thumbIds = [...new Set(paneResults.flatMap((pane) => pane.rows.map((row) => row.id)))];
+  const packageThumbs = showPics && thumbIds.length > 0 ? await componentPackageThumbs(db, thumbIds) : new Map<number, string>();
 
   const pageHref = (targetPage: number, size = pageSize) => {
     const params = new URLSearchParams();
@@ -64,6 +83,12 @@ export default async function CatalogPage({
   const sortHref = (next: string) => buildSortHref("/catalog", searchParams, next);
   const nameSort = sortAxis(currentSort, "name_asc", "name_desc");
   const stockSort = sortAxis(currentSort, "stock_asc", "stock_desc");
+  const catalogColumnView = resolveTableColumnVisibility(searchParams, CATALOG_TABLE_COLUMNS);
+  const hideCol = (key: string) => hideTableColumnHref("/catalog", searchParams, CATALOG_TABLE_COLUMNS, key);
+  const showCategory = isTableColumnVisible(catalogColumnView.visible, "category");
+  const showSpecs = isTableColumnVisible(catalogColumnView.visible, "specs");
+  const showStock = isTableColumnVisible(catalogColumnView.visible, "stock");
+  const showLifecycle = isTableColumnVisible(catalogColumnView.visible, "lifecycle");
 
   const mapDefinition = (definition: (typeof meta.definitions)[number]) => ({
     id: definition.id,
@@ -117,7 +142,16 @@ export default async function CatalogPage({
               </Field>
             </>
           }
-        />
+        >
+          <Disclosure title="Columns" defaultOpen={catalogColumnView.explicit}>
+            <TableColumnsPicker
+              remountKey={tableColumnPickerKey(catalogColumnView.explicit, catalogColumnView.visible)}
+              columns={CATALOG_TABLE_COLUMNS}
+              visible={catalogColumnView.visible}
+              explicit={catalogColumnView.explicit}
+            />
+          </Disclosure>
+        </ParametricSearchAside>
         }
       >
         <div className="grid min-w-0 gap-3">
@@ -125,76 +159,131 @@ export default async function CatalogPage({
             <Link href="/catalog/attributes" className="text-accent">Manage specifications and categories</Link>
             <span>{total} {total === 1 ? "component" : "components"}</span>
           </div>
-          {rows.length === 0 ? (
+          {total === 0 ? (
             <EmptyState action={<Link href="/catalog/new" className={buttonClass.primary}>Add component</Link>}>
               No components match this filter.
             </EmptyState>
           ) : (
             <ComparePicker action="/catalog/compare">
-              <ClickRows>
-                <DataTable>
-                  <thead className="bg-paper text-left text-xs text-muted">
-                    <tr>
-                      <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
-                      <th className="px-3 py-2">
-                        <SortLink
-                          href={sortHref(sortToggle(currentSort, "name_asc", "name_desc"))}
-                          active={nameSort.active}
-                          direction={nameSort.direction}
-                        >
-                          Part
-                        </SortLink>
-                      </th>
-                      <th className="px-3 py-2">Category</th>
-                      <th className="px-3 py-2">Specifications</th>
-                      <th className="px-3 py-2">
-                        <SortLink
-                          href={sortHref(sortToggle(currentSort, "stock_asc", "stock_desc", true))}
-                          active={stockSort.active}
-                          direction={stockSort.direction}
-                        >
-                          On hand
-                        </SortLink>
-                      </th>
-                      <th className="px-3 py-2">State</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => (
-                      <tr key={row.id} data-href={withFrom(`/catalog/${row.id}`, pageHref(page))} className="cursor-pointer border-t border-line hover:bg-paper" style={accentStyle(row.accentColor)}>
-                        <td className="px-3 py-2">
-                          <input type="checkbox" name="ids" value={row.id} data-label={row.name} aria-label={`Compare ${row.name}`} />
-                        </td>
-                        <td className="px-3 py-2">
-                          <div className="flex items-center gap-3">
-                            <Thumb src={row.imageUrl || packageThumbs.get(row.id)} alt="" className="h-10 w-10" />
-                            <div>
-                              <Link href={withFrom(`/catalog/${row.id}`, pageHref(page))} className="font-medium hover:underline">{row.name}</Link>
-                              <div className="font-mono text-xs text-muted">{row.manufacturerPartNumber || "—"} · {row.manufacturer || "No manufacturer"}</div>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-3 py-2">{row.categoryName ?? "—"}</td>
-                        <td className="px-3 py-2">
-                          {row.specs.length === 0 ? <span className="text-xs text-muted">—</span> : (
-                            <div className="flex flex-wrap gap-1">
-                              {row.specs.slice(0, 3).map((spec) => (
-                                <span key={spec.text} className={`rounded px-1.5 py-0.5 font-mono text-xs ${specTone(spec).chip}`}>{spec.text}</span>
-                              ))}
-                              {row.specs.length > 3 ? <span className="text-xs text-muted">+{row.specs.length - 3}</span> : null}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-3 py-2 font-mono text-xs tabular-nums">{totals.get(row.id) ?? "0"}</td>
-                        <td className="px-3 py-2"><StatusBadge value={row.lifecycle} /></td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </DataTable>
-              </ClickRows>
+              <ResultPanesShell
+                path="/catalog"
+                tableId="catalog-results"
+                paneCount={paneCount}
+                addHref={paneControls.addHref}
+                collapseHref={paneControls.collapseHref}
+                closeHrefs={paneControls.closeHrefs}
+              >
+                {paneResults.map((pane, paneIndex) => (
+                  <div key={paneIndex} className="grid min-w-0 gap-2">
+                    <ClickRows>
+                      <ResizableDataTable tableId="catalog-results">
+                        <thead className="bg-paper text-left text-xs text-muted">
+                          <tr>
+                            <th className="w-8 px-3 py-2"><input type="checkbox" data-select-all="true" aria-label="Select page" /></th>
+                            <th className="px-3 py-2">
+                              <SortLink
+                                href={sortHref(sortToggle(currentSort, "name_asc", "name_desc"))}
+                                active={nameSort.active}
+                                direction={nameSort.direction}
+                              >
+                                Part
+                              </SortLink>
+                            </th>
+                            {showCategory ? (
+                              <th className="px-3 py-2">
+                                <TableColumnHeader label="Category" hideHref={hideCol("category")}>Category</TableColumnHeader>
+                              </th>
+                            ) : null}
+                            {showSpecs ? (
+                              <th className="px-3 py-2">
+                                <TableColumnHeader label="Specifications" hideHref={hideCol("specs")}>Specifications</TableColumnHeader>
+                              </th>
+                            ) : null}
+                            {showStock ? (
+                              <th className="px-3 py-2">
+                                <TableColumnHeader label="On hand" hideHref={hideCol("stock")}>
+                                  <SortLink
+                                    href={sortHref(sortToggle(currentSort, "stock_asc", "stock_desc", true))}
+                                    active={stockSort.active}
+                                    direction={stockSort.direction}
+                                  >
+                                    On hand
+                                  </SortLink>
+                                </TableColumnHeader>
+                              </th>
+                            ) : null}
+                            {showLifecycle ? (
+                              <th className="px-3 py-2">
+                                <TableColumnHeader label="State" hideHref={hideCol("lifecycle")}>State</TableColumnHeader>
+                              </th>
+                            ) : null}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {pane.rows.map((row) => (
+                            <tr
+                              key={row.id}
+                              data-href={withFrom(`/catalog/${row.id}`, panePageHref("/catalog", searchParams, paneIndex, pane.page))}
+                              className="cursor-pointer border-t border-line hover:bg-paper"
+                              style={accentStyle(row.accentColor)}
+                            >
+                              <td className="px-3 py-2">
+                                <input type="checkbox" name="ids" value={row.id} data-label={row.name} aria-label={`Compare ${row.name}`} />
+                              </td>
+                              <td className="px-3 py-2" data-entity-part-cell>
+                                <div className="flex items-center gap-3">
+                                  {showPics ? (
+                                    <Thumb src={row.imageUrl || packageThumbs.get(row.id)} alt="" className="h-10 w-10 shrink-0" />
+                                  ) : null}
+                                  <div className="min-w-0">
+                                    <Link
+                                      href={withFrom(`/catalog/${row.id}`, panePageHref("/catalog", searchParams, paneIndex, pane.page))}
+                                      className="font-medium hover:underline"
+                                    >
+                                      {row.name}
+                                    </Link>
+                                    <div className="font-mono text-xs text-muted">{row.manufacturerPartNumber || "—"} · {row.manufacturer || "No manufacturer"}</div>
+                                  </div>
+                                </div>
+                              </td>
+                              {showCategory ? <td className="px-3 py-2">{row.categoryName ?? "—"}</td> : null}
+                              {showSpecs ? (
+                                <td
+                                  className="px-3 py-2"
+                                  data-full={row.specs.length ? row.specs.map((spec) => spec.text).join("; ") : undefined}
+                                >
+                                  {row.specs.length === 0 ? <span className="text-xs text-muted">—</span> : (
+                                    <div className="flex flex-wrap gap-1">
+                                      {row.specs.slice(0, 3).map((spec) => (
+                                        <span key={spec.text} className={`rounded px-1.5 py-0.5 font-mono text-xs ${specTone(spec).chip}`}>{spec.text}</span>
+                                      ))}
+                                      {row.specs.length > 3 ? <span className="text-xs text-muted">+{row.specs.length - 3}</span> : null}
+                                    </div>
+                                  )}
+                                </td>
+                              ) : null}
+                              {showStock ? (
+                                <td className="px-3 py-2 font-mono text-xs tabular-nums">{totals.get(row.id) ?? "0"}</td>
+                              ) : null}
+                              {showLifecycle ? (
+                                <td className="px-3 py-2"><StatusBadge value={row.lifecycle} /></td>
+                              ) : null}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </ResizableDataTable>
+                    </ClickRows>
+                    <Pager
+                      page={pane.page}
+                      totalPages={pane.totalPages}
+                      param={panePageParam(paneIndex)}
+                      href={(target) => panePageHref("/catalog", searchParams, paneIndex, target)}
+                    />
+                  </div>
+                ))}
+              </ResultPanesShell>
             </ComparePicker>
           )}
-          <Pager page={page} totalPages={totalPages} href={pageHref} />
         </div>
       </ResizableSearchSplit>
     </div>

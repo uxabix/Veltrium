@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getDb } from "@/db/client";
-import { buildFinderExport, finderToCsv, finderToJson, finderToPdf, parseFinderRequest } from "@/server/finder-export";
+import { parseFinderRequest } from "@/lib/finder-request";
+import { buildFinderExport, finderToCsv, finderToJson, finderToPdf } from "@/server/finder-export";
 
 export const dynamic = "force-dynamic";
 

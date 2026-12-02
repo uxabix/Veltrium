@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
+import { searchAsideGridCols, useSearchAsideSidebarWidth } from "@/components/search-aside-compact";
 import { Field, SelectInput, TextInput } from "@/components/ui";
 import { specTone } from "@/lib/spec-color";
 import { BATTERY_FIELDS } from "@/lib/battery-fields";
@@ -38,7 +39,7 @@ function descendants(categories: Category[], rootId: number) {
 
 function RatingCard({ title, tone, children }: { title: string; tone: string; children: ReactNode }) {
   return (
-    <div className={`flex h-full flex-col gap-2 rounded-lg border p-2 ${tone}`}>
+    <div className={`flex h-full min-w-0 flex-col gap-2 rounded-lg border p-2 ${tone}`}>
       <p className="line-clamp-2 min-h-10 text-xs font-medium uppercase leading-5 tracking-wide" title={title}>
         {title}
       </p>
@@ -100,6 +101,12 @@ export function FinderCriteria({
   }
   const batteriesOn = scope !== "components" && (batteryModelsOn || batteryCellsOn);
   const componentsOn = scope !== "batteries";
+  const sidebarWidth = useSearchAsideSidebarWidth();
+  const typeGrid = searchAsideGridCols(sidebarWidth, 3);
+  const checkGrid = searchAsideGridCols(sidebarWidth, 2);
+  const pkgGrid = searchAsideGridCols(sidebarWidth, 4);
+  const ratingGrid = searchAsideGridCols(sidebarWidth, 3);
+  const rangeGrid = searchAsideGridCols(sidebarWidth, 2);
   if (batteriesOn) groups.set("Batteries", [...BATTERY_FIELDS.filter((field) => field.code !== "chemistry" && field.code !== "form_factor"), ...batteryDefinitions]);
 
   function toggle(id: number) {
@@ -127,11 +134,11 @@ export function FinderCriteria({
           Types
           <span className="ml-2 font-normal">{selected.length} selected</span>
         </summary>
-        <div className="grid max-h-48 gap-1 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
+        <div className={`grid max-h-48 gap-1 overflow-y-auto ${typeGrid}`}>
           {categories.map((category) => (
-            <label key={category.id} className="flex items-center gap-2 text-sm">
-              <input type="checkbox" name="type" value={category.id} checked={selected.includes(category.id)} onChange={() => toggle(category.id)} />
-              {category.path}
+            <label key={category.id} className="flex min-w-0 items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-0.5 shrink-0" name="type" value={category.id} checked={selected.includes(category.id)} onChange={() => toggle(category.id)} />
+              <span className="min-w-0 break-words">{category.path}</span>
             </label>
           ))}
         </div>
@@ -144,8 +151,8 @@ export function FinderCriteria({
           Batteries
           <span className="ml-2 font-normal">{Number(batteryModelsOn) + Number(batteryCellsOn)} selected</span>
         </summary>
-        <div className="grid gap-1 sm:grid-cols-2">
-          <label className="flex items-center gap-2 text-sm">
+        <div className={`grid gap-1 ${checkGrid}`}>
+          <label className="flex min-w-0 items-center gap-2 text-sm">
             <input type="checkbox" name="battery" value="models" checked={batteryModelsOn} onChange={() => setBatteryModelsOn((value) => !value)} />
             Battery models
           </label>
@@ -164,17 +171,18 @@ export function FinderCriteria({
           <span className="ml-2 font-normal">{packages.filter((name) => pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())).length} selected</span>
         </summary>
         <p className="mb-2 text-xs text-muted">Tick one or more footprints. A part matches if its package is one of them.</p>
-        <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+        <div className={`grid max-h-40 gap-1 overflow-y-auto ${pkgGrid}`}>
           {packages.map((name) => (
-            <label key={name} className="flex items-center gap-2 text-sm">
+            <label key={name} className="flex min-w-0 items-start gap-2 text-sm">
               <input
                 type="checkbox"
+                className="mt-0.5 shrink-0"
                 name="pkg"
                 value={name}
                 checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
                 onChange={() => togglePackage(name)}
               />
-              {name}
+              <span className="min-w-0 break-words">{name}</span>
             </label>
           ))}
         </div>
@@ -188,17 +196,18 @@ export function FinderCriteria({
             <span className="ml-2 font-normal">{batteryPackages.filter((name) => pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())).length} selected</span>
           </summary>
           <p className="mb-2 text-xs text-muted">Tick one or more cell formats. A battery matches when its form factor is one of them.</p>
-          <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+          <div className={`grid max-h-40 gap-1 overflow-y-auto ${pkgGrid}`}>
             {batteryPackages.map((name) => (
-              <label key={`cell-${name}`} className="flex items-center gap-2 text-sm">
+              <label key={`cell-${name}`} className="flex min-w-0 items-start gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="mt-0.5 shrink-0"
                   name="pkg"
                   value={name}
                   checked={pickedPackages.some((item) => item.toLowerCase() === name.toLowerCase())}
                   onChange={() => togglePackage(name)}
                 />
-                {name}
+                <span className="min-w-0 break-words">{name}</span>
               </label>
             ))}
           </div>
@@ -212,17 +221,18 @@ export function FinderCriteria({
             <span className="ml-2 font-normal">{pickedChemistries.length} selected</span>
           </summary>
           <p className="mb-2 text-xs text-muted">Tick one or more chemistries. A battery matches when its chemistry is one of them.</p>
-          <div className="grid max-h-40 gap-1 overflow-y-auto sm:grid-cols-3 xl:grid-cols-4">
+          <div className={`grid max-h-40 gap-1 overflow-y-auto ${pkgGrid}`}>
             {chemistries.map((name) => (
-              <label key={name} className="flex items-center gap-2 text-sm">
+              <label key={name} className="flex min-w-0 items-start gap-2 text-sm">
                 <input
                   type="checkbox"
+                  className="mt-0.5 shrink-0"
                   name="chem"
                   value={name}
                   checked={pickedChemistries.some((item) => item.toLowerCase() === name.toLowerCase())}
                   onChange={() => toggleChemistry(name)}
                 />
-                {name}
+                <span className="min-w-0 break-words">{name}</span>
               </label>
             ))}
           </div>
@@ -245,7 +255,7 @@ export function FinderCriteria({
                 {title}
                 <span className="ml-2 text-xs font-normal text-muted">{fields.length}</span>
               </summary>
-              <div className="grid items-stretch gap-2 border-t border-line p-2 sm:grid-cols-2 xl:grid-cols-3">
+              <div className={`grid items-stretch gap-2 border-t border-line p-2 ${ratingGrid}`}>
                 {fields.map((definition) => {
                   const constraint = constraints.find((item) => item.definitionId === definition.id);
                   const label = `${definition.label}${definition.unit ? ` (${definition.unit})` : ""}`;
@@ -253,7 +263,7 @@ export function FinderCriteria({
                   if (definition.dataType === "number") {
                     return (
                       <RatingCard key={definition.id} title={label} tone={tone}>
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className={`grid gap-2 ${rangeGrid}`}>
                           <Field label="Min">
                             <TextInput name={`min_${definition.id}`} defaultValue={constraint?.min ?? ""} inputMode="decimal" className="font-mono" placeholder="At least" />
                           </Field>

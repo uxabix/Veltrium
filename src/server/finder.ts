@@ -10,6 +10,8 @@ import {
   stockLots,
 } from "@/db/schema";
 import { categoryPath, descendantCategoryIds, listAttributeDefinitions, listCategories } from "@/server/catalog";
+import { listPackageProfiles } from "@/server/package-profiles-read";
+import { lookupPackageThumb, packageThumbByName } from "@/server/package-thumb-utils";
 import { addNumbers, compareNumbers } from "@/server/numeric";
 import { specPlacement } from "@/lib/spec-groups";
 import { BATTERY_FIELDS } from "@/lib/battery-fields";
@@ -53,6 +55,9 @@ export type FinderColumn = {
   label: string;
   unit: string | null;
   dataType: string;
+  code: string;
+  importance: "primary" | "secondary";
+  sort: number;
 };
 
 export type FinderRow = {
@@ -64,6 +69,7 @@ export type FinderRow = {
   manufacturerPartNumber: string;
   category: string;
   onHand: string;
+  imageUrl?: string | null;
   specs: Record<number, string>;
   numbers: Record<number, string>;
 };
@@ -113,6 +119,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
       supplierPartNumber: components.supplierPartNumber,
       categoryId: components.categoryId,
       lifecycle: components.lifecycle,
+      imageUrl: components.imageUrl,
     })
     .from(components)
     .orderBy(asc(components.name));
@@ -195,12 +202,14 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
       manufacturerPartNumber: part.manufacturerPartNumber,
       category: part.categoryId ? categoryPath(categories, part.categoryId) : "",
       onHand: onHand.get(part.id) ?? "0",
+      imageUrl: part.imageUrl,
       specs,
       numbers,
     });
   }
 
   if (batteriesOn) {
+    const batteryThumbs = packageThumbByName(await listPackageProfiles(db, "battery"));
     const [models, cells, modelValues] = await Promise.all([
       db.select().from(batteryModels).orderBy(asc(batteryModels.manufacturer), asc(batteryModels.model)),
       db.select({ id: batteries.id, code: batteries.code, status: batteries.status, notes: batteries.notes, batteryModelId: batteries.batteryModelId }).from(batteries),
@@ -256,6 +265,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
           manufacturerPartNumber: model.model,
           category: "Battery model",
           onHand: String(ownedCount),
+          imageUrl: lookupPackageThumb(batteryThumbs, model.formFactor),
           specs,
           numbers,
         });
@@ -273,6 +283,7 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
             manufacturerPartNumber: model.model,
             category: `Cell · ${cell.status.replace(/_/g, " ")}`,
             onHand: "1",
+            imageUrl: lookupPackageThumb(batteryThumbs, model.formFactor),
             specs,
             numbers,
           });
@@ -286,7 +297,18 @@ export async function findComponents(db: AppDatabase, query: FinderQuery) {
   const columns: FinderColumn[] = columnSources
     .filter((definition) => rows.some((row) => row.specs[definition.id]))
     .sort((left, right) => specPlacement(left).sort - specPlacement(right).sort || left.label.localeCompare(right.label))
-    .map((definition) => ({ id: definition.id, label: definition.label, unit: definition.unit, dataType: definition.dataType }));
+    .map((definition) => {
+      const place = specPlacement(definition);
+      return {
+        id: definition.id,
+        label: definition.label,
+        unit: definition.unit,
+        dataType: definition.dataType,
+        code: definition.code,
+        importance: place.importance,
+        sort: place.sort,
+      };
+    });
 
   return { categories, definitions: visibleDefinitions, allDefinitions: definitions, batteryDefinitions, rows, columns };
 }

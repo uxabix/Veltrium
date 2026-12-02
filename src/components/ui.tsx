@@ -18,6 +18,7 @@ import { controlClass } from "@/components/styles";
 import { Pager } from "@/components/pager";
 
 export { Pager };
+export { ResizableDataTable } from "@/components/resizable-data-table";
 
 export function PageHeader({
   title,

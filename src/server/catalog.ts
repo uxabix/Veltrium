@@ -10,7 +10,7 @@ import type { AppDatabase } from "@/db/client";
 import { markLabWrite } from "@/server/lab-write";
 import { AppError, ConflictError, errorMessage } from "./errors";
 import { compareNumbers } from "./numeric";
-import { onHandByComponent } from "./inventory";
+import { onHandByComponent } from "./stock-totals";
 import {
   attributeDefinitionSchema,
   componentInputSchema,

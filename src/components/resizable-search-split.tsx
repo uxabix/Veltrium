@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SearchAsideLayoutProvider } from "@/components/search-aside-compact";
 
 const MIN_WIDTH = 240;
 const MAX_WIDTH_CAP = 1400;
@@ -62,11 +63,13 @@ export function ResizableSearchSplit({ sidebar, children }: { sidebar: ReactNode
       </div>
       <div
         ref={splitRef}
-        className={`hidden w-full min-w-0 items-start gap-0 overflow-hidden xl:flex ${dragging ? "select-none" : ""}`}
+        className={`hidden w-full min-w-0 items-start gap-0 xl:flex ${dragging ? "select-none" : ""}`}
       >
-        <div className="min-h-0 max-h-[calc(100vh-5rem)] shrink-0 overflow-y-auto" style={{ width }}>
-          {sidebar}
-        </div>
+        <SearchAsideLayoutProvider width={width}>
+          <div className="min-w-0 shrink-0 self-start overflow-x-hidden" style={{ width }}>
+            {sidebar}
+          </div>
+        </SearchAsideLayoutProvider>
         <div
           role="separator"
           aria-orientation="vertical"
